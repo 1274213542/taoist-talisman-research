@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090d14">
+<title>符图志　细读试用</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#080c13;color:#e4edf6;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC",sans-serif}
+body,h1,h2,p{margin:0}body{height:100vh;height:100dvh;display:grid;grid-template-columns:clamp(257px,22vw,320px) minmax(0,1fr);overflow:hidden}
+button,select,a{background:transparent;color:inherit;border:0;font:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation;min-height:40px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:1px solid #9fdcfe;outline-offset:-1px}
+button:hover,select:hover,a:hover{color:white;background:#a3cce40c}
+aside{background:#10151d;border-right:1px solid #ecf8ff11;padding:clamp(14px,2.5vw,32px) clamp(15px,1.6vw,24px);display:flex;flex-direction:column;gap:16px;overflow-y:auto;min-height:0;scrollbar-width:thin}
+h1{font-size:21px;font-weight:500;letter-spacing:.04em}aside header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:5px}
+header small,.kicker{font:450 12px/1.4 system-ui;color:#99aaba;letter-spacing:.08em}#choices{display:grid}
+#choices button{display:grid;align-items:center;grid-template-columns:32px 1fr 19px;font-size:14px;letter-spacing:.025em;text-align:left;padding:4px 10px;border-radius:7px;color:#b7c3d3}
+#choices button[aria-current=true]{background:#d2e6ff0e;color:#fff}#choices small{font:400 11px/1.3 system-ui;color:#8293a9;font-variant-numeric:tabular-nums}
+#choices i{font-style:normal;text-align:right;color:#a5d8f5}
+#desc{color:#bdcad9;min-height:70px;line-height:1.7}
+.from{display:block;color:#a3cfeb;font-size:13px;text-wrap:pretty;min-height:24px;line-height:1.45}
+footer{margin-top:auto;border-top:1px solid #ffffff15;padding-top:8px}
+.goRefs{color:#d3e4ef;font-size:14px}
+iframe{width:100%;height:100%;border:0;display:block;margin:auto}
+main{position:relative;min-width:0;min-height:0;background:#070a10;display:flex;flex-direction:column}
+#mobile{display:none}select{background:#161e29;max-width:100%;padding:0 5px;border-radius:6px;font-size:14px;min-width:0}
+#plate{width:100%}.remember{color:#b2c7db;padding-inline:6px;white-space:nowrap;font-size:13px}.remember[aria-pressed=true]{color:#a2deff}
+dialog{color:inherit;background:#131c27;border:1px solid #e6f3ff13;border-radius:14px;padding:19px;width:min(92vw,460px);max-height:90dvh}
+dialog::backdrop{background:#02060aad;backdrop-filter:blur(5px)}
+dialog .row{margin-bottom:14px}dialog p{font-size:15px;margin-bottom:14px;color:#c7d2df}
+dialog h2{font-weight:500;font-size:17px}dialog button{padding:6px 10px}dialog select{width:100%;margin:7px 0 15px;background:#0b121c}
+dialog .from{padding-top:5px;margin-bottom:12px}dialog small{color:#99abbd;font-size:12px}
+#view[aria-pressed=true]~*{color:white}
+#app[data-compact] #preview{max-width:390px;max-height:844px;box-shadow:0 0 0 1px #d6e8ff16}
+#wait{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;background:#0a0f18;color:#95a4b3}
+#wait[hidden]{display:none}#return{position:absolute;bottom:12px;right:12px;background:#1c2738;border-radius:8px;padding:8px 14px}
+@media(max-height:770px){aside{padding:12px 16px;gap:9px}#choices button{min-height:36px}}
+@media(max-width:930px){
+ body{grid-template-columns:100%;grid-template-rows:auto 1fr}
+ aside{display:none}#mobile{display:flex;align-items:center;background:#111820;gap:5px;padding:calc(5px + env(safe-area-inset-top)) 10px 5px;justify-content:space-between}
+ #mobile select{flex:1;color:#e3ebf3;max-width:60vw;font-size:14px}#mobile button,#mobile a{padding:5px;display:flex;align-items:center;white-space:nowrap;font-size:13px}
+ #mobile .goRefs{color:#abcee8}
+ #app[data-compact] #preview{max-width:none;max-height:none}
+}
+</style></head>
+<body>
+<aside>
+<header><h1>细读试用</h1><button id="view" aria-pressed="false" class="remember">手机宽度</button></header>
+<select id="plate" aria-label="图版"></select>
+<div id="choices" aria-label="切换交互"></div>
+<section><a class="from" target="_blank" rel="noopener noreferrer"></a><p id="desc"></p></section>
+<footer><a class="goRefs">全部参考 127</a><button class="remember star"></button></footer>
+</aside>
+<nav id="mobile"><select id="style" aria-label="切换交互"></select><button id="info">说明</button><a class="goRefs">参考 127</a></nav>
+<main id="app"><iframe id="preview" title="符图志细读"></iframe><div id="wait">正在打开图版</div><button id="return" hidden>回到试用图版</button></main>
+<dialog id="guide"><div class="row"><h2 id="modeName"></h2><button id="done">关闭</button></div><a class="from" target="_blank" rel="noopener noreferrer"></a><p id="hint"></p><label>试用图版<select id="mplate"></select></label><div class="row"><button class="star remember"></button><a class="goRefs">全部参考 127</a></div><small>候选保存在当前浏览器。切换方案会保留原图中选中的部件。</small></dialog>
+<script>
+const $=id=>document.getElementById(id),many=k=>[...document.querySelectorAll(k)];
+const modes=[["gallery", "图带细读", "维多利亚与艾尔伯特博物馆", "保留整件与局部紧邻的位置。点选缩图，核对整符中的笔画。点「组合查找」继续选取其他图形。", "https://collections.vam.ac.uk/item/O61949/tippus-tiger-mechanical-organ-unknown/"], ["spread", "并列分幅", "根津美术馆", "把左右隻的选法用于分图。左右滑动大缩图，点按其中一张，主图保留整幅并更新所选位置。", "https://www.nezu-muse.or.jp/jp/collection/detail.php?id=10301"], ["sequence", "总图翻阅", "MOA美术馆", "整图和分幅使用同一图面。左右滑动或点前后键，在全幅和各局部之间逐页翻阅。", "https://www.moaart.or.jp/collections/053/"], ["drawer", "原位展开", "施泰德博物馆", "将馆方关联作品栏的展开方式用于部件。点部件栏打开缩图，再次点按收起。", "https://sammlung.staedelmuseum.de/en/work/goethe-in-the-roman-campagna"], ["focus", "沉浸读图", "克利夫兰艺术博物馆", "把细读工具让给画面。点部件查看图上对应位置，点「图文」恢复说明和查找。", "https://www.clevelandart.org/art/1927.379"], ["index", "图形目录", "Alec Soth", "将作品的索引切换改成可检索的部件目录。点缩图返回细读。切到《治腹痛》可以试长列表。", "https://alecsoth.com/photography/projects/songbook"], ["zoom", "局部推近", "NASA 科学图像库", "借用就地放大的方式。点加号放大，拖动画面，点倍率复位。选中另一部件后恢复全图。", "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/"], ["parallel", "整图与细部", "Ricoh", "将产品并列改成整符与所选局部并读。在放大的局部下方翻页，也可以直接选择缩图。", "https://www.ricoh-imaging.co.jp/english/products/gr-3/"], ["scroll", "滚动细读", "Teenage Engineering", "从整体与特写的纵向排列取法。上下滑动部件区域，让当前局部停在中间，同步阅读整符标记。", "https://teenage.engineering/products/op-1"], ["tabs", "分栏查阅", "Studio Roosegaarde", "参照作品下方的资料分类。切换释文、局部和出处，保留主图与当前选择。", "https://www.studioroosegaarde.net/project/waterlicht"]];
+const plates=[['安宅符 · 西北','DZ16-04-p06-3~5'],['嘉邑城隍尊神版印符令','2003.008.0638~2'],['治腹痛','DZ10-05-p06-7~0'],['理溫病第二','DZ10-04-p19-2~2']];
+let q=new URLSearchParams(location.search),i=Math.max(0,modes.findIndex(m=>q.get('mode')===m[0])),j=Math.max(0,plates.findIndex(p=>p[1]===q.get('plate'))),fav=[],reading=true;
+try{fav=JSON.parse(localStorage.getItem('reader51-picks'))||[]}catch{}
+function star(){
+ many('.star').forEach(b=>{b.textContent=fav.includes(i)?'已选中 '+(i+1):'加入候选';b.setAttribute('aria-pressed',fav.includes(i))});
+ many('#choices i').forEach((el,n)=>el.textContent=fav.includes(n)?'✓':'')
+}
+function choose(n,refresh=false){
+ i=n;const [key,label,site,desc,url]=modes[i];$('style').selectedIndex=i;
+ for(const b of many('#choices button'))b.setAttribute('aria-current',b.dataset.id===key);
+ for(const a of many('.from')){a.textContent=site+' ↗';a.href=url}
+ $('desc').textContent=$('hint').textContent=desc;$('modeName').textContent=label;
+ q.set('mode',key);q.set('plate',plates[j][1]);history.replaceState({},'','?'+q.toString())
+ many('.goRefs').forEach(a=>a.href='library.html?'+q.toString())
+ if(refresh||!reading){
+ $('wait').hidden=false;reading=true;$('return').hidden=true;
+ $('preview').contentWindow.location.replace('../?trial51='+key+'#loc='+plates[j][1])
+ }else $('preview').contentWindow.postMessage({trial51:key},location.origin)
+ star();
+}
+for(let [n,[id,label]]of modes.entries()){
+ const b=document.createElement('button');b.dataset.id=id;
+ b.innerHTML='<small>'+String(n+1).padStart(2,'0')+'</small><span>'+label+'</span><i></i>';b.onclick=()=>choose(n);
+ $('choices').append(b);$('style').add(new Option((n+1)+'　'+label,id))
+}
+for(const el of [$('plate'),$('mplate')]){
+ plates.forEach(([name,id])=>el.add(new Option(name,id)));el.selectedIndex=j;
+ el.onchange=()=>{j=el.selectedIndex;$('plate').selectedIndex=$('mplate').selectedIndex=j;$('guide').close();choose(i,true)}
+}
+$('style').onchange=e=>choose(e.target.selectedIndex)
+$('view').onclick=()=>{const tg=$('app').toggleAttribute('data-compact');$('view').setAttribute('aria-pressed',tg);$('view').textContent=tg?'宽屏':'手机宽度'}
+$('info').onclick=()=>$('guide').showModal()
+$('done').onclick=()=>$('guide').close()
+$('return').onclick=()=>choose(i,true)
+many('.star').forEach(b=>b.onclick=()=>{fav=fav.includes(i)?fav.filter(k=>k!==i):[...fav,i];try{localStorage.setItem('reader51-picks',JSON.stringify(fav))}catch{}star()})
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==$('preview').contentWindow||e.data?.atlas51!=='running')return;
+ if(e.data.mode!==modes[i][0])$('preview').contentWindow.postMessage({trial51:modes[i][0]},location.origin)
+ if(e.data.reading)$('wait').hidden=true;
+ reading=e.data.reading;
+ const f=$('preview').contentDocument.querySelector('#tidal');
+ $('return').hidden=!!f?.open
+})
+$('preview').addEventListener('load',()=>{setTimeout(()=>{$('wait').hidden=true},1000)})
+choose(i,true)
+</script></body></html>
