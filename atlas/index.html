@@ -4686,7 +4686,7 @@ html[data-lang9=ja] #tidal .ja51{display:inline!important}
 }
 
 @media(max-width:940px) and (orientation:portrait){
- #tidal .read51:not([data-mp-focus]):not([data-trial51=spread]):not([data-trial51=drawer]){grid-template-rows:max-content minmax(clamp(140px,24vh,228px),1fr) max-content max-content max-content!important}
+ #tidal .read51:not(:where([data-j52])):not([data-mp-focus]):not([data-trial51=spread]):not([data-trial51=drawer]){grid-template-rows:max-content minmax(clamp(140px,24vh,228px),1fr) max-content max-content max-content!important}
  #tidal .read51[data-trial51=spread]{grid-template-rows:max-content minmax(155px,1fr) max-content max-content max-content max-content max-content!important}
  #tidal .read51 .slicesU{min-height:max-content!important}
  #tidal .read51[data-trial51=index]:has(.matrix51:not([hidden])) .compareTools{visibility:hidden!important;min-height:0!important;height:0!important;padding:0!important}
@@ -7328,7 +7328,7 @@ function language9(){
  label.innerHTML='<button data-lang9="zh" lang="zh" aria-label="中文">中</button><button data-lang9="ja" lang="ja" aria-label="日本語">日</button><button data-lang9="both" aria-label="中日对读 / 日中対照">中日</button>';
  let native45=document.createElement('select');native45.className='lang45';native45.setAttribute('aria-label','语言・言語');native45.innerHTML='<option value="zh">中文</option><option value="ja">日本語</option><option value="both">中日对读</option>';native45.onchange=()=>set(native45.value);label.append(native45);
  window.resumeHeader49?.();let root=document.documentElement,lang='zh',saved=new WeakMap(),attrs=new WeakMap(),tick=false;
- try{const last=localStorage.getItem('folio_lang9');if(['zh','ja','both'].includes(last))lang=last}catch{}
+ try{const last=new URLSearchParams(location.search).get('study52')==='ja'?'ja':localStorage.getItem('folio_lang9');if(['zh','ja','both'].includes(last))lang=last}catch{}
  const fixed='[data-fixed9],script,style,textarea,noscript,svg,canvas';
  const interface11=Object.assign({}, {"名称":"名称","显示星系名称":"星系の名称を表示","四刊对读":"四刊対照","本格未定位":"この枠は未詳","图内比较":"図内比較","图内对比":"図内比較","图内比对":"図内比較","中框横额":"中央枠の扁額","左下刊记":"左下の刊記","前一格":"前の枠","后一格":"次の枠","右侧中岳题签":"右の中嶽の題","藏地鸟形墨绘":"チベットの鳥の墨画","分五列，自右向左每列读两字，合读「鎮宅七十二星霊符尊神」。":"右から左へ五列に分け、各列二字で「鎮宅七十二星霊符尊神」と読む。","右行可辨「明和五…戊子…春刻」，与图录明和五年相合。该格有刊记，不计为符格。":"右の行に「明和五…戊子…春刻」とあり、図録の明和五年と合う。刊記の枠は符の数に含めない。","纸右自上而下五字，原版前两字与末字清楚。可参看卷十七的「中嶽含樞紐」，中间字形暂按存疑处理。":"右に五字が縦に並ぶ。最初の二字と末字は明瞭。巻十七の「中嶽含樞紐」を参照できるが、中ほどの判読は保留する。","部件细读":"要素の詳細","七十二格":"七十二枠",
  "查找原符": "符を探す", "原书拆解": "原書の分図", "识别实验": "自動検出の検証", "按图找相似":"形で探す", "检索":"検索", "部件检索":"構成要素の検索",
@@ -7662,7 +7662,7 @@ function localText11(z){
  function set(k){
   lang=k;document.title=(k==='ja'?'符図誌':'符图志')+' · Talisman Atlas';native45.value=k;native45.lastElementChild.textContent=k==='ja'?'日中対照':'中日对读';root.dataset.lang9=lang;
   document.querySelector('#quickX input')?.updateLabel16?.();root.lang=lang==='ja'?'ja':'zh-CN';for(let el of label.children)el.setAttribute('aria-pressed',String(el.dataset.lang9===lang));
-  try{localStorage.setItem('folio_lang9',lang)}catch{}
+  try{if(!new URLSearchParams(location.search).has('study52'))localStorage.setItem('folio_lang9',lang)}catch{}
   if(lang!=='ja'){let t=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=t.nextNode())if(saved.has(n))text(n);document.querySelectorAll('button,input,a,[aria-label],img[alt],select,[title]').forEach(attr)}
   else walk(document.body);
   dock()

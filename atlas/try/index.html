@@ -43,14 +43,14 @@ dialog .from{padding-top:5px;margin-bottom:12px}dialog small{color:#99abbd;font-
 <body>
 <aside>
 <header><h1>细读试用</h1><button id="view" aria-pressed="false" class="remember">手机宽度</button></header>
-<select id="plate" aria-label="图版"></select>
+<a href="japan.html" style="color:#bad9f6;font-size:14px">日本科技网站 · 日文试用 ↗</a><select id="plate" aria-label="图版"></select>
 <div id="choices" aria-label="切换交互"></div>
 <section><a class="from" target="_blank" rel="noopener noreferrer"></a><p id="desc"></p></section>
 <footer><a class="goRefs">全部参考 127</a><button class="remember star"></button></footer>
 </aside>
 <nav id="mobile"><select id="style" aria-label="切换交互"></select><button id="info">说明</button><a class="goRefs">参考 127</a></nav>
 <main id="app"><iframe id="preview" title="符图志细读"></iframe><div id="wait">正在打开图版</div><button id="return" hidden>回到试用图版</button></main>
-<dialog id="guide"><div class="row"><h2 id="modeName"></h2><button id="done">关闭</button></div><a class="from" target="_blank" rel="noopener noreferrer"></a><p id="hint"></p><label>试用图版<select id="mplate"></select></label><div class="row"><button class="star remember"></button><a class="goRefs">全部参考 127</a></div><small>候选保存在当前浏览器。切换方案会保留原图中选中的部件。</small></dialog>
+<dialog id="guide"><div class="row"><h2 id="modeName"></h2><button id="done">关闭</button></div><a class="from" target="_blank" rel="noopener noreferrer"></a><p id="hint"></p><label>试用图版<select id="mplate"></select></label><div class="row"><button class="star remember"></button><a class="goRefs">全部参考 127</a></div><small><a href="japan.html">日本科技网站 · 日文试用 ↗</a><br>候选保存在当前浏览器。切换方案会保留原图中选中的部件。</small></dialog>
 <script>
 const $=id=>document.getElementById(id),many=k=>[...document.querySelectorAll(k)];
 const modes=[["gallery", "图带细读", "维多利亚与艾尔伯特博物馆", "保留整件与局部紧邻的位置。点选缩图，核对整符中的笔画。点「组合查找」继续选取其他图形。", "https://collections.vam.ac.uk/item/O61949/tippus-tiger-mechanical-organ-unknown/"], ["spread", "并列分幅", "根津美术馆", "把左右隻的选法用于分图。左右滑动大缩图，点按其中一张，主图保留整幅并更新所选位置。", "https://www.nezu-muse.or.jp/jp/collection/detail.php?id=10301"], ["sequence", "总图翻阅", "MOA美术馆", "整图和分幅使用同一图面。左右滑动或点前后键，在全幅和各局部之间逐页翻阅。", "https://www.moaart.or.jp/collections/053/"], ["drawer", "原位展开", "施泰德博物馆", "将馆方关联作品栏的展开方式用于部件。点部件栏打开缩图，再次点按收起。", "https://sammlung.staedelmuseum.de/en/work/goethe-in-the-roman-campagna"], ["focus", "沉浸读图", "克利夫兰艺术博物馆", "把细读工具让给画面。点部件查看图上对应位置，点「图文」恢复说明和查找。", "https://www.clevelandart.org/art/1927.379"], ["index", "图形目录", "Alec Soth", "将作品的索引切换改成可检索的部件目录。点缩图返回细读。切到《治腹痛》可以试长列表。", "https://alecsoth.com/photography/projects/songbook"], ["zoom", "局部推近", "NASA 科学图像库", "借用就地放大的方式。点加号放大，拖动画面，点倍率复位。选中另一部件后恢复全图。", "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/"], ["parallel", "整图与细部", "Ricoh", "将产品并列改成整符与所选局部并读。在放大的局部下方翻页，也可以直接选择缩图。", "https://www.ricoh-imaging.co.jp/english/products/gr-3/"], ["scroll", "滚动细读", "Teenage Engineering", "从整体与特写的纵向排列取法。上下滑动部件区域，让当前局部停在中间，同步阅读整符标记。", "https://teenage.engineering/products/op-1"], ["tabs", "分栏查阅", "Studio Roosegaarde", "参照作品下方的资料分类。切换释文、局部和出处，保留主图与当前选择。", "https://www.studioroosegaarde.net/project/waterlicht"]];

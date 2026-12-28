@@ -1,0 +1,250 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>符图志 · 日文图版试用</title><style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;background:#090d14;color:#e9edf2;display:grid;grid-template-columns:clamp(295px,25vw,406px) 1fr;font:15px/1.75 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Hiragino Sans",sans-serif}
+[hidden]{display:none!important}button,select,input{font:inherit;color:inherit;background:none;border:none;cursor:pointer;outline-offset:2px;padding:0}
+select{appearance:none;background:linear-gradient(45deg,transparent 47%,#bcc6d4 49% 60%,transparent 64%) top 54% right 11px/5px 5px no-repeat,linear-gradient(-45deg,transparent 47%,#bcc6d4 49% 60%,transparent 64%) top 54% right 7px/5px 5px no-repeat;padding-right:24px;min-width:0}option{background:#141b25}
+a{text-decoration:none;color:#b3d4e7}button:hover,a:hover{color:#d2f0ff}aside{background:#0e131b;overflow:auto;border-right:1px solid #252d38;padding:24px clamp(18px,2.1vw,34px);display:flex;flex-direction:column;gap:24px}
+h1,h2,p{margin:0}h1{font-weight:500;font-size:20px;line-height:1.5}small{color:#94a4b5;font-size:12px}
+.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}.row>*{min-height:42px;display:flex;align-items:center}
+#patterns{display:grid}.option{display:grid;grid-template-columns:31px 1fr;gap:0 6px;text-align:left;align-items:baseline;padding:11px 0;border-top:1px solid #eff5ff14}
+.option span{font-size:12px;color:#7f8b9c;font-variant-numeric:tabular-nums}.option strong{font-weight:440;font-size:16px}.option small{grid-column:2}.option[aria-pressed=true] :is(strong,span),button.fav[aria-pressed=true]{color:#a9ddfb}
+.option[aria-pressed=true] strong{font-weight:600}.fav{white-space:nowrap}
+#summary,.summary{color:#b2bdcc;font-size:14px;line-height:1.8;margin-top:6px}.plate{width:100%;padding:8px 22px 8px 0;border-bottom:1px solid #a8bed53b;font-size:15px}.about a{font-size:14px}
+footer{flex-wrap:wrap;gap:4px 16px;margin-top:auto;font-size:14px;border-top:1px solid #fff2;padding-top:16px}footer>*{min-height:40px;display:flex;align-items:center}
+main{position:relative;min-height:0;min-width:0;display:grid;place-items:center}iframe{width:100%;height:100%;border:none;display:block;background:#060a12}#load{position:absolute;font-size:14px;pointer-events:none;letter-spacing:.1em}
+#reset{position:absolute;top:52px;font-size:14px;background:#101a24df;padding:10px 20px;border-radius:20px}
+nav{display:none}dialog{color:inherit;border:1px solid #35414d;max-width:min(94vw,600px);padding:22px;background:#101720;border-radius:14px;overscroll-behavior:contain}
+dialog::backdrop{background:#020509bd;backdrop-filter:blur(6px)}dialog h2{font-size:19px;font-weight:510}
+dialog .about{margin:18px 0 22px}dialog .plate{margin:12px 0 26px}dialog .close{min-width:48px;color:#b6c6d9}
+#sources{max-width:min(94vw,945px);max-height:90dvh;padding:0 24px 30px}#sources .sticky{position:sticky;top:0;background:#101720;padding:13px 0;border-bottom:1px solid #fff2}
+#filter{max-width:50%;font-size:14px}#book{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}article{padding:22px 0;overflow-wrap:anywhere;border-bottom:1px solid #fff2}
+article a{font-size:16px}article p{font-size:14px;line-height:1.72;color:#bbc7d7;margin:8px 0}article summary{cursor:pointer;font-size:13px;color:#90a4b9}article button{color:#b2e2ff;font-size:14px;min-height:42px}
+@media(max-width:1000px){
+ body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ aside{display:none}
+ nav{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:16px;padding:env(safe-area-inset-top,0px) 14px 0;background:#0d151f;font-size:14px;border-bottom:1px solid #202a36}
+ nav>*{height:48px}nav button{font-size:13px;color:#bdd1e2;min-width:42px}
+ #sources{padding:0 17px 16px}#book{grid-template-columns:1fr}
+}
+@media(max-height:470px){nav>*{height:41px}dialog{max-height:92dvh}}
+</style><body>
+<aside><div class="row"><h1>日文图版</h1><a href="./">细读试用</a></div><select class="plate" aria-label="图版"></select><div id="patterns"></div><div class="about"></div><footer><button class="fav"></button><button class="see">原站目录</button><a href="digital.html">数字星场</a></footer></aside>
+<nav><select id="change" aria-label="切换视觉方案"></select><button id="info">说明</button><button class="see">原站目录</button></nav>
+<main><iframe title="符图志 · 日本語"></iframe><span id="load">図版を読み込んでいます</span><button hidden id="reset">回到试用图版</button></main>
+<dialog id="about"><div class="row"><h2>图版试用</h2><button class="close">关闭</button></div><div class="about"></div><label>切换图版<select class="plate" aria-label="试用图版"></select></label><footer><button class="fav"></button><a href="./">细读试用</a><a href="digital.html">数字星场</a></footer></dialog>
+<dialog id="sources"><div class="row sticky"><select id="filter" aria-label="资料类型"><option value="">日本网站</option><option>医疗器械</option><option>数字医疗与生物科技</option><option>半导体、光学与材料</option></select><small id="count"></small><button class="close">关闭</button></div><div id="book"></div></dialog>
+<template id="sheet"><style>@layer folio51{#tidal .read51[data-j52]{
+ --type51:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic Medium","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif;
+ --jp-title:clamp(20px,2.6vw,32px);--jp-note:clamp(14px,1.3vw,16px);
+ line-break:strict;word-break:normal;overflow-wrap:anywhere;font-kerning:normal;
+}
+#tidal .read51[data-j52] .headU h2{font-size:var(--jp-title)!important;line-height:1.45!important;letter-spacing:.035em!important;font-weight:550!important;text-wrap:pretty!important}
+#tidal .read51[data-j52] .headU>div:first-child{font-size:12px!important;line-height:1.65!important;letter-spacing:.035em!important}
+#tidal .read51[data-j52] .kind9 b{font-size:clamp(16px,1.6vw,20px)!important;line-height:1.55!important;font-weight:550!important;letter-spacing:.025em!important}
+#tidal .read51[data-j52] .focusU p{font-size:var(--jp-note)!important;line-height:1.8!important;letter-spacing:.025em!important;text-wrap:pretty!important;max-width:36em!important;color:#c6cfda!important}
+#tidal .read51[data-j52] .slicesU{--words51:clamp(142px,21dvh,196px)}
+#tidal .read51[data-j52] .titleCuts{font-variant-numeric:tabular-nums!important}
+#tidal .read51[data-j52=caption] .titleCuts{border-top:1px solid #96b3ca4a!important}
+#tidal .read51[data-j52=caption] .cutU[aria-pressed=true] i{background:#d9eafe10!important}
+#tidal .read51[data-j52=strip] .cutListU{gap:12px!important}
+#tidal .read51[data-j52=strip] .cutU{
+ flex:0 0 calc((100% - 24px)/3)!important;width:calc((100% - 24px)/3)!important;
+ display:grid!important;grid-template-rows:minmax(0,1fr) 38px!important;height:clamp(90px,16vh,144px)!important;gap:5px!important;scroll-snap-align:start!important}
+#tidal .read51[data-j52] .cutName52{
+ display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;
+ color:#a1b0c0!important;align-self:start!important;font-style:normal!important;line-height:1.5!important;text-align:left!important;letter-spacing:.012em!important;font-size:12px!important;width:100%!important}
+#tidal .read51[data-j52] .cutU[aria-pressed=true] .cutName52{color:#cbebfd!important}
+#tidal .read51[data-j52=strip] .cutU i{background:#dae7fc07!important}
+#tidal .read51[data-j52=strip] .cutU[aria-pressed=true] i{background:#acd6ff14!important}
+#tidal .read51[data-j52=pair] .imageU{display:grid!important;grid-template-columns:46% 54%!important;grid-template-rows:minmax(0,1fr) 45px!important}
+#tidal .read51[data-j52=pair] .paperU{position:absolute!important;inset:4px 52% 49px 0!important}
+#tidal .read51[data-j52=pair] .duo52{grid-column:2;grid-row:1/3;display:grid;grid-template-rows:minmax(0,1fr) 45px;margin:0;min-width:0}
+#tidal .read51[data-j52=pair] .spot52{min-height:0;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#tidal .read51[data-j52=pair] .spot52 :is(img,canvas){display:block!important;width:88%!important;height:68%!important;object-fit:contain!important;max-height:265px!important;filter:none!important}
+#tidal .read51[data-j52=pair] .allName52{grid-column:1;grid-row:2}
+#tidal .read51[data-j52=pair] :is(.spotName52,.allName52){text-align:center;font-size:12px;color:#bdc9d6;align-self:center;line-height:1.55;max-height:42px;overflow:auto}
+#tidal .read51[data-j52=contents]:not(:has(.jointPanel:not([hidden]))) .cutListU,
+#tidal .read51[data-j52=contents]:has(.jointPanel:not([hidden])) .toc52{display:none!important}
+#tidal .read51[data-j52=contents] .toc52{position:relative;z-index:5}
+#tidal .read51[data-j52=contents] .pick52{height:51px;display:flex;align-items:center;justify-content:space-between;width:100%;font:400 15px var(--type51);text-align:left;border-top:1px solid #9cb6cb61;border-bottom:1px solid #9cb6cb61;color:#ddebf6;letter-spacing:.03em}
+#tidal .read51[data-j52=contents] .pick52:after{content:'＋';font:300 18px system-ui}
+#tidal .read51[data-j52=contents] .pick52[aria-expanded=true]:after{content:'−'}
+#tidal .read51[data-j52=contents] .index52:not([hidden]){display:block;position:absolute;inset:auto 0 100%;border:1px solid #b4c6db31;background:#0b1422f7;backdrop-filter:blur(20px);padding:6px 14px;max-height:min(34dvh,318px);overflow:auto;overscroll-behavior:contain}
+#tidal .read51[data-j52=contents] .row52{display:flex;align-items:center;gap:14px;color:#adbaca;width:100%;font:400 14px/1.7 var(--type51);padding:5px 0;min-height:50px;text-align:left}
+#tidal .read51[data-j52=contents] .row52[aria-current=true]{color:#afe6ff}
+#tidal .read51[data-j52=contents] .icon52{flex:0 0 42px}
+#tidal .read51[data-j52=contents] .icon52 :is(canvas,img){display:block;width:42px;height:36px;object-fit:contain}
+#tidal .read51[data-j52=column] .cutListU{gap:16px!important}
+#tidal .read51[data-j52=column] .cutU{width:172px!important;flex:0 0 172px!important;display:grid!important;grid-template-columns:48px 1fr!important;gap:10px!important}
+#tidal .read51[data-j52=column] .cutName52{align-self:center!important;font-size:14px!important;-webkit-line-clamp:3!important}
+@media(min-width:1001px) and (min-height:521px),(min-width:941px) and (orientation:portrait){
+ #tidal .read51[data-j52=column],#tidal .read51[data-j52=column]:has(.jointPanel:not([hidden])){grid-template-columns:1fr 1fr!important;grid-template-areas:". image" "title image" "note image" "action image" ". image" ". tools"!important}
+ #tidal .read51[data-j52=column] .cutListU:not(:empty){display:grid!important;grid-template-columns:1fr 1fr!important;max-height:152px!important;overflow-y:auto!important;overflow-x:hidden!important;gap:2px 15px!important}
+ #tidal .read51[data-j52=column] .cutU{width:100%!important;height:70px!important}
+}
+@media(max-width:940px) and (orientation:portrait){
+ #tidal .read51[data-j52]{--jp-title:20px;--jp-note:14px}
+ #tidal .read51[data-j52] .slicesU{--words51:clamp(110px,16.4dvh,149px)}
+ #tidal .read51[data-j52=caption],#tidal .read51[data-j52=column]{grid-template-rows:minmax(142px,1fr) auto auto auto 52px!important;grid-template-areas:"image" "tools" "title" "note" "action"!important}
+ #tidal .read51:is([data-j52=caption],[data-j52=column]):has(.jointPanel:not([hidden])){grid-template-rows:minmax(142px,1fr) auto auto auto 0!important}
+ #tidal .read51[data-j52=caption] .headU,#tidal .read51[data-j52=column] .headU{padding:9px 0 10px!important}
+ #tidal .read51[data-j52=strip] .cutU{height:106px!important}
+}
+@media(max-height:700px) and (orientation:portrait){
+ #tidal .read51[data-j52] .slicesU{--words51:108px}
+ #tidal .read51[data-j52=strip] .cutU{height:87px!important}
+}
+@media(max-width:1000px) and (orientation:landscape),(max-height:520px) and (orientation:landscape){
+ #tidal .read51[data-j52]{--jp-title:17px;--jp-note:14px}
+ #tidal .read51[data-j52=strip] .cutU{height:90px!important}
+ #tidal .read51[data-j52=contents] .index52:not([hidden]){position:static;max-height:42dvh}
+ #tidal .read51[data-j52=pair] .paperU{inset:2px 52% 45px 0!important}
+}
+
+
+@media(max-width:940px) and (orientation:portrait){
+ #tidal .read51[data-j52=strip] .cutListU{scroll-padding-inline:0!important}
+ #tidal .read51[data-j52=contents] .index52:not([hidden]){background:#0f1926!important}
+ #tidal .read51[data-j52=pair] .spot52 :is(canvas,img){max-width:116px!important;max-height:138px!important}
+}
+@media(max-height:595px) and (orientation:portrait){
+ #tidal .read51[data-j52] .slicesU{--words51:102px}
+ #tidal .read51[data-j52] .headU{padding:4px 0!important}
+ #tidal .read51[data-j52] .headU h2{font-size:18px!important}
+ #tidal .read51[data-j52=pair] .paperU{inset:0 52% 42px 0!important}
+}
+#tidal .read51[data-j52=contents] .index52:not([hidden]){box-sizing:border-box!important;padding:6px 14px!important;max-height:min(314px,45dvh)!important;scroll-snap-type:y proximity;scroll-padding-top:6px}
+#tidal .read51[data-j52=contents] .row52{box-sizing:border-box!important;min-height:50px!important;scroll-snap-align:start}
+#tidal .read51[data-j52=contents] .row52[aria-current=true]{background:#c1ddff10!important}
+#tidal .read51[data-j52=contents] .icon52{display:flex!important;align-items:center;justify-content:center;height:40px!important;max-width:42px!important}
+#tidal .read51[data-j52=contents] .icon52 :is(canvas,img){width:40px!important;height:36px!important;object-fit:contain!important;max-width:40px!important;max-height:36px!important}
+@media(max-width:940px) and (orientation:portrait){
+ #tidal .read51[data-j52=column] .cutListU{scroll-padding-inline:0!important;scroll-snap-type:x mandatory!important}
+ #tidal .read51[data-j52=column] .cutU{width:calc((100% - 16px)/2)!important;flex-basis:calc((100% - 16px)/2)!important;scroll-snap-align:start!important;grid-template-columns:40px 1fr!important;gap:6px!important}
+ #tidal .read51[data-j52=column] .cutName52{line-break:strict;overflow-wrap:anywhere;min-width:0}
+}
+@media(max-width:1000px) and (orientation:landscape),(max-height:520px) and (orientation:landscape){
+ #tidal .read51[data-j52=contents] .index52:not([hidden]){max-height:38dvh!important}
+}
+
+@media(max-width:940px) and (orientation:portrait){
+ #tidal .read51[data-j52]:not([data-mp-focus]),#tidal .read51[data-j52]:not([data-mp-focus]):has(.jointPanel:not([hidden])){grid-template-rows:max-content minmax(clamp(140px,24vh,228px),1fr) max-content max-content max-content!important}
+ #tidal .read51:is([data-j52=caption],[data-j52=column]):not([data-mp-focus]),#tidal .read51:is([data-j52=caption],[data-j52=column]):not([data-mp-focus]):has(.jointPanel:not([hidden])){grid-template-rows:minmax(142px,1fr) max-content max-content max-content max-content!important}
+}
+
+}</style></template>
+<script>
+const sources=[{"site": "富士フイルム", "url": "https://design.fujifilm.com/ja/work/medical-03/", "title": "内視鏡操作部", "feature": "桌面左侧方形大图，右侧题名、分类、细横线、两行短评和长段分层。390 宽图在前，题名 20px 行高 29px，小标题 18px 行高 27px，正文 14px 行高 25.2px。", "idea": "整符下接原题、卷页和简明判读，再排附文。手机用 20px 边距留出 350px 正文宽。", "evidence": "日文原页桌面、390 手机模拟截图和字号实测。桌面一屏容纳主要图文。", "group": "医疗器械"}, {"site": "コニカミノルタ", "url": "https://www.konicaminolta.com/jp-ja/design/gallery/products/sonimage-mx1.html", "title": "超音波診断装置 SONIMAGE MX1", "feature": "整机居中，后文横排三张局部，各自有图注。手机主标题 24px，小标题 22px，正文 14px 行高 25.2px，图注 12px。", "idea": "整符下并列分图，每张紧跟部件名和部位，避免读者在长说明里反找。", "evidence": "日文原页桌面、390 手机模拟首屏和下文截图，核对字号。", "group": "医疗器械"}, {"site": "島津製作所", "url": "https://www.shimadzu.co.jp/research_and_development/design_strategy/wazatowaza/product/mx-8.html", "title": "回診用X線撮影装置", "feature": "暗底近景衔接左下日文大标题和英文小字。桌面标题 36px，深色说明段文字 14px 行高约 34px，下接器械线图。", "idea": "从宇宙进入细读时延续暗底，题名避开图像中心。短引言可以疏排，长文用较紧的行距。", "evidence": "日文原页桌面、390 手机模拟首屏和下文截图，核对桌面字号。手机底部受 Cookie 提示遮挡。", "group": "医疗器械"}, {"site": "ジーシー", "url": "https://www.gc.dental/japan/aadvaios/product", "title": "Aadva IOS 200", "feature": "开篇左侧短文、右侧模型。下方竖放器械，细线对准按钮和局部说明。手机正文 16px 行高 27.2px，注释 12px。", "idea": "点部件时才显出局部与对应图注的引线，选中位置保持不动。", "evidence": "日文原页桌面、390 手机模拟首屏和下文截图，核对字号。手机细节底部含 Cookie 提示。", "group": "医疗器械"}, {"site": "キヤノン", "url": "https://global.canon/ja/technology/canon-tech/tech/mri/", "title": "MRI装置", "feature": "横向大图后接导语、标题和说明，再用带部件名称的剖面图解释内部。窄屏题名 23px，导语 18px，正文 17px 行高约 30.6px。", "idea": "卷页原图、局部释图按阅读顺序分层，注明每个标注来自哪张图。", "evidence": "日文原页桌面和 390 宽视口首屏、下文截图，核对窄屏字体。手机底部有隐私提示。", "group": "医疗器械"}, {"site": "タニタ", "url": "https://www.tanita.co.jp/product/business/bodycompositionanalyzer/4106/", "title": "業務用マルチ周波数体組成計MC-780A-N ポールタイプ", "feature": "竖长器械跨过背景与白色正文的分界，下方两枚缩图标明不同款式。型号独占短行，长标题另排。", "idea": "竖向长符保持比例，原题与版次分行。相邻异本并排放缩图，点击后保持题名可见。", "evidence": "日文原页桌面、390 宽视口首屏和下文截图，核对标题层次，未测试款式切换。", "group": "医疗器械"}, {"site": "アトムメディカル", "url": "https://www.atomed.co.jp/incubator_ai7/", "title": "新型保育器「Ai7」のご紹介", "feature": "旧机与新机共享开篇画面，各附年份和图注。手机旧机缩小在上，新机放大在下。题字 28px，年份 13px，图注 12px。", "idea": "在异本对读中让书名与年代跟随图像。手机上下陈列，另提供等比查看，避免误认实物大小。", "evidence": "日文原页桌面、390 手机模拟首屏和下文截图，核对字号和图序。", "group": "医疗器械"}, {"site": "モリタ", "url": "https://www.morita.com/jmmc/ja/products/diagnostic-and-imaging/2d-3d-imaging/veraview-x800-plus/?tab=technical_details", "title": "Veraview X800+", "feature": "整机图与型号分置，细色线分区。手机大号拉丁文型号下跟 16px 行高 24px 的日文读法，后文按主题分段。", "idea": "卷名、异名和注音分行。将长文的图像、解说、出处放在页内目录里，手机压缩目录。", "evidence": "日文原页桌面、390 手机模拟首屏和下文截图，核对字号，未遍历各栏目。", "group": "医疗器械"}, {"site": "オリンパス", "url": "https://www.olympus.co.jp/technology/design/product/evis_x1.html?page=technology_design", "title": "EVIS X1（消化器内視鏡システム）", "feature": "桌面左图右文，细线分开获奖信息和概述。正文 16px 行高 32px，小注 14px。手机长题名在 24px 下拆成多行。", "idea": "出版信息与判读分开。手机长题名按主名和括注断行，检查末行是否仅余少数字。", "evidence": "日文原页桌面、390 手机模拟首屏和下文截图，核对字号与断行。", "group": "医疗器械"}, {"site": "シスメックス", "url": "https://www.sysmex.co.jp/rd/technologies/cell.html", "title": "細胞測定技術", "feature": "介绍后依次给出流程图和结果图。手机题名 23px、导语 16px、二级标题 20px、正文 14px，左右各留 20px。", "idea": "按原书分图、聚形图位置、判定依据的次序展陈。每图下保留对应图注，便于回查。", "evidence": "日文原页桌面、390 手机模拟首屏和下文截图，核对字号和图文顺序。", "group": "医疗器械"}, {"site": "メドレー", "url": "https://www.medley.jp/approach/medical-platform/", "title": "医療機関と患者・生活者をつなぐプロダクト（医療プラットフォーム事業）", "feature": "桌面标题约55px，正文约18px，右侧独立放产品屏幕组合。390宽先图后文，标题32px，正文16px、行高28.8px", "idea": "图版页在窄屏先交代图像，再按题名、出处、释文排列。日文标题允许按语义另行", "evidence": "日文原页，两种宽度实测标题、正文和滚动后章节", "group": "数字医疗与生物科技"}, {"site": "ヘリオス", "url": "https://www.healios.co.jp/development/ipsc/", "title": "iPSC再生医薬品", "feature": "橙色粒子簇在题头偏右。桌面横排列出栏目，手机保留两个页内目录。主标题由36px降到28px，章节题由30px降到20px", "idea": "让粒子在书名旁聚集，标题占静区。原文和部件说明可在图下切换段落", "evidence": "日文原页，测量字号，手机点击「次世代に向けた研究活動」跳至对应章节", "group": "数字医疗与生物科技"}, {"site": "MICIN", "url": "https://micin.jp/curon-service/", "title": "curonプラットフォームを活用した製薬マーケティング・メディカル支援サービス", "feature": "深蓝底铺细小光点与淡线，长日文题名居中，内容区从画面下缘进入。390宽标题中间的短词单独成行", "idea": "压低标题周围粒子亮度，把长名按词组断行，避免助词或接续词落单", "evidence": "日文原站，等待首屏渲染后回读桌面与手机宽度，核过滚动正文", "group": "数字医疗与生物科技"}, {"site": "カケハシ", "url": "https://kakehashi.life/service", "title": "サービス紹介", "feature": "桌面把大标题放在照片留白侧，手机将图完整置于文字上方。引题由40px降至24px，两种宽度正文均为16px、行高28px", "idea": "无留白的竖长符图保持图文独立。缩小题名层级时保留说明字号", "evidence": "日文原页，桌面和窄屏首图、后续产品行与计算样式", "group": "数字医疗与生物科技"}, {"site": "Ubie", "url": "https://ubie.app/about-ai-monshin", "title": "ユビーAI問診とは", "feature": "桌面用窄栏串联节题、设备图、短说明。两种宽度均为24px主标题和16px正文，次级主题用20px", "idea": "不必把短图注拉满屏宽。主图、部件对照和判断依据可以共用阅读列", "evidence": "日文原页，实测首节和第二节图解、题级字号", "group": "数字医疗与生物科技"}, {"site": "メドメイン", "url": "https://medmain.com/products", "title": "製品情報", "feature": "标题在桌面分成三行，右侧展示病理图像。窄屏把说明移至示意图前，圆形标注沿图左侧排列。正文行高约为字号的1.75倍", "idea": "复杂图片的注解放到图外，窄屏避免标注和图像相互遮挡。部件说明保留单独题名", "evidence": "日文原页，桌面及窄屏，核过首段和 PidPort 章节", "group": "数字医疗与生物科技"}, {"site": "TXP Medical", "url": "https://txpmedical.jp/service/next-stage-er/", "title": "NEXT Stage ER｜救急部門システム", "feature": "产品名、系统概要、图解依次出现。桌面35px产品名、25px节题，手机18px和17px，保留相同对齐线", "idea": "书名与部件名接近时靠位置和字重区分。流程示意放在解释后，可点开查原图", "evidence": "日文原页，首屏与系统概要图解，桌面和窄屏字号实测", "group": "数字医疗与生物科技"}, {"site": "第一三共", "url": "https://www.daiichisankyo.co.jp/brand/backstory/02/", "title": "ADCで目指す、がん治療の未来（後編）", "feature": "桌面左侧常驻栏目，题名与照片并排，窄屏改为题名、照片、受访者。章节用明朝体，窄屏正文16px、行高30px", "idea": "正文中原典引文可借用明朝体，旁注保留无衬线。核实长题名与册次不要拆开", "evidence": "日文研究访谈，首屏和正文，桌面窄屏计算样式。窄屏正文在关闭许可提示后复核", "group": "数字医疗与生物科技"}, {"site": "メディカルノート", "url": "https://medicalnote.co.jp/businessmodel", "title": "ビジネスモデル", "feature": "服务流程图在桌面左右分列，核心在中间。手机改为上下串接，类别名移到右缘，正文16px、行高28.8px", "idea": "对照关系在手机按先后关系重排，避免整张横图直接缩到看不清", "evidence": "日文原页实测滚动到关系图，桌面和窄屏视图对照", "group": "数字医疗与生物科技"}, {"site": "CureApp", "url": "https://cureapp.co.jp/product.html", "title": "サービスコンセプト", "feature": "大幅照片之下并排概念与列表两个页签，当前项只加短下划线。窄屏日文章节题24px、行高38.4px", "idea": "原图和图录共用标题时可保留简短页签，长段释文左对齐", "evidence": "日文原页，核过图片、页签、概念与产品说明，未实点切换", "group": "数字医疗与生物科技"}, {"site": "中外製薬", "url": "https://www.chugai-pharm.co.jp/innovation/rd/technologies.html", "title": "創薬基盤&技術", "feature": "长研发正文分章节及编号小标题。节题由34px变为24px，长术语小标题保持20px，正文始终16px、行高28.8px", "idea": "较长的原文与考据用编号和留白组织，专名与解释换行但不缩字", "evidence": "日文原页，核过抗体工程章节、长标题及两种宽度下正文", "group": "数字医疗与生物科技"}, {"site": "ヘルスケアテクノロジーズ", "url": "https://healthcare-tech.co.jp/service/helpo/", "title": "ヘルスケアアプリ HELPO", "feature": "桌面保留窄幅页面，手机直接沿纵向阅读。每项先图后编号图注，功能说明题为20px、行高30px", "idea": "图版局部与位置码紧跟相应图片，少量图一列读完，避免整屏平铺", "evidence": "日文产品原页，两种宽度下的产品图与序号说明", "group": "数字医疗与生物科技"}, {"site": "アステラス製薬", "url": "https://www.astellas.com/jp/science", "title": "サイエンス", "feature": "大屏图像与文字等宽并置，手机将文字区移到图上。后续研发方向从横排分栏变为单列，展开入口对齐右下角", "idea": "专题入口按资料层级安排顺序，窄屏将长名移出图面，弱化装饰性边框", "evidence": "日文栏目原页，实看首屏与后续研发分类。未跟进子站", "group": "数字医疗与生物科技"}, {"site": "Welby", "url": "https://welby.jp/service/", "title": "サービス", "feature": "桌面多列排列产品标识、题名、用途与操作，浏览器缩至390宽呈单列，手机模拟仍有双列情况，筛选入口改为下拉。窄屏产品名17px，正文13px", "idea": "筛选入口可收为一个下拉按钮，短操作与用途分开，保留图标和题名的对应关系", "evidence": "日文原页，桌面及浏览器缩至390宽实看。移动模拟另测仍可能并排两列，未实测筛选", "group": "数字医疗与生物科技"}, {"site": "ニコン", "url": "https://www.jp.nikon.com/company/technology/technology_fields/measurement/optical_component_measument/", "title": "光学部品形状計測", "feature": "技术概述下的两张原理图各有图注，桌面并列、窄屏上下相接。标题从 40 降到 26px，正文保留 16px 字号、30.4px 行高。", "idea": "散形与聚形各自附卷页、栏位和图注，转为单列后图注仍跟随对应原图。保留图位并单设放大入口。", "evidence": "独立 Chrome 截图与字号核验，1280×850 和 390×844。390 宽点第一张图打开 1248×780 的原图，关掉新页后滚动仍为 823px。移动端图组见返回截图。", "group": "半导体、光学与材料"}, {"site": "キヤノン", "url": "https://global.canon/ja/technology/canon-tech/tech/nil/index.html", "title": "ナノインプリントリソグラフィ", "feature": "横幅照片下排列日期、标签、引题和主标题，桌面附右栏。窄屏标题 23px，正文 17px、行高 30.6px，目录长条目分两行，箭头单独靠右。", "idea": "长原题和短释文分行。目录只放可读的节名，右侧预留跳转图标宽度。", "evidence": "独立 Chrome 截图与字号核验，1280×850 和 390×844。390 宽实点首条目录，滚动从 523px 到 1291px，原网址不变，实测为页内跳转。", "group": "半导体、光学与材料"}, {"site": "浜松ホトニクス", "url": "https://www.hamamatsu.com/jp/ja/product/optical-sensors/pmt/about_pmts.html", "title": "PMTについて | 光電子増倍管 (PMT)", "feature": "桌面左题右图，章节栏贴着主图下缘。窄屏先图后标题，章节栏收为目录，点开后仅当前项加浅灰底和细色线。", "idea": "把书内章节入口放在书名下方，展开时标明当前章，收起后保持阅读位置。", "evidence": "独立 Chrome 截图与字号核验，1280×850 和 390×844。390 宽两次实点「メニュー」开合，前后滚动都是 69px。播放器未播放。", "group": "半导体、光学与材料"}, {"site": "ソニーセミコンダクタソリューションズ", "url": "https://www.sony-semicon.com/ja/technology/mobile/2-layer-pixel.html", "title": "2層トランジスタ画素", "feature": "灰蓝底上以结构图配日文标题，桌面横排章节，窄屏改为标题下方的「コンテンツを選択」，展开后当前屏可见四节。", "idea": "把原图、构成、判定、出处收进当前资料的局部目录。让读者在符图下切换章节，不占全站顶部导航。", "evidence": "独立 Chrome 截图与字号核验，1280×850 和 390×844。390 宽实点展开再收回，滚动维持 135px。技术图解另存桌面图，含局部 Cookie 提示，黑色视频框未作视觉依据。", "group": "半导体、光学与材料"}, {"site": "SCREENセミコンダクターソリューションズ", "url": "https://www.screen.co.jp/spe/products/su-3300", "title": "枚葉式洗浄装置 : SU-3300", "feature": "首图与设备名分栏，窄屏重排成图、类名、型号和短介绍。下方图标与短文字成对，正文段落和蓝色局部照片分列。", "idea": "把系列名与原题分层。桌面按条列出可见笔画，窄屏压成单列，保留每个局部的图文关系。", "evidence": "独立 Chrome 截图与字号核验，1280×850 和 390×844。实看日文正文及图片，导航等待超时未取响应码，未实点图标。", "group": "半导体、光学与材料"}, {"site": "イビデン", "url": "https://www.ibiden.co.jp/product/electronics/merchandise/fliptippkg/", "title": "ICパッケージ基板", "feature": "横幅图左下角叠放英文短名和日文原名，另在概要段放产品原图。窄屏原图在文字之前，正文左右各留 15px。", "idea": "分开氛围封面和供辨读的原图。原图完整显示，图上不再叠题名。", "evidence": "独立 Chrome 截图与字号核验，1280×850 和 390×844。核实概要段从左文右图改成上图下文，未做交互测试。", "group": "半导体、光学与材料"}, {"site": "村田製作所", "url": "https://corporate.murata.com/ja-jp/technology/technology-platform/product-design-technology/application-solution-design/capacitor-design", "title": "コンデンサ設計技術", "feature": "上位类目、技术名和括号中的具体名分层。窄屏大标题 30px、行高 42px，线描图标移至标题下。概要和目录分开。", "idea": "长日文名按文献、符题、异名的语义边界换行，释义独立排。避免仿照窄屏中把片假名长词从中间断开。", "evidence": "独立 Chrome 截图与字号核验，1280×850 和 390×844。实看标题、摘要及目录，未点目录链接。", "group": "半导体、光学与材料"}, {"site": "アドバンテスト", "url": "https://www.advantest.com/ja/products/semiconductor-test-system/soc/v93000/", "title": "V93000", "feature": "型号条下是横向章节栏，当前章节下缘有短线。窄屏随滚动仍可见章节栏，标题 26px、次标题 22px、正文 14px。", "idea": "长篇细读仅保留当前章节切换，合并重叠的全站工具，减少长标题挤入工具栏。", "evidence": "独立 Chrome 截图与字号核验，1280×850 和 390×844。核实两种宽度滚动后章节栏位置，未切换或播放视频。", "group": "半导体、光学与材料"}, {"site": "レーザーテック", "url": "https://www.lasertec.co.jp/products/semiconductor/actis_a150.html", "title": "ACTIS A150", "feature": "类名置于型号上方。桌面实物靠右、说明靠左，窄屏以主图领起说明，型号由 30 降到 21px，相关资料列在主图下。", "idea": "原书名和符名分出主次，来源列表紧接图和图注，窄屏保留整张图。", "evidence": "独立 Chrome 截图与字号核验，1280×850 和 390×844。核实主图、目录及相关信息的位置，未点链接。", "group": "半导体、光学与材料"}, {"site": "京セラ", "url": "https://www.kyocera.co.jp/prdct/fc/material-property/property/chemical-resistance/index.html", "title": "耐薬品性", "feature": "正文两种宽度都用 16px 字、32px 行高。桌面比较表含说明列，窄屏只展示数值与名称，试验条件横跨表头。", "idea": "对照表用跨列的小标题交代版本和范围。窄屏优先保留局部图、原名和出处，长判定放入可展开原文。", "evidence": "独立 Chrome 截图与字号核验，1280×850 和 390×844。实看桌面三列及窄屏两列，导航等待超时未取响应码。未核隐藏说明能否单独调出。", "group": "半导体、光学与材料"}, {"site": "シグマ", "url": "https://www.sigma-global.com/jp/lenses/a026_35_14/", "title": "35mm F1.4 DG II", "feature": "首屏分行居中放系列和型号，标题 48px，窄屏 36px。桌面介绍段把日文收成左侧窄栏，右边保留超过半屏的照片，图文顶端对齐。", "idea": "选中部件时原图仍占较大空间，判定依据在独立窄栏排成短段。手机切换为上下顺序，弱化标题占高。", "evidence": "独立 Chrome 截图与字号核验，1280×850 和 390×844。另核日文光学设计介绍段，桌面滚动 1700px 处截图。未操作商品选项。", "group": "半导体、光学与材料"}],design=[
+['caption','图与释文',0,'富士胶片','左图右文，手机先呈图再接题名与释文。点下方局部，查看对应图注。有附文时可打开「原文と解説」。'],
+['strip','分图横览',1,'柯尼卡美能达','采用三列局部与各自的短图注。横滑查看后续分图，点选后核对整幅中的位置。'],
+['pair','整图与局部',24,'尼康','将两图各配一条图注的排法用于整符和局部。切换下方图形，局部和题签一起更新。'],
+['contents','图内目录',27,'索尼半导体','借用手机上的就地章节目录。点「構成要素を選ぶ」展开带图与名称的列表，选中后回到原位。'],
+['column','图版索引',10,'Medley','沿用桌面左文右图、手机图像优先的层级。点选带图的日文索引，原页、文献与框选工具留在整图下方。']
+],plates=[['安宅符 · 卷上九','DZ16-04-p09-2~0'],['護身符 · 三台','DZ16-05-p39-2~3'],['安宅符 · 西北','DZ16-04-p06-3~5'],['洞章符','DZ02-07-p07-1~0'],['治腹痛','DZ10-05-p06-7~0'],['嘉邑城隍尊神版印符令','2003.008.0638~2']];
+const q=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),params=new URLSearchParams(location.search),f=q('iframe');
+let style=Math.max(0,design.findIndex(a=>a[0]===params.get('mode'))),index=Math.max(0,plates.findIndex(a=>a[1]===params.get('plate'))),stars=[]
+try{stars=JSON.parse(localStorage.getItem('japan52'))||[]}catch{}
+function reflect(){
+ all('.fav').forEach(b=>{b.setAttribute('aria-pressed',stars.includes(style));b.textContent=stars.includes(style)?'★ 已收藏':'☆ 收藏这版'})
+ all('.option').forEach((b,i)=>{b.setAttribute('aria-pressed',i===style);b.querySelector('span').textContent=stars.includes(i)?'★':'0'+(i+1)})
+}
+function choose(i,reload=false){
+ style=i;reflect();let [mode,name,n,brand,t]=design[i];q('#change').selectedIndex=i
+ let url=new URL(location.href);url.searchParams.set('mode',mode);url.searchParams.set('plate',plates[index][1]);history.replaceState(null,'',url)
+ all('.about').forEach(v=>{let link=document.createElement('a');link.textContent=sources[n].site+' ↗';link.href=sources[n].url;link.target='_blank';link.rel='noopener noreferrer';let a=document.createElement('p');a.className='summary';a.textContent=t;v.replaceChildren(link,a)})
+ if(reload){q('#load').hidden=false;f.contentWindow.location.replace('../?study52=ja#loc='+plates[index][1]);return}
+ draw(true)
+}
+all('.fav').forEach(b=>b.onclick=()=>{stars=stars.includes(style)?stars.filter(x=>x!==style):stars.concat(style);try{localStorage.setItem('japan52',JSON.stringify(stars))}catch{}reflect()})
+all('.plate').forEach(el=>{plates.forEach(([n,k])=>el.add(new Option(n,k)));el.selectedIndex=index
+ el.onchange=()=>{index=el.selectedIndex;all('.plate').forEach(o=>o.selectedIndex=index);q('#about').close();choose(style,true)}})
+design.forEach(([key,n,k,org],i)=>{q('#change').add(new Option(innerWidth<370?n:n+'　'+org,key))
+ let b=document.createElement('button');b.className='option';b.innerHTML='<span></span><strong>'+n+'</strong><small>'+org+'</small>';b.onclick=()=>choose(i);q('#patterns').append(b)})
+q('#change').onchange=e=>choose(e.target.selectedIndex)
+q('#info').onclick=()=>q('#about').showModal()
+q('#reset').onclick=()=>choose(style,true)
+all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+all('.see').forEach(b=>b.onclick=()=>q('#sources').showModal())
+function book(){
+ let items=sources.map((v,i)=>({...v,i})).filter(v=>!q('#filter').value||v.group===q('#filter').value)
+ q('#count').textContent=items.length+' 页';q('#book').replaceChildren()
+ for(let s of items){
+  let a=document.createElement('article');a.innerHTML='<a lang="ja" target="_blank" rel="noopener noreferrer"></a><p lang="ja"></p><p></p><details><summary>调研记录</summary><p></p></details>';
+  a.firstChild.textContent=s.site+' ↗';a.firstChild.href=s.url;a.children[1].textContent=s.title;a.children[2].textContent=s.feature;a.querySelector('details p').textContent=s.idea+'　'+s.evidence
+  let m=design.findIndex(d=>d[2]===s.i)
+  if(m>=0){let b=document.createElement('button');b.textContent='试用 · '+design[m][1];b.onclick=()=>{choose(m);q('#sources').close()};a.append(b)}q('#book').append(a)
+ }
+ q('#sources').scrollTop=0
+}
+book();q('#filter').onchange=book;
+let cur=null,observer,stamp='',tick=0,epoch=0
+function draw(force){
+ const d=f.contentDocument;if(!d)return
+ const r=d.querySelector('#tidal[open][data-phase="0"] .read51')
+ q('#reset').hidden=!!d.querySelector('#tidal[open]')||!q('#load').hidden
+ if(!r)return
+ const Q=s=>r.querySelector(s),set=Array.from(r.querySelectorAll('.cutListU>.cutU'))
+ if(!set.length||!Q('.paperU canvas'))return
+ q('#load').hidden=true
+ const mode=design[style][0],j=d.documentElement.dataset.lang9==='ja',tr=(x,y)=>j?x:y
+ let ix=set.findIndex(el=>el.getAttribute('aria-pressed')==='true'),b=set[ix],id=b?.dataset.loc21
+ if(!b)return
+ const mark=[id,j,mode,Q('.jointPanel')?.hidden].join(':')
+ if(!force&&cur===r&&stamp===mark&&r.dataset.j52)return;
+ let init=cur!==r||r.dataset.j52!==mode||r.dataset.jp52!==String(j)
+ cur=r;stamp=mark
+ const label=x=>(j?x.dataset.nameJa11:x.dataset.name11)||x.getAttribute('aria-label')||''
+ const add=(parent,tag,cls,text)=>{let el=d.createElement(tag);el.className=cls;el.dataset.fixed9='';if(text)el.textContent=text;parent.append(el);return el}
+ const pic=(parent,x)=>{
+ let old=x.querySelector('canvas,img');if(!old)return
+ let y=old.cloneNode(false);y.removeAttribute('style');y.alt='';if(old.tagName==='CANVAS')y.getContext('2d').drawImage(old,0,0);parent.append(y)
+ }
+ if(init){
+  r.querySelectorAll('.jremove').forEach(el=>el.remove())
+  r.dataset.j52=mode;r.dataset.jp52=j?'true':'false'
+  if(mode==='pair'){
+   let im=Q('.imageU'),g=add(im,'figure','jremove duo52')
+   add(g,'div','spot52');add(g,'figcaption','spotName52')
+   add(im,'span','jremove allName52',tr('全図','整图'))
+  }
+  if(mode==='strip'||mode==='column')set.forEach(el=>{let a=add(el,'em','jremove cutName52',label(el));a.title=a.textContent})
+  if(mode==='contents'){
+   let panel=add(Q('.slicesU'),'div','toc52 jremove'),expand=add(panel,'button','pick52'),menu=add(panel,'div','index52')
+   Q('.titleCuts').after(panel);expand.type='button';menu.hidden=true;expand.setAttribute('aria-expanded','false')
+   const close=()=>{menu.hidden=true;expand.setAttribute('aria-expanded',false);expand.focus({preventScroll:true})}
+   expand.onclick=()=>{menu.hidden=!menu.hidden;expand.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden){
+    const el=menu.querySelector('[aria-current=true]');if(el)menu.scrollTop=Math.max(0,(el.previousElementSibling||el).offsetTop-6)
+   }}
+   set.forEach((x,i)=>{let row=add(menu,'button','row52');let icon=add(row,'i','icon52');pic(icon,x);add(row,'span','',label(x));row.onclick=()=>{close();x.click()}})
+   panel.onkeydown=e=>{if(e.key==='Escape'&&!menu.hidden){e.stopPropagation();e.preventDefault();close()}}
+   panel.onfocusout=()=>setTimeout(()=>{if(!panel.contains(d.activeElement)){menu.hidden=true;expand.setAttribute('aria-expanded',false)}},140)
+  }
+ }
+ if(mode==='pair'){
+  let spot=Q('.spot52');spot.replaceChildren();pic(spot,b)
+  Q('.spotName52').textContent=label(b)
+ }
+ if(mode==='contents'){
+  Q('.pick52').textContent=tr('構成要素を選ぶ','选择图中部件')+'　'+(ix+1)+' / '+set.length
+  ;[...Q('.index52').children].forEach((x,i)=>x.setAttribute('aria-current',String(ix===i)))
+ }
+ if(init)requestAnimationFrame(()=>{if(b.isConnected){
+ let t=Q('.cutListU');if(t.scrollWidth>t.clientWidth)t.scrollLeft=b.offsetLeft-set[0].offsetLeft-(mode==="column"?0:(t.clientWidth-b.clientWidth)/2)
+ if(t.scrollHeight>t.clientHeight)t.scrollTop=b.offsetTop-6
+ }})
+}
+f.addEventListener('load',()=>{
+ observer?.disconnect();const d=f.contentDocument;if(!d||!d.querySelector('#tidal'))return;
+ const a=q('#sheet').content.firstElementChild.cloneNode(true);d.head.append(a)
+ cur=null;stamp='';let serial=++epoch
+ function schedule(){if(serial!==epoch||tick)return;tick=requestAnimationFrame(()=>{tick=0;draw(false)})}
+ d.addEventListener('keydown',e=>{if(e.key==='Escape'&&d.querySelector('.index52:not([hidden])')){e.preventDefault();e.stopImmediatePropagation();d.querySelector('.pick52').click()}},true)
+ observer=new MutationObserver(schedule)
+ observer.observe(d.querySelector('#tidal'),{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','data-phase','open','hidden']})
+ observer.observe(d.documentElement,{attributes:true,attributeFilter:['data-lang9']})
+ d.addEventListener('load',e=>{if(e.target.matches?.('.cutU i img')){stamp='';schedule()}},true);schedule()
+ setTimeout(()=>{if(serial===epoch)q('#load').hidden=true},5000)
+})
+
+choose(style,true)
+</script></body></html>
