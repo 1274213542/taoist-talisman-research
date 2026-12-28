@@ -3947,7 +3947,7 @@ html[data-look] body #cosmos #gpaper .pairing49 #freePick47 .chosen47 button{pad
 html[data-look] body #cosmos #gpaper .pairing49 #freePick47 .chosen47 button small{display:block;font-size:10px;overflow-wrap:anywhere;letter-spacing:0}
 html[data-look] body #cosmos #gpaper .pairing49 #freePick47 .freeFoot47{padding-top:0}
 }
-</style></head>
+</style><style>.waiting50{color:#cedded;font-size:.85rem;letter-spacing:.06em}#tidal:has(.waiting50) button:disabled{opacity:.4;cursor:wait}</style></head>
 <body><script>
 (()=>{let pending=null;
 const armed=e=>{const b=e.target.closest?.('#gbar button');if(b){e.preventDefault();e.stopImmediatePropagation();pending?.removeAttribute("data-pending49");pending=b;b.setAttribute('data-pending49','')}};
@@ -4326,7 +4326,7 @@ function pathLayer(c,r,ease,sel){
  }
  c.restore()
 }
-function paintPage(q,x,y,w,h,a,alpha,on,focus=false){
+function paintPage(q,x,y,w,h,a,alpha,on,focus=false){need50(q);
  let c=ctx;c.save();c.translate(x,y);c.rotate(a);c.globalAlpha=alpha;
  let b=Math.max(1,Math.min(3,w*.075)),im=w*dpr>125||focus?q.pic:q.thumb;
  if(im&&im.width>0){c.drawImage(im,-w/2,-h/2,w,h)}else{c.fillStyle='#d5c4ac';c.fillRect(-w/2,-h/2,w,h)}
@@ -4463,7 +4463,7 @@ const planet=[.749,.591,.440,.309],tid=[.061,-.092,.045,-.127],axes=[-.54,.82,-1
 const unit=k=>{let w=Math.sin(k*136.8713+32.513)*234852.735;return w-Math.floor(w)};
 const smooth=(a,b,n)=>{let f=clamp((n-a)/(b-a),0,1);return f*f*(3-2*f)};
 let atlasCache={},frameBands=[],openness=0;
-function inkSprite(q,large=false){
+function inkSprite(q,large=false){need50(q);
  const key=large?'fine':'light';if(q[key])return q[key];if(!q.thumb)return null;
  let cv=document.createElement('canvas');cv.height=large?Math.min(q.pic.height,840):162;cv.width=Math.max(1,Math.round(cv.height*q.ratio));
  const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(large?q.pic:q.thumb,0,0,cv.width,cv.height);
@@ -4911,8 +4911,12 @@ C.onwheel=e=>{e.preventDefault();stopTour();hoverDelay=performance.now()+850;hin
 function urlFor(data){if(!data)return '';if(data.startsWith('media/'))return data;let raw=atob(data.split(',')[1]),arr=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);return URL.createObjectURL(new Blob([arr],{type:data.slice(5,data.indexOf(';'))}))}
 const pages={},pageURL=id=>pages[id]|| (pages[id]=urlFor(frames[id]));
 const nx=40,ny=84;const source=atob(ink);items.forEach(q=>{q.buf=new Uint8Array(nx*ny);for(let i=0;i<nx*ny;i++)q.buf[i]=source.charCodeAt(q.k*nx*ny+i)});
+const dim50={"1-0":[215,540],"1-1":[226,306],"1-2":[328,540],"2-0":[215,540],"2-1":[206,313],"2-2":[333,540],"3-0":[221,540],"3-1":[199,307],"3-2":[278,540],"4-0":[220,540],"4-1":[190,306],"4-2":[334,540],"5-0":[219,540],"5-1":[199,308],"5-2":[307,540],"6-0":[223,540],"6-1":[192,281],"6-2":[348,540],"7-0":[222,540],"7-1":[195,313],"7-2":[337,540],"8-0":[217,540],"8-1":[187,285],"8-2":[373,540],"9-0":[223,540],"9-1":[187,314],"9-2":[332,540],"10-0":[215,540],"10-1":[194,284],"10-2":[372,540],"11-0":[221,540],"11-1":[197,312],"11-2":[346,540],"12-0":[217,540],"12-1":[194,283],"12-2":[319,540],"13-0":[224,540],"13-1":[186,311],"13-2":[347,540],"14-0":[222,540],"14-1":[189,279],"14-2":[287,540],"15-0":[221,540],"15-1":[186,317],"15-2":[296,540],"16-0":[213,540],"16-1":[183,281],"16-2":[356,540],"17-0":[212,540],"17-1":[193,313],"17-2":[336,540],"18-0":[209,540],"18-1":[186,283],"18-2":[314,540],"19-0":[215,540],"19-1":[197,317],"19-2":[277,540],"20-0":[207,540],"20-1":[191,306],"20-2":[307,540],"21-0":[214,540],"21-1":[198,307],"21-2":[319,540],"22-0":[208,540],"22-1":[189,310],"22-2":[286,540],"23-0":[215,540],"23-1":[188,304],"23-2":[321,540],"24-0":[219,540],"24-1":[191,306],"24-2":[303,540],"25-0":[218,540],"25-1":[187,305],"25-2":[288,540],"26-0":[214,540],"26-1":[190,304],"26-2":[305,540],"27-0":[213,540],"27-1":[189,308],"27-2":[302,540],"28-0":[214,540],"28-1":[184,288],"28-2":[310,540],"29-0":[221,540],"29-1":[195,318],"29-2":[275,540],"30-0":[223,540],"30-1":[185,289],"30-2":[267,540],"31-0":[222,540],"31-1":[191,322],"31-2":[290,540],"32-0":[205,540],"32-1":[190,289],"32-2":[300,532],"33-0":[212,540],"33-1":[195,322],"33-2":[277,540],"34-0":[209,540],"34-1":[187,290],"34-2":[290,540],"35-0":[209,540],"35-1":[186,311],"35-2":[305,540],"36-0":[221,540],"36-1":[179,287],"36-2":[254,540],"37-0":[220,540],"37-1":[177,291],"37-2":[286,540],"38-0":[216,540],"38-1":[189,291],"38-2":[295,540],"39-0":[222,540],"39-1":[188,295],"39-2":[305,499],"40-0":[222,540],"40-1":[185,296],"40-2":[294,540],"41-0":[221,540],"41-1":[188,293],"41-2":[293,540],"42-0":[202,540],"42-1":[182,293],"42-2":[282,540],"43-0":[209,540],"43-1":[187,287],"43-2":[296,540],"44-0":[220,540],"44-1":[192,347],"44-2":[317,540],"45-0":[219,540],"45-1":[187,343],"45-2":[331,540],"46-0":[219,540],"46-1":[190,326],"46-2":[343,540],"47-0":[219,540],"47-1":[191,326],"47-2":[289,540],"48-0":[212,540],"48-1":[181,343],"48-2":[267,540],"49-0":[219,540],"49-1":[176,343],"49-2":[308,540],"50-0":[222,540],"50-1":[189,326],"50-2":[253,540],"51-0":[221,540],"51-1":[187,341],"51-2":[265,540],"52-0":[214,540],"52-1":[180,326],"52-2":[298,540],"53-0":[220,540],"53-1":[184,342],"53-2":[252,540],"54-0":[221,540],"54-1":[188,330],"54-2":[282,540],"55-0":[220,540],"55-1":[184,339],"55-2":[331,540],"56-0":[224,540],"56-1":[179,329],"56-2":[279,540],"57-0":[223,540],"57-1":[196,339],"57-2":[306,540],"58-0":[214,540],"58-1":[173,329],"58-2":[267,540],"59-0":[221,540],"59-1":[187,344],"59-2":[259,540],"60-0":[213,540],"60-1":[188,329],"60-2":[274,540],"61-0":[212,540],"61-1":[181,343],"61-2":[282,540],"62-0":[215,540],"62-1":[181,315],"62-2":[324,540],"63-0":[221,540],"63-1":[195,343],"63-2":[289,540],"64-0":[219,540],"64-1":[187,315],"64-2":[267,540],"65-0":[217,540],"65-1":[187,342],"65-2":[253,540],"66-0":[223,540],"66-1":[179,318],"66-2":[277,540],"67-0":[222,540],"67-1":[186,342],"67-2":[272,540],"68-0":[212,540],"68-1":[195,317],"68-2":[285,540],"69-0":[212,540],"69-1":[190,341],"69-2":[277,540],"70-0":[217,540],"70-1":[193,319],"70-2":[280,540],"71-0":[216,540],"71-1":[214,339],"71-2":[306,540],"72-0":[212,540],"72-1":[220,318],"72-2":[262,540]};
+function need50(q){if(q.pl50&&!q.pic.getAttribute('src'))q.pic.src=q.pl50}
 function prepare(){
- for(let q of [items[100],...items.filter(q=>q.k!==100)]){q.pic.onload=()=>{q.ratio=q.pic.width/q.pic.height;const t=q.thumb=document.createElement('canvas');t.height=190;t.width=Math.round(t.height*q.ratio);let c=t.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(q.pic,0,0,t.width,t.height);ready++;paint=true};if(pictures[q.id])q.pic.src=urlFor(pictures[q.id]);else ready++}
+ for(let q of [items[100],...items.filter(q=>q.k!==100)]){q.pic.onload=()=>{q.ratio=q.pic.width/q.pic.height;const t=q.thumb=document.createElement('canvas');t.height=190;t.width=Math.round(t.height*q.ratio);let c=t.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(q.pic,0,0,t.width,t.height);ready++;paint=true};if(pictures[q.id]){
+   q.pl50=urlFor(pictures[q.id]);q.d50=dim50[q.id];q.ratio=q.d50[0]/q.d50[1];q.pic.fetchPriority='low'
+  }else ready++}
 }
 const presets=[[.02,.01,.96,.26],[.025,.315,.95,.34],[.02,.69,.96,.29],[.01,.01,.98,.98]],labels=['符头','符身','符脚','整符'];
 function rank(q,B){
@@ -4929,7 +4933,7 @@ function rank(q,B){
 }
 const sty=b=>`left:${b[0]*100}%;top:${b[1]*100}%;width:${b[2]*100}%;height:${b[3]*100}%`;
 const outline=b=>b?`<i class="crop" style="${sty(b)}"></i>`:'';
-function print(q,b,id=''){let r=q.ratio||.53;return `<div class="print" ${id?'id="'+id+'"':''} style="aspect-ratio:${r};width:min(100%,${100*r}cqh)"><img alt="${q.d.name} ${ed[q.j]}" src="${q.pic.src}" draggable="false">${outline(b)}</div>`}
+function print(q,b,id=''){let r=q.ratio||.53;return `<div class="print" ${id?'id="'+id+'"':''} style="aspect-ratio:${r};width:min(100%,${100*r}cqh)"><img alt="${q.d.name} ${ed[q.j]}" src="${q.pl50}" draggable="false">${outline(b)}</div>`}
 const btn=(a,t,k='',sel=false,cl='chip')=>`<button class="${cl}" data-act="${a}" data-i="${k}" aria-pressed="${sel}">${t}</button>`;
 function tile(q,b,action='item'){return `<button class="hit" data-act="${action}" data-i="${q.k}"><div class="fig">${print(q,b)}</div><span class="nm">${q.d.name}</span><small>${E[q.j]} · 第 ${pad(q.v.n)} 条</small></button>`}
 function author(q){return ed[q.j]+'　·　第 '+pad(q.v.n)+' 条'}
@@ -4966,7 +4970,7 @@ function drawPanel(restoring=false){
  <div class="row" style="margin:14px 0 25px"><button class="obs-link" data-act="observation">1912 年本 · 圆心、连线与留白 ↗</button></div><div class="sep"></div><h3>按部件找其他符</h3><button class="obs-link" style="color:#df6b44;margin:8px 20px 14px 0" onclick="window.toTide()">拆解部件 ↗</button><button class="obs-link" type="button" onclick="window.seekAll()">在全部图版中查这个框 ↗</button><div id="filters"></div><div id="matches"></div>
  </section></div>`;bindCrop();searchParts()
  }else if(s.type==='index'){panel.innerHTML=`<section class="library"><div class="row"><input type="search" placeholder="搜题意、原文、刊本或条次" aria-label="搜索护符"><button class="chip" data-act="clear">清空</button></div><div id="libFilters"></div><div class="tiles"></div></section>`;let input=$('.library input');input.value=s.search;input.oninput=()=>{s.search=input.value;library()};library();if(!restoring)input.focus({preventScroll:true})
- }else if(s.type==='page'||s.type==='zoom'){let all=s.type==='page';panel.innerHTML=`<section class="pageview"><div class="sheet" tabindex="0"><div class="print"><img alt="${q.d.name}" src="${all?pageURL(q.v.f):q.pic.src}">${all?outline(q.v.box):''}</div></div></section><div class="pagestrip">${btn('minus','−')}<span id="factor">100%</span>${btn('plus','＋')}${btn('otherPage',all?'看整符':'原页定位')}<span class="muted">${author(q)}　${q.v.loc}</span><a href="${q.v.url}" target="_blank" rel="noopener noreferrer">出处 ↗</a></div>`;
+ }else if(s.type==='page'||s.type==='zoom'){let all=s.type==='page';panel.innerHTML=`<section class="pageview"><div class="sheet" tabindex="0"><div class="print"><img alt="${q.d.name}" src="${all?pageURL(q.v.f):q.pl50}">${all?outline(q.v.box):''}</div></div></section><div class="pagestrip">${btn('minus','−')}<span id="factor">100%</span>${btn('plus','＋')}${btn('otherPage',all?'看整符':'原页定位')}<span class="muted">${author(q)}　${q.v.loc}</span><a href="${q.v.url}" target="_blank" rel="noopener noreferrer">出处 ↗</a></div>`;
  let im=$('.sheet img');im.onload=()=>{if(state===s)sheetZoom()};if(im.complete)sheetZoom()
  }else if(s.type==='net'){network()}else if(s.type==='compare'){panel.innerHTML=`<div class="comparison"><div class="contrast">${[s.base,s.k].map((n,i)=>{let p=items[n];return `<section class="reader"><h3>${p.d.name}</h3><div class="micro">${author(p)}</div><div class="mat">${print(p,i?s.right:s.left)}</div><div class="linkbar">${btn('page','原页',n,false,'')}${btn('item',i?'沿这道符继续 →':'重新选部件',n,false,'')}</div></section>`}).join('')}</div><div class="pagestrip"><span class="muted">${s.reason}　·　按各自图幅显示</span>${btn('boxes','隐去选框')}</div></div>`
  }else{panel.innerHTML=`<article class="help"><small>四刊图录　／　私人研究工作稿</small><h2>从一处笔画，走到另一道符</h2><p><strong>轮转、星图与浮游</strong>轮转的外缘按明刊原题排列，点题名查看明刊。由外向内四道符带按各刊条次排列，自动播放时正反旋转，依次倾斜展开，再合回。星图将按题意校对的四刊异本连成星群。浮游保留每组关系，让不同组沿各自的路径漂移。图形受苏州石刻《天文图》启发，点位、速度与朝向仅为浏览设计，未给护符配属星宿。星图在远景以每个星点表示一道符，放大后显出笔画。总览将原图笔画反白显示，点击后可查原图。指向暂停，点符试读，再点纸面进图录。右下可暂停和变速。</p><p><strong>声音</strong>默认关闭。右上角选择本机音频，放大时高频逐渐清晰，进入图录降低音量，返回恢复。文件只在当前页内解码，不上传。</p><p><strong>转动与拉近</strong>左右拖动转向，上下拖动改变俯仰。滚轮或双指缩放。放大后拖动平移，按住 Shift 拖动旋转。「⟲」回到全景，三角按钮控制自转。</p><p><strong>刊序模式</strong>外至内为明刊、1708、1912、1925。复位时由十二点起顺时针按各刊条次排列，自动播放时各层正反错开。朱线连接按题意配对的异本。十二支只作盘面刻度，不对应具体符。天球与浮游用于浏览，远近不表示源流。</p><p><strong>识图</strong>点符试读，再点左侧大图或「进图录」阅读。选符头、符身、符脚或拖框。按灰度纹理查找邻近部位，再点候选做局部对读。试标范围为 32 张，28 张带有部件标签。结果需回原页核对。</p><p><strong>键盘</strong>聚焦星图，左右换条，上下换刊，回车读图，＋与 − 调整倍率，0 复位，/ 搜索，Esc 逐层返回。索引提供全部图像的列表入口。</p><p class="muted">Codex　2026.12.27　四刊 72 组 · 288 图 · 74 页影像。局部图录使用 1912 年本测量图的 2,416 条观测，原框与四刊校读图不同。资料来自本次研究的复核表。<a href="https://sugiurakohei.musabi.ac.jp/" target="_blank" rel="noopener noreferrer">设计参考 ↗</a></p>${btn('tour','播放操作导览','','','action')}</article>`}
@@ -5052,7 +5056,7 @@ document.addEventListener('keydown',e=>{
 function leavePreview(){if(!$('#exhibit').hidden){heldPreview=false;if(runBefore&&!motion.matches)setSpin(true);runBefore=false;$('#exhibit').hidden=true;paint=true;if(!ui.open)C.focus({preventScroll:true})}}
 function previewItem(k){
  let q=items[k],box=$('#exhibit'),prev=box.hidden;if(prev)runBefore=spin;heldPreview=true;active=k;setSpin(false);rotSpeed=0;updateInfo();hint(-1);
- box.hidden=false;box.innerHTML=`<div class="dism"><span>${author(q)}</span><button aria-label="合起预览" data-act="leave">×</button></div><button id="leaf" data-act="expandPreview" aria-label="细读与检索"><img alt="${q.d.name}" src="${q.pic.src}"></button><div><h2>${q.d.name}</h2><p>${q.v.b} ${q.v.loc}</p><footer>${E.map((x,j)=>btn('pickVersion',x,key(q.d.i,j),j===q.j,'')).join('')}<button class="more" data-act="expandPreview">进图录 ↗</button></footer></div>`;
+ box.hidden=false;box.innerHTML=`<div class="dism"><span>${author(q)}</span><button aria-label="合起预览" data-act="leave">×</button></div><button id="leaf" data-act="expandPreview" aria-label="细读与检索"><img alt="${q.d.name}" src="${q.pl50}"></button><div><h2>${q.d.name}</h2><p>${q.v.b} ${q.v.loc}</p><footer>${E.map((x,j)=>btn('pickVersion',x,key(q.d.i,j),j===q.j,'')).join('')}<button class="more" data-act="expandPreview">进图录 ↗</button></footer></div>`;
  $('#leaf').focus({preventScroll:true});if(!motion.matches){let r=hit.find(x=>x.k===k),t=$('#leaf'),a=t.getBoundingClientRect();if(r&&prev)t.animate([{transform:`translate(${r.x-a.x-a.width*.5}px,${r.y-a.y-a.height*.5}px) rotate(${Math.atan2(Math.sin(r.a),Math.cos(r.a))}rad) scale(${r.h/a.height})`},{transform:'none'}],{duration:560,easing:'cubic-bezier(.15,.66,.23,1)'});else t.animate([{opacity:.26},{opacity:1}],{duration:210})}
 }
 const cutNames=['圆心','留白','连线'],measurements=[],sources=OBS.map(row=>{let im=new Image;im.src=row.src;let xy=new Map(row.points.map(a=>[a[0],a.slice(1)]));[row.points,row.spaces,row.edges].forEach((arr,t)=>arr.forEach((v,j)=>{let [a,x,y,w=0,h=0]=v;if(t===2){let u=xy.get(a),b=xy.get(x);w=Math.abs(u[0]-b[0]);h=Math.abs(u[1]-b[1]);x=Math.min(u[0],b[0]);y=Math.min(u[1],b[1])}let r=t===0?Math.max(15,row.w*.063):Math.max(w,h)*.56+7;measurements.push({n:row.n,t,j,im,x:x+w/2,y:y+h/2,r,label:'1912　'+pad(row.n)+'　'+cutNames[t]+' '+(t===2?a+'–'+v[1]+(v[2]?'　存疑':''):a)})}));return im});
@@ -7029,7 +7033,7 @@ function readProof(r,selectedUnit=''){if(!r||!pic(r))return atlasStudy31.source(
    for(let el of evBox.querySelectorAll('[data-pick]'))el.onclick=()=>large(+el.dataset.pick);
    if(v.pairs)large(cur?.pair??(o.id==="d41"?3:0));else if(v.plate){large(-1);if(q.id==='ash166')find('.moreDoc').click()}
   }
-  let src=new Image();src.src=o.fullOnly?platesX[o.id]:o.z!=null?items[o.z].pic.src:photoURL(o.file);
+  let src=new Image();src.src=o.fullOnly?platesX[o.id]:o.z!=null?items[o.z].pl50:photoURL(o.file);
   try{await src.decode()}catch{if(ticket===stamp)find('.evImage').textContent='图版未能载入';return}
   if(ticket!==stamp||!evBox.open)return;
   const [ox,oy,w,h]=o.box||[0,0,1,1],iw=src.naturalWidth*w,ih=src.naturalHeight*h;
@@ -8331,7 +8335,7 @@ function gInk(r){
  for(let i=0;i<a.length;i+=4){let f=(a[i]+a[i+1]+a[i+2])/3;a[i+3]=clamp((225-f)*2.75,0,255)*a[i+3]/255;a[i]=251;a[i+1]=233;a[i+2]=200}
  z.putImageData(d,0,0);pending.delete(r.id);glyphs.set(r.id,t);
  };
- im.onerror=()=>pending.delete(r.id);im.src=r.fullOnly?platesX[r.id]:r.z!=null?items[r.z].pic.src:photoURL(r.file)
+ im.onerror=()=>pending.delete(r.id);im.src=r.fullOnly?platesX[r.id]:r.z!=null?items[r.z].pl50:photoURL(r.file)
 }
 for(let [id] of all){
  let data=groups[id],num=Math.min(1900,Math.round(275+88*Math.sqrt(data.length)+(id==='c4'?890:0)));
@@ -8547,7 +8551,7 @@ function media(r,alt=false,full=false,box=null){
  let f=alt&&r.alt?r.alt:r.file,b=full||alt?null:r.box&&r.z==null?r.box:null;
  if(r.fullOnly)return `<div class="gphoto plateNew"><img loading="lazy" alt="${clip(r.archive.credit)}" title="${clip(r.archive.credit)}" src="${platesX[r.id]}"></div>`;
  if(!pic(r))return `<div class="gblank"><b>${clip(r.id)}</b>${clip(r.collection)}<br>${holdIndex[r.id]?.kind||'馆藏记录'}</div>`;
- let u=r.z!=null?items[r.z].pic.src:photoURL(f),n=clip(r.title),a=r.z!=null?[items[r.z].pic.naturalWidth||30,items[r.z].pic.naturalHeight||76]:img[f];
+ let u=r.z!=null?items[r.z].pl50:photoURL(f),n=clip(r.title),a=r.z!=null?(items[r.z].d50||[30,76]):img[f];
  if(!b&&!box)return `<div class="gphoto"><img decoding="async" alt="${n}" src="${u}"></div>`;
  let [x,y,w,h]=b||[0,0,1,1],asp=(a[0]*w)/(a[1]*h);
  return `<div class="gphoto"><div class="cut" style="--asp:${asp}"><img style="width:${100/w}%;left:${-x*100/w}%;top:${-y*100/h}%" alt="${n}" src="${u}">${box?`<i class="gmark" style="left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%"></i>`:''}</div></div>`
@@ -9453,11 +9457,11 @@ function getImg(r){
  if(cache.has(r.id))return Promise.resolve(cache.get(r.id));
  if(loadingMap.has(r.id))return loadingMap.get(r.id);
  const pr=(async()=>{
- let im=new Image();im.src=r.fullOnly?platesX[r.id]:r.z!=null?items[r.z].pic.src:photoURL(r.file);await im.decode();
+ let im=new Image();im.fetchPriority='high';im.src=r.fullOnly?platesX[r.id]:r.z!=null?items[r.z].pl50:photoURL(r.file);await im.decode();
  let nativePlate=r.fullOnly||['viet','m343','m304','m305'].includes(r.id);let obj=nativePlate?{c:im,whole:true,aspect:im.width/im.height}:inkCanvas(im,r.box||[0,0,1,1]);obj.rid=r.id;if(nativePlate)obj.orig=im;else if(r.originalColor){obj.orig=im;obj.c.getContext('2d').drawImage(im,0,0,obj.c.width,obj.c.height)}
  cache.set(r.id,obj);loadingMap.delete(r.id);
  if(cache.size>(small?18:44)){for(let k of cache.keys())if(k!==modelT?.r.id&&!flight?.nodes?.some(n=>n.r.id===k)){cache.delete(k);break}}
- return obj})();loadingMap.set(r.id,pr);return pr
+ return obj})();loadingMap.set(r.id,pr);pr.catch(()=>{if(loadingMap.get(r.id)===pr)loadingMap.delete(r.id)});return pr
 }
 function segment(r,im){
  if(siteDoc(r))return siteDoc(r).units.map(u=>({tag:u.name,b:u.box,unit:u,hand:true}));
@@ -9820,7 +9824,7 @@ function unitFull(){
  function select(i,kbd=false){
   let p=parts[i];if(!p)return;let u=p.unit;
   m.onlyPage=false;m.unitKey=u.key;m.match=u.name;m.chosen=i;
-  paper.replaceChildren(lightAll9(im,parts,i,cutInk));
+  if(im)paper.replaceChildren(lightAll9(im,parts,i,cutInk));
   let a=list.children[i];let ws=eQ('.source9');
   ws.innerHTML=attest9(u.key);ws.hidden=!ws.innerHTML;
   let infos=read9.appendix[r.id]||[];
@@ -9828,8 +9832,9 @@ function unitFull(){
   for(let x of list.children)x.setAttribute('aria-pressed',String(x===a));
   let sib=p.others.every(x=>x.r.id===r.id);
   focus.innerHTML=`<div class="kind9"><b>${co(u.name)}</b> <span>${co(u.kind)}</span></div><p>${pairText9(u.note).replace(/([。])(?=[^<]{1,21}。<)/g,'$1<br class=break46>')}</p>${u.points?.length&&briefPoints(u)?'<small>'+briefPoints(u)+'</small>':''}`;
-  readPoints(u,im,paper,focus);focus.scrollTop=0;
+  if(im)readPoints(u,im,paper,focus);focus.scrollTop=0;
   route.innerHTML=p.nt?ib('pick'+i,(sib?'图内对照':'跨图对照')+lensIcon('arrow'),'goU'):'<button hidden data-fn="none"></button>';
+  if(!im&&route.firstElementChild)route.firstElementChild.disabled=true;
   if(list.scrollWidth>list.clientWidth){
    let rect=a.getBoundingClientRect(),outer=list.getBoundingClientRect();
    if(rect.left<outer.left||rect.right>outer.right)list.scrollLeft+=rect.left-outer.left-(outer.width-rect.width)/2
@@ -9865,8 +9870,9 @@ function unitFull(){
   else{m.cog=new Set(groups);jointView()}
  };
  Array.from(list.children).forEach((b,i)=>{
- let col=fragment9(parts[i].unit,i,parts),c=cutInk(im,parts[i].b,null,false,340);
- if(!im.orig){let ctx=c.getContext('2d');ctx.globalCompositeOperation='source-in';ctx.fillStyle=col;ctx.fillRect(0,0,c.width,c.height)}
+ let col=fragment9(parts[i].unit,i,parts),c=im?cutInk(im,parts[i].b,null,false,340):new Image();
+ if(!im){c.src=unitThumbnails[parts[i].unit.key];c.alt='';c.style.cssText='max-width:100%;max-height:100%;object-fit:contain'}
+ else if(!im.orig){let ctx=c.getContext('2d');ctx.globalCompositeOperation='source-in';ctx.fillStyle=col;ctx.fillRect(0,0,c.width,c.height)}
  b.style.setProperty('--tone',col);b.dataset.cutIndex=i;
  let info11=parts[i].unit;
  b.dataset.name11=info11.name;b.dataset.loc21=info11.key;
@@ -9875,9 +9881,15 @@ function unitFull(){
  b.firstElementChild.append(c);
  });
  if(parts.length&&!m.onlyPage)select(idx);else{
-  m.chosen=-1;paper.replaceChildren(cutInk(im,null,null,false,1200));
+  m.chosen=-1;if(im)paper.replaceChildren(cutInk(im,null,null,false,1200));
   focus.innerHTML='<p>'+co(m.onlyPage?'本页未确认对应位置。':textReview[r.id]?.limit||'未见独立部件释例。')+'</p>';
   route.innerHTML=''
+ }
+ if(!im){
+  paper.setAttribute('role','status');paper.setAttribute('aria-busy','true');
+  paper.innerHTML='<span class="waiting50" data-fixed9>'+pairText9('正在加载图版','図版を読み込み中')+'</span>';
+  for(const el of dialog.querySelectorAll('.jointU,.printPick select,#pairOne49,.toolsU [data-fn=proof],.toolsU [data-fn=manual]'))el.disabled=true;
+  m.revisited9=true;return
  }
  if(r.id!=='m343')showIndependent(r,im,paper,focus);paper.onclick=e=>{
   if(!e.detail||!parts.length||r.id==='2010.003.0196')return;
@@ -10101,7 +10113,7 @@ function compare(){
 }
 
 function controls(animated=true){
- let m=modelT;if(!m||!m.im)return;shown=[];hover=tabhit='';rect=null;dialog.dataset.phase=phase;
+ let m=modelT;if(!m||(!m.im&&!m.wait50))return;shown=[];hover=tabhit='';rect=null;dialog.dataset.phase=phase;
  Q('hist').innerHTML=`<div class="tfline">${ib('back',lensIcon('back'),'navLens','aria-label="返回"')}${phase===0&&m.r.g==='z'?switchPrint(m.r):''}<span class="trailTitle" ${phase===0&&m.r.g==='z'?'hidden':''}>${collected(m.r)&&phase===0?(m.parts.every(u=>u.unit?.boundary)?'整符定位':'部件索引'):flight?.part.unit&&phase===2?'部件对照':['图版','局部','图形对照','并置','框选'][phase]}</span></div><div class="tfline">${phase===2?ib('pause',freeze?'继续':'暂停'):''}${phase!==3&&phase!==0?ib('proof','原图'):''}</div>`;
  Q('focusF').textContent='';
  if(phase===0){
@@ -10138,8 +10150,20 @@ async function activate(r,b,again){
  ['hist','ttitle','tinfo','tbuttons','plinth','navF','acF','focusF'].forEach(k=>putF(k,''));
  putF('hist',ib('exit',lensIcon('back'),'navLens','aria-label="返回"'));
  try{
- let im=await getImg(r);if(id!==token)return;
- m.im=im;m.match=b?.match||'';m.unitKey=b?.unit;m.onlyPage=b?.all;m.parts=segment(r,im);partinfo(r,m.parts);when=performance.now();loading=false;controls();
+ m.match=b?.match||'';m.unitKey=b?.unit;m.onlyPage=b?.all;
+ const request50=getImg(r);
+ if(r.id!=='m343'&&siteDoc(r)?.units.length&&!b?.blend&&!b?.pr47Pair&&!Array.isArray(b)){
+  m.parts=segment(r,null);partinfo(r,m.parts);
+  setTimeout(()=>{
+   if(modelT!==m||id!==token||!loading||m.im||!dialog.open)return;
+   m.wait50=true;controls(false)
+  },140)
+ }
+ let im=await request50;if(id!==token)return;
+ const pending50=m.wait50, focussed50=document.activeElement?.dataset?.loc21;
+ m.wait50=false;m.im=im;if(!m.parts.length){m.parts=segment(r,im);partinfo(r,m.parts)}
+ when=performance.now();loading=false;controls(!pending50);
+ if(pending50&&focussed50)Array.from(stage.querySelectorAll('.cutU')).find(el=>el.dataset.loc21===focussed50)?.focus({preventScroll:true});
  if(b?.pr47Pair){let u=locsByKey.get(b.unit),v=locsByKey.get(b.pr47Pair);if(u&&v&&u.group===v.group&&u.id===r.id&&lookup[v.id]&&pic(lookup[v.id])){await compareDirect(r,lookup[v.id],{tag:u.name,b:u.box,unit:u},v);return}}
  if(b?.blend){await compareDirect(r,b.blend===true?null:b.blend);return}
  if(b==='position'&&!siteDoc(r)&&m.parts.some(p=>p.nt)){let j=m.parts.findIndex(o=>o.hand&&o.nt>0);if(j>=0)seek(j);else action('split');return}
@@ -10190,6 +10214,7 @@ function action(k){
  if(phase===3&&surface.hidden&&eQ('.chooseImage:not([hidden])')){eQ('.chooseImage button').click();return}
  if(phase===0&&surface.hidden&&eQ('.jointPanel:not([hidden])')){eQ('.jointU').click();return}
  back();return}
+ if(loading&&modelT?.wait50&&k.startsWith('unit'))return modelT.select(+k.slice(4));
  if(loading)return;
  if(!surface.hidden){if(k==='enlarge'){let v=surface.querySelector('.psurf'),a=v.firstElementChild.classList.toggle('big');let z=surface.querySelector('[data-fn=enlarge]');z.setAttribute('aria-pressed',String(a));z.textContent=a?'还原':'放大';if(a){v.scrollTop=(v.scrollHeight-v.clientHeight)/2;v.scrollLeft=(v.scrollWidth-v.clientWidth)/2}}return}
  if(k==='pickTwo49'&&phase===0){
@@ -12362,7 +12387,7 @@ function expose(container){
   cv.width=Math.max(1,Math.round(W*f));cv.height=Math.max(1,Math.round(H*f));
   cv.getContext('2d').drawImage(im,(ox+w*b[0])*im.width,(oy+h*b[1])*im.height,W,H,0,0,cv.width,cv.height)
  };
- im.src=r.fullOnly?platesX[r.id]:r.z!=null?items[r.z].pic.src:photoURL(r.file)
+ im.src=r.fullOnly?platesX[r.id]:r.z!=null?items[r.z].pl50:photoURL(r.file)
  }
 }
 function findX(){
