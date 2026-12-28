@@ -8842,21 +8842,32 @@ function lenses47(T,r,quad){
    const main=w.i===0,alpha=(w.id===id?1-ease(cut(.06,.84,f)):1-ease(cut(.08,.54,f))),u=w.u39;
    if(w.d<=0||alpha<.005||w.rw<1||!w.books.length)continue;
    if(!gl){cc.save();let s=w.cloud39*1.35;cc.globalAlpha=alpha*.56;cc.drawImage(mist39(w),w.x-s,w.y-s,2*s,2*s);cc.restore();fallbackStream39(w,alpha)}
-   if(!tab||overview<1.065&&w.id!==focusSys)continue;
+   if(!tab)continue;
+   // Keep the near pair in orbit while the other samples emerge during approach.
+   const depth48=clamp((overview-1)*1.65,0,1);
+   const rise48=Math.max(u,depth48,w.id===id?sn(f*Math.PI):0);
+   const count48=main?(dense?3:4):(w.i<3&&!dense?3:2);
    let strength=Math.max(u,clamp((overview-1)*1.6,0,1),w.id===id?sn(f*Math.PI):0);
    const tot=Math.min(w.books.length,(main?6:w.i<5?5:4)),rad=w.cloud39/w.scale*(1+.48*strength);
    let q=new T.Quaternion().setFromEuler(new T.Euler(.25*cs(w.i*2+at*.085),.3*sn(w.i*11.12+at*.11),w.bearing39,'ZXY'));
    const proj=basis(w.p,vec(rad,0,0).applyQuaternion(q),vec(0,rad,0).applyQuaternion(q),vec(0,0,rad).applyQuaternion(q));
    const kx=main?1.14:1;
    for(let j=0;j<tot;j++){
-    const a=j*2.39996+.55*sn(7.2*w.i)+.14+at*w.rate*(.87+.13*j+.24*cs(w.i*3.8+j))+sn(.31*at+j)*.048;
-    const d=(j<2?.43:j<4?.68:.89)*(.96+.068*cs(at*.29+j));
+    const visibility48=j<count48?1:ease(cut(.03+.045*(j-count48),.86,rise48));
+    if(visibility48<.01)continue;
+    const pace48=Math.sign(w.rate)*(.112+Math.abs(w.rate)*1.62)*(.94+.077*j+.16*cs(w.i*3.8+j));
+    const a=j*2.39996+.55*sn(7.2*w.i)+.14+at*pace48+sn(.31*at+j)*.048;
+    const d=(j===0?.59:j===1?.77:j===2?.91:j===3?.52:1.01)*(.99+.061*cs(at*.29+j));
     const x=cs(a)*d*1.08, y=sn(a)*d*(w.i%3===0?.84:.72),z=.49*sn(j*4.5+w.i+(.13+.023*j)*at);
     const pos=proj(x,y,z),l=clamp(.99-.15*j+.26*z,.21,1);
     let h=clamp(w.cloud39*(j<2?.57:.44)*kx,dense?12:19,main?(dense?43:86):(dense?30:53))*(.73+.33*l);
     h+=strength*(dense?Math.min(17,.36*w.rw):Math.min(33,.37*w.rw));
     let opacity=alpha*clamp((main?.98:w.i<5?.87:.74)*(.34+.54*l)*(1-dim39*.58)+strength*.82,0,.98);
-    if(j>1&&dense)opacity*=.42+.58*strength;
+    const paper48=asia.some(q=>q[0]===w.books[(Math.floor(w.books.length*(j+.31)/tot)+w.i)%w.books.length]?.g);
+    const airy48=paper48?.30:main?.73:.65;
+    h=blend(clamp(h*(paper48?.51:.70),dense?8:12,dense?(main?18:13):(main?29:22)),h,rise48);
+    opacity*=visibility48*blend(airy48,1,rise48);
+    if(j>1&&dense)opacity*=.54+.46*strength;
     if(names37&&lab.children[w.i]?.edges40){
      let dist=1e4;
      for(const [tx,ty]of lab.children[w.i].edges40){
@@ -8872,14 +8883,18 @@ function lenses47(T,r,quad){
    }
   }
   for(let a of pend.sort((a,b)=>b.power-a.power)){
-   if(combined.some(p=>Math.abs(p.x-a.x)<(p.h+a.h)*.275&&Math.abs(p.y-a.y)<(p.h+a.h)*.47))continue;
-   if(nearby.some(p=>p.d>0&&Math.hypot(p.x-a.x,p.y-a.y)<a.h*.27+(mob?2.5:5)))continue;
+   for(const p of combined){
+    const dist48=Math.hypot((p.x-a.x)*1.42,p.y-a.y)/(p.h+a.h);
+    a.opacity*=.19+.81*ease(cut(.12,.57,dist48));
+   }
+   const clearance48=Math.hypot(a.x-a.w.x,a.y-a.w.y)/a.h;
+   a.opacity*=.38+.62*ease(cut(.09,.55,clearance48));
    combined.push(a)
   }
   inkHits39=combined;
   if(!gl&&!tab)flat41(f,id);
   for(let o of combined.sort((a,b)=>b.z-a.z)){
-   put(o.x,o.y,o.h,o.rot,o.b,false,o.opacity*clamp((overview-1)*2.2+(focusSys===o.id?.62:0),0,1));
+   put(o.x,o.y,o.h,o.rot,o.b,false,o.opacity);
   }
 
  }
@@ -8916,7 +8931,7 @@ function lenses47(T,r,quad){
   const g=groups[w.id],L=g.length;if(!L||!deep&&f<.3)return;
   let phone=mob,land=!mob&&tall<=540,selIndex=clamp(which,0,L-1),dial=layer37==='dial',atlas=layer37==='atlas';
   const time=performance.now(),anim=!motion.matches,fade=from37&&anim?ease(sat((time-fade37)/680)):1;
-  const alpha=ease(cut(.28,.98,f)),phase=at*.079,centerX=ax,centerY=ay;
+  const alpha=ease(cut(.28,.98,f)),phase=at*(tab?.172:.079),centerX=ax,centerY=ay;
   const rel=choose37(g,selIndex),chosen=rel.hotSet,idx=bookIdx37(g),arr=[];
   const v=w.r,project=basis(w.p,vec(v,0,0),vec(0,v,0),vec(0,0,v)),limit=phone?23:land?20:47;
   let density=Math.min(L,limit),stride=Math.max(1,Math.ceil(L/density)),keep=new Set([selIndex,...chosen]);
