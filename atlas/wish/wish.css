@@ -418,3 +418,24 @@ html:lang(zh) body :where(button,a,p,input,select,option,textarea,label,legend,h
 html:lang(zh) body :is(p,small,label,input,textarea,dd,dt):lang(zh){
  font-family:"Atlas Reading Light","PingFang SC","Noto Sans CJK SC","Microsoft YaHei Light",sans-serif!important;
 }
+
+/* Codex · 2026-12-30. Handset captions. */
+@media (max-width:760px), (max-width:990px) and (max-height:510px) and (pointer:coarse) {
+ #auto70{--lead91:clamp(13px,min(4.1vw,2.18vh),17px)}
+ #auto70>div{
+  --dock92:bottom;writing-mode:horizontal-tb;text-orientation:mixed;text-align:center;
+  right:auto;left:50%;top:min(74%,calc(100% - 6.7em - env(safe-area-inset-bottom,0px)));
+  transform:translateX(-50%);width:min(93vw,22em);height:auto
+ }
+ #auto70 strong{margin:0 0 .52em;padding-left:.2em}
+ #auto70 span{line-height:1.72;letter-spacing:.045em}
+}
+@media (max-width:760px) and (orientation:landscape) and (max-height:510px),
+       (max-width:990px) and (orientation:landscape) and (max-height:510px) and (pointer:coarse) {
+ #auto70{--lead91:clamp(12px,3.75vh,16px)}
+ #auto70>div{
+  --dock92:side;left:auto;right:max(env(safe-area-inset-right,0px),5vw);
+  top:53%;transform:translateY(-50%);width:min(44vw,18.25em);text-align:left
+ }
+ #auto70 strong{padding-left:0}
+}

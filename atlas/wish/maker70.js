@@ -344,11 +344,13 @@ function routes71(src){
   document.body.dataset.inking='yes';words.inert=true;skip.focus({preventScroll:true});
   const impression=face(current),scribe=describe();const red=dye(src,'#e95c46'),path=routes71(src);wrap.dataset.routes=path.count;wrap.dataset.lanes=path.tracks;
   const glow=window.riteGlow(g),reduced=matchMedia('(prefers-reduced-motion:reduce)');
-  let request=0,closing=false,base=performance.now(),W,H,D,changed=false,stage=-1,noteX;
+  let request=0,closing=false,base=performance.now(),W,H,D,changed=false,stage=-1,noteX,noteY,dock;
   const fit=c=>{const r=c.getBoundingClientRect();return{x:r.left+r.width*.5,y:r.top+r.height*.5,w:r.width,h:r.height}};
   const start={x:initial.x+initial.width/2,y:initial.y+initial.height/2,w:initial.width,h:initial.height};
   function size(){
-    W=innerWidth;H=innerHeight;noteX=caption.getBoundingClientRect().left;D=min(2,devicePixelRatio||1,Math.sqrt(2900000/(W*H)));
+    W=innerWidth;H=innerHeight;const box=caption.getBoundingClientRect();
+    dock=getComputedStyle(caption).getPropertyValue('--dock92').trim();
+    noteY=dock==='bottom'?box.top:0;noteX=noteY?W:box.left;D=min(2,devicePixelRatio||1,Math.sqrt(2900000/(W*H)));
     cv.width=Math.round(W*D);cv.height=Math.round(H*D);g.setTransform(D,0,0,D,0,0);
   }
   size();
@@ -375,10 +377,10 @@ function routes71(src){
       document.body.dataset.inking='release'
     }
     const pad=min(W*.047,39),wide=W>=830||H<=510&&W>H;
-    const axis=wide?min(W*.5,noteX-min(H*.278,W*.27,280)):min(W*.5,(noteX+pad)*.50);
+    const axis=noteY?W*.5:dock==='side'?min(W*.345,noteX*.6):wide?min(W*.5,noteX-min(H*.278,W*.27,280)):min(W*.5,(noteX+pad)*.50);
     const room=max(76,2*min(axis-pad,noteX-axis-pad*.52));
     const k=min(H*.535/src.height,room*.932/src.width,552/src.height);
-    const big={x:axis,y:H*(H<=510?.525:.474),w:src.width*k,h:src.height*k};
+    const big={x:axis,y:noteY?noteY*.55:H*(H<=510?.525:.474),w:src.width*k,h:src.height*k};
     const enter=changed?1:phase(t,0,.59);
     const r=scale(scale(start,big,enter),dest?fit(dest):big,reveal);
     const l=r.x-r.w/2,top=r.y-r.h/2;
@@ -432,7 +434,7 @@ function routes71(src){
     }
     // The close-up strokes fall away before the caption column.
     if(close>0){
-      const edge=g.createLinearGradient(noteX-min(46,.115*W),0,noteX+4,0);
+      const edge=noteY?g.createLinearGradient(0,noteY-min(46,.115*H),0,noteY+4):g.createLinearGradient(noteX-min(46,.115*W),0,noteX+4,0);
       edge.addColorStop(0,'#06091000');edge.addColorStop(1,'#060910');
       g.globalAlpha=.88*close;g.fillStyle=edge;g.fillRect(0,0,W,H);g.globalAlpha=1
     }
