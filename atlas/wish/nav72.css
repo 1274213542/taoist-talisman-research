@@ -1,0 +1,50 @@
+/* Codex 2026-12-29 */
+header#site72{isolation:isolate;z-index:45;display:flex;align-items:center;justify-content:flex-start;gap:4px;position:sticky;top:0;padding-inline:max(env(safe-area-inset-left),var(--pad)) max(env(safe-area-inset-right),var(--pad));min-height:44px}
+#site72::before{content:"";pointer-events:none;position:absolute;inset:0 0 -18px;z-index:-1;background:linear-gradient(#0f1b2a55,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);mask-image:linear-gradient(black 52%,transparent)}
+#site72 a,#site72 button,#menu72 button,#menu72 a{min-height:44px;min-width:44px;padding:0;letter-spacing:.045em;font-size:14px;line-height:1.48;font-weight:350;color:#ecf2f8d9;white-space:nowrap;box-shadow:none;background:none}
+#site72 a:hover,#site72 button:hover,#menu72 a:hover,#menu72 button:hover{color:white}
+#site72 .back{display:inline-flex;gap:3px;min-width:62px;margin-left:7px}
+#site72 .back svg{width:18px;height:18px}
+#site72 #dots{display:none}
+#toolbar72,#primary72{display:flex;align-items:center;gap:6px}
+#toolbar72{margin-left:auto}
+#site72 #lang{font-size:13px}
+#primary72{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(12px,2.25vw,42px)}
+#primary72 a{position:relative}
+#primary72 a:after{position:absolute;content:"";height:1px;bottom:5px;inset-inline:6px;background:currentColor;transform:scaleX(0);transition:transform .24s}
+#primary72 a:is(:hover,:focus-visible):after{transform:scaleX(1)}
+#site72 #open72 svg,#site72 [data-dest72] svg{stroke-width:1.5}
+body #words .browseTop h1{grid-column:1/-1;text-align:center;width:100%}
+#menu72{box-sizing:border-box;inset:clamp(54px,8svh,84px) var(--pad) auto auto;margin:0;background:rgba(24,37,52,.63);color:#f0f5fc;border:1px solid #fff2;border-radius:28px;width:302px;max-height:calc(100dvh - 110px);padding:6px 23px 26px;overflow:auto;overscroll-behavior:contain;backdrop-filter:blur(28px) saturate(.9);-webkit-backdrop-filter:blur(28px) saturate(.9);box-shadow:inset 0 1px 0 #ffffff15,0 22px 82px #01091833}
+#menu72::backdrop{background:rgba(10,18,28,.12)}
+#menu72[open]{animation:openNav72 .26s ease-out}
+@keyframes openNav72{from{opacity:0;transform:translateY(-5px)}}
+#cap72{display:flex;justify-content:end;margin-right:-9px}
+#menu72 #choices72 a,#menu72 #extra72 a,#menu72 #more72{width:100%;justify-content:flex-start;display:flex;padding-inline:8px;min-height:46px;border-radius:12px;font-size:16px}
+#menu72 #more72{justify-content:space-between;font-size:14px;color:#cbd6e0;margin-top:9px}
+#menu72 #more72 svg{height:17px;transition:transform .25s}
+#menu72 #more72[aria-expanded=true] svg{transform:rotate(45deg)}
+#menu72 #extra72 a{font-size:14px;color:#d9e1e8}
+#menu72:is([open]) #choices72 a:is(:hover,:focus-visible),#menu72 #extra72 a:is(:hover,:focus-visible){background:#fff1;color:white}
+@media(max-width:820px),(max-height:510px){
+ #site72{--pad:clamp(10px,3.6vw,25px)}
+ #primary72{display:none}
+ #toolbar72{gap:0}
+ #site72 .back{margin-left:0;gap:0}
+}
+@media(max-width:620px),(max-height:510px){
+ #menu72{width:100%;max-width:none;height:100dvh;max-height:none;inset:0;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:0;border:0;background:#101e304f;box-shadow:none;padding:calc(env(safe-area-inset-top) + 8px) max(28px,8vw) calc(env(safe-area-inset-bottom) + 24px)}
+ #menu72::backdrop{background:#13213424}
+ #menu72 #choices72 a{min-height:clamp(46px,7svh,58px);font-size:18px}
+ #cap72{margin-right:calc(-1 * max(16px,4vw));margin-bottom:clamp(12px,4svh,42px)}
+}
+@media(orientation:landscape) and (max-height:510px){#choices72,#extra72:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#menu72 #choices72 a{font-size:15px;min-height:44px}#cap72{margin-bottom:0}}
+@media(prefers-reduced-motion:reduce){#menu72[open],#site72 #primary72 a:after,#menu72 #more72 svg{animation:none;transition:none}}
+
+body:has(#menu72[open]){overflow:hidden}
+#menu72[open]:focus{outline:none}
+@media(max-width:820px),(max-height:510px){
+ #site72 #dots{display:flex;pointer-events:none}
+}
+@media(max-width:369px){#site72 #dots{display:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#menu72{background:#172638f5}}

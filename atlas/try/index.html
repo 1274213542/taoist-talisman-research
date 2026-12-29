@@ -52,6 +52,7 @@ dialog .from{padding-top:5px;margin-bottom:12px}dialog small{color:#99abbd;font-
 <main id="app"><iframe id="preview" title="符图志细读"></iframe><div id="wait">正在打开图版</div><button id="return" hidden>回到试用图版</button></main>
 <dialog id="guide"><div class="row"><h2 id="modeName"></h2><button id="done">关闭</button></div><a class="from" target="_blank" rel="noopener noreferrer"></a><p id="hint"></p><label>试用图版<select id="mplate"></select></label><div class="row"><button class="star remember"></button><a class="goRefs">全部参考 127</a></div><small><a href="japan.html">日本科技网站 · 日文试用 ↗</a><br>候选保存在当前浏览器。切换方案会保留原图中选中的部件。</small></dialog>
 <script>
+window.tryJaOn73=new URLSearchParams(location.search).get('lang')==='ja'||document.documentElement.lang==='ja';
 const $=id=>document.getElementById(id),many=k=>[...document.querySelectorAll(k)];
 const modes=[["gallery", "图带细读", "维多利亚与艾尔伯特博物馆", "保留整件与局部紧邻的位置。点选缩图，核对整符中的笔画。点「组合查找」继续选取其他图形。", "https://collections.vam.ac.uk/item/O61949/tippus-tiger-mechanical-organ-unknown/"], ["spread", "并列分幅", "根津美术馆", "把左右隻的选法用于分图。左右滑动大缩图，点按其中一张，主图保留整幅并更新所选位置。", "https://www.nezu-muse.or.jp/jp/collection/detail.php?id=10301"], ["sequence", "总图翻阅", "MOA美术馆", "整图和分幅使用同一图面。左右滑动或点前后键，在全幅和各局部之间逐页翻阅。", "https://www.moaart.or.jp/collections/053/"], ["drawer", "原位展开", "施泰德博物馆", "将馆方关联作品栏的展开方式用于部件。点部件栏打开缩图，再次点按收起。", "https://sammlung.staedelmuseum.de/en/work/goethe-in-the-roman-campagna"], ["focus", "沉浸读图", "克利夫兰艺术博物馆", "把细读工具让给画面。点部件查看图上对应位置，点「图文」恢复说明和查找。", "https://www.clevelandart.org/art/1927.379"], ["index", "图形目录", "Alec Soth", "将作品的索引切换改成可检索的部件目录。点缩图返回细读。切到《治腹痛》可以试长列表。", "https://alecsoth.com/photography/projects/songbook"], ["zoom", "局部推近", "NASA 科学图像库", "借用就地放大的方式。点加号放大，拖动画面，点倍率复位。选中另一部件后恢复全图。", "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/"], ["parallel", "整图与细部", "Ricoh", "将产品并列改成整符与所选局部并读。在放大的局部下方翻页，也可以直接选择缩图。", "https://www.ricoh-imaging.co.jp/english/products/gr-3/"], ["scroll", "滚动细读", "Teenage Engineering", "从整体与特写的纵向排列取法。上下滑动部件区域，让当前局部停在中间，同步阅读整符标记。", "https://teenage.engineering/products/op-1"], ["tabs", "分栏查阅", "Studio Roosegaarde", "参照作品下方的资料分类。切换释文、局部和出处，保留主图与当前选择。", "https://www.studioroosegaarde.net/project/waterlicht"]];
 const plates=[['安宅符 · 西北','DZ16-04-p06-3~5'],['嘉邑城隍尊神版印符令','2003.008.0638~2'],['治腹痛','DZ10-05-p06-7~0'],['理溫病第二','DZ10-04-p19-2~2']];
@@ -70,7 +71,7 @@ function choose(n,refresh=false){
  many('.goRefs').forEach(a=>a.href='library.html?'+q.toString())
  if(refresh||!reading){
  $('wait').hidden=false;reading=true;$('return').hidden=true;
- $('preview').contentWindow.location.replace('../?trial51='+key+'#loc='+plates[j][1])
+ $('preview').contentWindow.location.replace('../?trial51='+key+(window.tryJaOn73?'&study52=ja':'')+'#loc='+plates[j][1])
  }else $('preview').contentWindow.postMessage({trial51:key},location.origin)
  star();
 }
@@ -99,4 +100,57 @@ window.addEventListener('message',e=>{
 })
 $('preview').addEventListener('load',()=>{setTimeout(()=>{$('wait').hidden=true},1000)})
 choose(i,true)
+</script><script id="tryJa73">
+(()=>{
+ if(!window.tryJaOn73)return;
+ const d={"符图志":"符図誌","符书宇宙":"符書の星図","细读试用":"試し読み","日文试用":"日本語版","图版":"図版","说明":"使い方","关闭":"閉じる","回到试用图版":"試読中の図版に戻る","切换图版":"図版を切り替える","试用图版":"試読用の図版","原站目录":"参考サイト","已加入":"追加済み","加入候选":"候補に追加","重置":"リセット","图带细读":"サムネイルで選ぶ","并列分幅":"分図を横に並べる","总图翻阅":"ページをめくる","原位展开":"一覧を開く","沉浸读图":"図を大きく見る","图形目录":"要素一覧","局部推近":"細部を拡大する","整图与细部":"全図と細部","滚动细读":"縦にスクロール","分栏查阅":"タブで切り替える","符图志　细读试用":"符図誌　試し読み","符图志细读":"符図誌の試し読み","手机宽度":"スマホ幅","宽屏":"全幅","日本科技网站 · 日文试用 ↗":"日本の技術系サイトを参考にした試作 ↗","切换交互":"操作方法を切り替える","全部参考 127":"参考サイト全127件","参考 127":"参考127件","正在打开图版":"図版を開いています","候选保存在当前浏览器。切换方案会保留原图中选中的部件。":"候補はこのブラウザに保存されます。表示方法を変えても、選んだ構成要素はそのままです。","保留整件与局部紧邻的位置。点选缩图，核对整符中的笔画。点「组合查找」继续选取其他图形。":"全図のすぐ下に細部を並べました。サムネイルを選ぶと、符全体の中で該当する筆画を確認できます。「組み合わせ検索」で別の形も選べます。","把左右隻的选法用于分图。左右滑动大缩图，点按其中一张，主图保留整幅并更新所选位置。":"屏風の右隻と左隻を選ぶ操作を分図に応用しました。大きなサムネイルを横に送り、見たい図を選ぶと、全図を表示したまま該当箇所が切り替わります。","整图和分幅使用同一图面。左右滑动或点前后键，在全幅和各局部之间逐页翻阅。":"全図と細部を同じ場所に表示します。左右にスワイプするか、前後のボタンを押すと、ページをめくるように見られます。","将馆方关联作品栏的展开方式用于部件。点部件栏打开缩图，再次点按收起。":"美術館の関連作品の表示方法を参考にしました。構成要素の欄を押すとサムネイルが開き、もう一度押すと閉じます。","把细读工具让给画面。点部件查看图上对应位置，点「图文」恢复说明和查找。":"図を広く表示します。構成要素を選ぶと、図の中の位置を確認できます。「解説」を押すと説明と検索が再び表示されます。","将作品的索引切换改成可检索的部件目录。点缩图返回细读。切到《治腹痛》可以试长列表。":"作品索引を参考に、構成要素を検索できる一覧を作りました。サムネイルを押すと図に戻ります。「治腹痛」では項目の多い一覧を試せます。","借用就地放大的方式。点加号放大，拖动画面，点倍率复位。选中另一部件后恢复全图。":"「＋」で拡大し、ドラッグで図を動かします。倍率の数字を押すと元の大きさに戻ります。ほかの構成要素を選ぶと全図に戻ります。","将产品并列改成整符与所选局部并读。在放大的局部下方翻页，也可以直接选择缩图。":"商品を並べるレイアウトを応用し、符全体と選んだ細部を並べました。拡大図の下で前後の図に移るか、サムネイルから直接選べます。","从整体与特写的纵向排列取法。上下滑动部件区域，让当前局部停在中间，同步阅读整符标记。":"全体像と拡大図を縦に並べる構成です。構成要素の欄を上下にスクロールし、見たい細部を中央に合わせると、全図の印と照合できます。","参照作品下方的资料分类。切换释文、局部和出处，保留主图与当前选择。":"作品の下に資料を分類して並べる構成です。「解説」「部分図」「出典」を切り替えても、図と選択中の箇所はそのままです。","维多利亚与艾尔伯特博物馆 ↗":"ヴィクトリア・アンド・アルバート博物館 ↗","根津美术馆 ↗":"根津美術館 ↗","MOA美术馆 ↗":"MOA美術館 ↗","施泰德博物馆 ↗":"シュテーデル美術館 ↗","克利夫兰艺术博物馆 ↗":"クリーブランド美術館 ↗","NASA 科学图像库 ↗":"NASA 科学画像ライブラリー ↗"}, direct=t=>Object.hasOwn(d,t)?d[t]:t;
+ const tr=t=>{
+  if(Object.hasOwn(d,t))return d[t];
+  if(/^已选中 \d+$/.test(t))return t.replace('已选中 ','選択済み ');
+  if(/^我的候选 \d+$/.test(t))return t.replace('我的候选 ','候補 ');
+  if(/^\d+ \/ \d+ 站$/.test(t))return t.replace(' 站','件');
+  if(/^\d+ 页$/.test(t))return t.replace(' 页','ページ');
+  if(t.startsWith('试用 · '))return '試す · '+direct(t.slice('试用 · '.length));
+  if(t.startsWith('收藏 '))return 'お気に入りに追加　'+t.slice(3);
+  if(t.includes('　'))return t.split('　').map(direct).join('　');
+  return t;
+ };
+ function text(n){
+  const el=n.parentElement;
+  if(!el||el.closest('script,style,template,textarea,code'))return;
+  const raw=n.nodeValue,src=raw.trim();
+  if(!src||src.length>500)return;
+  const value=tr(src);if(src===value)return;
+  if(el.tagName==='OPTION'&&!el.hasAttribute('value'))el.setAttribute('value',el.value);
+  if(el.matches('.filters button'))el.dataset.groupKey73=src;
+  n.nodeValue=raw.replace(src,()=>value)
+ }
+ function attr(el){
+  for(const key of ['aria-label','title','placeholder']){
+   const val=el.getAttribute(key);
+   if(val){const newVal=tr(val);if(newVal!==val)el.setAttribute(key,newVal)}
+  }
+  if(el.matches('a[href]')){
+   const h=el.getAttribute('href');
+   if(!/^(?:\.\.?\/|(?:index|digital|library|japan|sky)\.html)/.test(h)||/[?&]lang=/.test(h))return;
+   const i=h.indexOf('#'),v=i<0?h:h.slice(0,i);
+   el.setAttribute('href',v+(v.includes('?')?(/[?&]$/.test(v)?'':'&'):'?')+'lang=ja'+(i<0?'':h.slice(i)))
+  }
+ }
+ function scan(el){
+  if(el.nodeType===3){text(el);return}
+  if(el.nodeType!==1||el.matches('style,script,template'))return;
+  attr(el);
+  const reader=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  let n;while(n=reader.nextNode())text(n);
+  el.querySelectorAll('[aria-label],[title],[placeholder],a[href]').forEach(attr)
+ }
+ document.documentElement.lang='ja';
+ scan(document.documentElement);
+ new MutationObserver(rows=>{
+  for(const row of rows)if(row.type==='attributes')attr(row.target);
+  else if(row.type==='characterData')text(row.target);
+  else for(const n of row.addedNodes)scan(n)
+ }).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder','title','href']});
+})();
 </script></body></html>

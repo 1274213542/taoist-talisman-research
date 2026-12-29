@@ -381,6 +381,7 @@ article[hidden]{display:none}
 <p id="empty" hidden>当前没有匹配的条目。可改用其他关键词，或切回全部。</p></main>
 <div class="foot">站名通往原页。星标仅保存在当前浏览器。目录收录 60 个域名下的 68 个作品与技术页面，含装置记录和预览受限的案例。上方动效为独立试作，图形变化只作视觉探索。<br>Codex　2026.12.29</div>
 <script>
+window.tryJaOn73=new URLSearchParams(location.search).get('lang')==='ja'||document.documentElement.lang==='ja';
 const all=s=>Array.from(document.querySelectorAll(s)),q=s=>document.querySelector(s);
 let sel='全部',fav=new Set;try{fav=new Set(JSON.parse(localStorage.getItem('atlas-digital-52')||'[]'))}catch{}
 let rows=all('article').map(r=>{let s=r.querySelector('button'),id=r.dataset.id;const mark=()=>{let x=fav.has(id);s.textContent=x?'★':'☆';s.setAttribute('aria-pressed',x)};mark();
@@ -390,7 +391,7 @@ let key=q('#find').value.trim().toLowerCase(),cnt=0;
 for(let {r,id,t} of rows){r.hidden=!((sel==='全部'||(sel==='我的收藏'?fav.has(id):r.dataset.group===sel))&&t.includes(key));if(!r.hidden)cnt++}
 q('#total').textContent=cnt+' / '+rows.length;q('#empty').hidden=!!cnt
 }
-q('#find').oninput=filter;all('.filters button').forEach(b=>b.onclick=()=>{sel=b.innerText;all('.filters button').forEach(a=>a.setAttribute('aria-pressed',a===b));filter();if(q('#index').getBoundingClientRect().top<0)q('#index').scrollIntoView()});filter();
+q('#find').oninput=filter;all('.filters button').forEach(b=>b.onclick=()=>{sel=b.dataset.groupKey73||b.innerText;all('.filters button').forEach(a=>a.setAttribute('aria-pressed',a===b));filter();if(q('#index').getBoundingClientRect().top<0)q('#index').scrollIntoView()});filter();
 (()=>{
 const c=q('canvas'),g=c.getContext('2d',{alpha:false}),levers=all('.switch button'),play=q('#play')
 const ref='DZ16-04-p09-2~0',bits=Array.from(ref,t=>t.charCodeAt(0).toString(2).padStart(8,'0')).join('')
@@ -467,4 +468,57 @@ document.addEventListener('visibilitychange',()=>{last=0;schedule()})
 levers.forEach((b,i)=>b.onclick=()=>{mode=i;levers.forEach(a=>a.setAttribute('aria-pressed',a===b));q('#intro').textContent=labels[mode];schedule()});levers[0].click();toggle()
 })()
 
+</script><script id="tryJa73">
+(()=>{
+ if(!window.tryJaOn73)return;
+ const d={"符图志":"符図誌","符书宇宙":"符書の星図","细读试用":"試し読み","日文试用":"日本語版","图版":"図版","说明":"使い方","关闭":"閉じる","回到试用图版":"試読中の図版に戻る","切换图版":"図版を切り替える","试用图版":"試読用の図版","原站目录":"参考サイト","已加入":"追加済み","加入候选":"候補に追加","重置":"リセット","数字星场 · 符图志":"数字の星空・符図誌","设计研究":"デザイン研究","数字星场":"数字の星空","数字宇宙动效试样，左右拖动或用方向键转动":"数字で描く星空の試作。左右にドラッグするか、矢印キーで回転できます。","暂停动画":"動きを止める","播放动画":"動きを再生する","01 星云":"01 星雲","字符轨迹":"文字の軌跡","群落呼吸":"星の群れの明滅","安宅符 · 原位细读 ↗":"安宅符の該当箇所を開く ↗","检索参考":"参考事例を検索","搜索站名或机制":"名称・中国語のキーワード","全部":"すべて","二进制":"二進数","字符星体":"文字の星","数字生命":"デジタル生命","资料星图":"資料の星図","艺术与技术":"アートと技術","我的收藏":"お気に入り","当前没有匹配的条目。可改用其他关键词，或切回全部。":"条件に合う事例はありません。別の語で検索するか、「すべて」に戻してください。","左右拖动。星云里的 0 和 1 来自《安宅符》定位号的逐字节转写。":"左右にドラッグできます。星雲の0と1は、「安宅符」の位置番号を1バイトずつ二進数に変換したものです。","左右拖动。定位号沿着深浅不同的轨迹舒展，靠近时才显出完整字符。":"左右にドラッグできます。位置番号の文字が奥行きの異なる軌道に沿って広がり、近づくと文字全体が見えます。","左右拖动。每团星尘有自己的节奏，明暗和聚散彼此错开。":"左右にドラッグできます。星の群れがそれぞれのリズムで明滅し、少しずつタイミングをずらしながら集まったり散ったりします。","站名通往原页。星标仅保存在当前浏览器。目录收录 60 个域名下的 68 个作品与技术页面，含装置记录和预览受限的案例。上方动效为独立试作，图形变化只作视觉探索。":"サイト名を押すと参照ページが開きます。お気に入りはこのブラウザにのみ保存されます。60ドメインから作品や技術を扱う68ページを収録しました。展示記録やプレビューに制限がある例も含みます。事例の記録は中国語の原文です。上のアニメーションは視覚表現を試すための独立した試作です。"}, direct=t=>Object.hasOwn(d,t)?d[t]:t;
+ const tr=t=>{
+  if(Object.hasOwn(d,t))return d[t];
+  if(/^已选中 \d+$/.test(t))return t.replace('已选中 ','選択済み ');
+  if(/^我的候选 \d+$/.test(t))return t.replace('我的候选 ','候補 ');
+  if(/^\d+ \/ \d+ 站$/.test(t))return t.replace(' 站','件');
+  if(/^\d+ 页$/.test(t))return t.replace(' 页','ページ');
+  if(t.startsWith('试用 · '))return '試す · '+direct(t.slice('试用 · '.length));
+  if(t.startsWith('收藏 '))return 'お気に入りに追加　'+t.slice(3);
+  if(t.includes('　'))return t.split('　').map(direct).join('　');
+  return t;
+ };
+ function text(n){
+  const el=n.parentElement;
+  if(!el||el.closest('script,style,template,textarea,code'))return;
+  const raw=n.nodeValue,src=raw.trim();
+  if(!src||src.length>500)return;
+  const value=tr(src);if(src===value)return;
+  if(el.tagName==='OPTION'&&!el.hasAttribute('value'))el.setAttribute('value',el.value);
+  if(el.matches('.filters button'))el.dataset.groupKey73=src;
+  n.nodeValue=raw.replace(src,()=>value)
+ }
+ function attr(el){
+  for(const key of ['aria-label','title','placeholder']){
+   const val=el.getAttribute(key);
+   if(val){const newVal=tr(val);if(newVal!==val)el.setAttribute(key,newVal)}
+  }
+  if(el.matches('a[href]')){
+   const h=el.getAttribute('href');
+   if(!/^(?:\.\.?\/|(?:index|digital|library|japan|sky)\.html)/.test(h)||/[?&]lang=/.test(h))return;
+   const i=h.indexOf('#'),v=i<0?h:h.slice(0,i);
+   el.setAttribute('href',v+(v.includes('?')?(/[?&]$/.test(v)?'':'&'):'?')+'lang=ja'+(i<0?'':h.slice(i)))
+  }
+ }
+ function scan(el){
+  if(el.nodeType===3){text(el);return}
+  if(el.nodeType!==1||el.matches('style,script,template'))return;
+  attr(el);
+  const reader=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  let n;while(n=reader.nextNode())text(n);
+  el.querySelectorAll('[aria-label],[title],[placeholder],a[href]').forEach(attr)
+ }
+ document.documentElement.lang='ja';
+ scan(document.documentElement);
+ new MutationObserver(rows=>{
+  for(const row of rows)if(row.type==='attributes')attr(row.target);
+  else if(row.type==='characterData')text(row.target);
+  else for(const n of row.addedNodes)scan(n)
+ }).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder','title','href']});
+})();
 </script></html>
