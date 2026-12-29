@@ -8,13 +8,15 @@ const norm=s=>Array.from(String(s||'').normalize('NFKC').toLowerCase(),x=>m[x]||
 const match=(hay,q)=>q.trim().split(/\s+/).every(w=>hay.includes(norm(w))),shelf=r=>books[r.b][0],sv=r=>shelf(r)+'　'+r.j,src=(v,p)=>'https://homeinmists.ilotus.org/docs/S'+String(v).padStart(2,'0')+'.pdf#page='+p;
 const where=(v,p)=>t('《道藏》第 '+v+' 册　'+p+' 页','『道蔵』第'+v+'冊　'+p+'頁'),path=()=>new URLSearchParams(location.hash.slice(1)),href=o=>'#'+new URLSearchParams(o);
 const partKey=(r,i)=>r.partIds?.[i]||i+1,target=(r,i=0)=>href({plate:r.id,part:partKey(r,i)}), full=(v,p)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+src(v,p)+'">'+where(v,p)+' ↗</a>';
-const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap(u=>[u[1],u[2],u[3]])].join('|'));
+const phrase=(r,u)=>r.joint?.[u?.[9]]||u?.[2]||'';
+const sameIndex=(r,u,w)=>r.u.findIndex(y=>phrase(r,y)===w&&(y[8]||y[0])!==(u[8]||u[0]));
+const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap((u,i)=>[u[1],u[2],u[3],phrase(r,u),r.id+"@"+partKey(r,i)])].join('|'));
 for(let r of rows)r.key=rowKey(r);
 // One entry per physical diagram. A shared diagram may occur under more than one heading.
 const platesByCut=new Map();
 for (const r of rows) r.u.forEach((u,i)=>{
  const key=u[8]||u[0],bucket=platesByCut.get(key)||[];
- bucket.push({u,r,i,key:norm([shelf(r),r.j,r.t,r.alias,r.p,r.id,u[1],u[2],u[3],r.id+'@'+partKey(r,i)].join('|'))});
+ bucket.push({u,r,i,key:norm([shelf(r),r.j,r.t,r.alias,r.p,r.id,u[1],u[2],u[3],phrase(r,u),r.id+'@'+partKey(r,i)].join('|'))});
  platesByCut.set(key,bucket)
 });
 const cutIndex=Array.from(platesByCut.values());
@@ -57,7 +59,7 @@ function catalog(){
  if(tab==='med'){const ref=table.get(r[5][0]),isDiff=ref&&ref.ext&&ref.ext[3]!==ref.ext[5];return line(ref?target(ref):r[6],r[3],r[1]+' · '+t('卷','巻')+r[2]+'　'+r[0],ref?.groups?t('分字式对照','字式ごとの対照'):ref?(isDiff?t('分条有异','項目数に差'):t('原书对读','原典と対照')):t('查目录 ↗','目録 ↗'))}
  if(tab==='cat')return line(r[3],r[2],books[r[1]][0]+'　'+r[0],t('目录 ↗','目録 ↗'));
  if(tab==='prior'){const paired=linksByPrior.get(r[0]);return line('../index.html#loc='+encodeURIComponent(r[0]+'~0'),r[1],r[2],t('细读','詳しく'))+(paired?'<div class="related"><a href="'+target(paired)+'">'+esc(paired.t)+' · '+t('分图与附文','分図と傍注')+'</a></div>':'')}
- let i=q?r.u.findIndex(u=>match(norm([shelf(r),r.t,r.j,u[1],u[2],u[3]].join('|')),q)):-1;
+ let i=q?r.u.findIndex((u,i)=>match(norm([shelf(r),r.t,r.j,u[1],u[2],u[3],phrase(r,u),r.id+'@'+partKey(r,i)].join('|')),q)):-1;
  let a=target(r,Math.max(i,0)),file=r.img||r.fr?.[0][0]||r.u[0]?.[0];
  if(!local)return line(a,r.t,sv(r)+' · '+where(r.v,r.p),typ(r));
  return '<a class="tile" href="'+a+'"><picture>'+(file?'<img loading="lazy" src="images/'+file+'" alt="'+esc(r.t)+'">':'')+(!r.img?'<span class="flag">'+(r.fr?t('续刻','続き図'):t('分图','分図'))+'</span>':'')+'</picture><b>'+esc(r.t)+'</b><small>'+esc(sv(r))+' · '+r.p+'</small></a>'
@@ -69,9 +71,9 @@ function catalog(){
 }
 function frame(b){return b?'<span class="frame" style="left:'+100*b[0]+'%;top:'+100*b[1]+'%;width:'+100*(b[2]-b[0])+'%;height:'+100*(b[3]-b[1])+'%"></span>':''}
 function plate(r,f){
- const requested=parseInt(f.get('part'))||1;
+ const requested=parseInt(f.get('part'))||partKey(r,0);
  const i=Math.min(r.u.length-1,Math.max(0,r.partIds?r.partIds.indexOf(requested):requested-1)),u=r.u[i],p=u?.[3]||r.p,other=r.rel.map(([id,basis])=>{let v=table.get(id);return '<a href="'+target(v)+'">'+esc(v.t)+' · '+esc(sv(v))+'</a>'}).join('');
- const same=u?.[2]&&norm(u[2]).length>=2?rows.filter(k=>k!==r&&k.u.some(b=>b[2]===u[2]&&(b[8]||b[0])!==(u[8]||u[0]))):[];
+ const w=phrase(r,u),same=w&&norm(w).length>=2?rows.filter(k=>k!==r&&sameIndex(k,u,w)>=0&&!(r.opposite?.[partKey(r,i)]||[]).some(([id,n])=>id===k.id&&n===partKey(k,sameIndex(k,u,w)))):[];
  let html='<small>'+esc(sv(r))+'</small><h1>'+esc(r.t)+'</h1>';
  let ref=u?.[11]&&table.get(u[10]),wholeRow=ref||r;
  if(f.has('source')&&local){
@@ -89,12 +91,13 @@ function plate(r,f){
  if(!r.fr||u)html+='</div>';
  }
  if(!local)html+='<p class="sub">'+typ(r)+'　'+where(r.v,r.p)+'</p>';
- if(u)html+='<div class="'+(local?'tray':'inline')+'">'+r.u.map((z,j)=>'<a href="'+target(r,j)+'" '+(j===i?'aria-current="true"':'')+' aria-label="'+esc(t(z[1]||'分图 '+(j+1),z[2]||'分図 '+(j+1)))+'">'+(local?'<picture><img alt="" src="images/'+z[0]+'"></picture>'+(j+1):esc(t(z[1]||'分图 '+(j+1),z[2]||'分図 '+(j+1))))+'</a>').join('')+'</div>';
+ if(u)html+='<div class="'+(local?'tray':'inline')+'">'+r.u.map((z,j)=>'<a href="'+target(r,j)+'" '+(j===i?'aria-current="true"':'')+' aria-label="'+esc(t(z[1]||'分图 '+(j+1),(r.joint?.[z[9]]||z[2]||'分図')+' · '+(j+1)))+'">'+(local?'<picture><img alt="" src="images/'+z[0]+'"></picture>'+(j+1):esc(t(z[1]||'分图 '+(j+1),(r.joint?.[z[9]]||z[2]||'分図')+' · '+(j+1))))+'</a>').join('')+'</div>';
  if(r.groups)html+='<div class="related">'+r.groups.map(([head,start,end])=>'<a '+(i+1>=start&&i+1<=end?'aria-current="true"':'')+' href="'+target(r,start-1)+'">'+esc(head)+'</a>').join('')+'</div>';
- if(u){if(!local)html+='<p class="caption">'+t('分图','分図')+'　'+(i+1)+' / '+r.u.length+'　'+esc(t(u[1],u[2]))+'</p>';if(u[2])html+='<div class="quote"><small>'+t('附文摘读','傍注の抜粋')+'</small>　'+esc(u[2])+'</div>';html+='<div class="related">'+(local?'<a href="'+at('diagram')+'">'+t('分图所在页','分図の掲載頁')+' · '+p+'</a><a href="'+at('whole')+'">'+t('整页','原頁')+' · '+wholeRow.p+'</a>':full(r.v,p)+(p!==r.p?full(r.v,r.p):''))+'</div>'}
+ if(u){if(!local)html+='<p class="caption">'+t('分图','分図')+'　'+(i+1)+' / '+r.u.length+'　'+esc(t(u[1],u[2]||u[1]))+'</p>';if(u[2])html+='<div class="quote"><small>'+t('附文摘读','傍注の抜粋')+'</small>　'+esc(u[2])+'</div>';html+='<div class="related">'+(local?'<a href="'+at('diagram')+'">'+t('分图所在页','分図の掲載頁')+' · '+p+'</a><a href="'+at('whole')+'">'+t('整页','原頁')+' · '+wholeRow.p+'</a>':full(r.v,p)+(p!==r.p?full(r.v,r.p):''))+'</div>'}
  else html+=full(r.v,r.p)
  if(local){if(u)html+='<p class="note">'+esc(t(u[6],u[7]))+'</p>';html+='<div class="section"><div class="caption">'+t('图版校记','図版注記')+'</div><p class="note">'+esc(t(r.note,r.ja))+'</p>'+full(r.v,r.p)+'</div>'}
  if(u?.[9]){
+ if(r.joint?.[u[9]])html+='<div class="quote"><small>'+t('跨栏合读','段をまたぐ読解')+'</small>　'+esc(w)+'</div>';
  const siblings=r.u.map((x,k)=>[x,k]).filter(([x,k])=>x[9]===u[9]&&k!==i);
  if(siblings.length)html+='<div class="related">'+siblings.map(([x,k])=>'<a href="'+target(r,k)+'">'+t('断片对读','断片の対照')+' · '+x[3]+'　'+(k+1)+'</a>').join('')+'</div>'
  }
@@ -111,7 +114,9 @@ function plate(r,f){
   const uses=platesByCut.get(u[8]||u[0]).filter(a=>a.r!==r||a.i!==i);
   if(uses.length)html+='<div class="section"><small>'+t('此分图另见','分図の別掲箇所')+'</small><div class="related">'+uses.map(a=>'<a href="'+target(a.r,a.i)+'">'+esc(a.r.t)+' · '+(a.i+1)+'</a>').join('')+'</div></div>';
  }
- if(same.length)html+='<div class="section"><small>'+t('附文同文','同文の傍注')+'</small><div class="related">'+same.map(x=>'<a href="'+target(x,x.u.findIndex(y=>y[2]===u[2]&&(y[8]||y[0])!==(u[8]||u[0])))+'">'+esc(x.t)+' · '+x.p+'</a>').join('')+'</div></div>';
+ const partners=r.opposite?.[partKey(r,i)]||[];
+ if(partners.length)html+='<div class="section"><small>'+t('同题异书 · 分图对读','同題の別書 · 分図の対照')+'</small><div class="related">'+partners.map(([k,l])=>{const x=table.get(k),j=x.partIds?x.partIds.indexOf(l):l-1;return '<a class="partner" href="'+target(x,j)+'">'+esc(sv(x))+' · '+esc(x.u[j][1])+'</a>'}).join('')+'</div></div>';
+ if(same.length)html+='<div class="section"><small>'+t('附文同文','同文の傍注')+' · '+esc(w)+'</small><div class="related">'+same.map(x=>'<a href="'+target(x,sameIndex(x,u,w))+'">'+esc(x.t)+' · '+x.p+'</a>').join('')+'</div></div>';
  root.innerHTML=html;
  if(local){
  let im=$('.whole img');if(!im)return;function size(){if(!im.naturalWidth||!im.isConnected)return;let a=im.closest('.whole'),k=Math.min(.87*a.clientWidth/im.naturalWidth,.89*a.clientHeight/im.naturalHeight);Object.assign(im.parentElement.style,{width:k*im.naturalWidth+'px',height:k*im.naturalHeight+'px'})}
