@@ -1,8 +1,11 @@
 /* Codex · 2026-12-30. 张贴 · twin shutters projected from their hinges. */
 window.riteScenes[3]=e=>{
  const {W,H,src,ctx:g,glow}=e,{sin,cos,min,max,abs,hypot,PI,exp}=Math;
- const X=W*.5,C=H*.39,low=H*.771,tall=min(H*.443,W*.903,528),L=tall*.319,Y=C-tall*.135;
+ const safe=e.doorSpace;
+ const X=W*.5,tall=min(H*.443,W*.903,528,safe?(safe.bottom-safe.top)*.643:Infinity),L=tall*.319;
  const ratio=src.width/src.height,th=min(.185*H,.36*W,.379*tall,.21*W/ratio);
+ const low=safe?min(H*.771,safe.bottom-th*.5-4):H*.771;
+ const C=safe?min(max(safe.top+.584*tall,H*.39),low-.5*th-.534*tall-7):H*.39,Y=C-tall*.135;
  const tw=th*ratio,{glyph}=window.codeSky,S=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
  let seed=3981;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -299,6 +302,6 @@ window.riteScenes[3]=e=>{
  function auto(){if(complete)return;drag=false;settle=hit=true;toX=X;toY=Y}
  function cancel(){if(settle||complete)return;drag=hit=false;near=0;toX=X;toY=low;help()}
  function up(px,py){if(!drag)return;move(px,py);if(hit)auto();else{cancel();e.setHint('拖到门中央，松手贴上','扉の中央で指を離す')}}
- return {draw,down,move,up,cancel,auto,emit}
+ return {draw,down,move,up,cancel,auto,emit,post:{low,center:Y,height:th,roof:C-.57*tall}}
 };
 

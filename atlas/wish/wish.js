@@ -56,9 +56,9 @@ function rewind(){if(st.view==='start')return;history.back()}
 function remember(){history.replaceState({...history.state,alts72:st.alts72,k:st.k,method:st.method},'')}
 function chooseRow(x,via){navTo('gallery',{group:rows[x].group,row:x,k:0,via,hint81:window.wishTone81(x,via==='write'?st.typed:'',st.view==='clarify')})}
 const cache=new Map();
-async function ink(n){
+async function ink(n,priority='auto'){
  if(cache.has(n))return cache.get(n);
- const pending=(async()=>{let im=new Image;const [,px,py,pw,ph]=books[n].publicImage;im.src=await window.wishArt(n);await im.decode();
+ const pending=(async()=>{let im=new Image;im.fetchPriority=priority;im.decoding='async';const [,px,py,pw,ph]=books[n].publicImage;im.src=await window.wishArt(n);await im.decode();
  const [left,top,right,bottom]=books[n].window||[0,0,pw,books[n].showHeight||ph];
  let c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),w=c.width=right-left,h=c.height=bottom-top;g.drawImage(im,px+left,py+top,w,h,0,0,w,h);
  const raw=g.getImageData(0,0,w,h),d=raw.data,clip=x=>Math.max(0,Math.min(1,x));
@@ -76,11 +76,24 @@ async function ink(n){
  g.putImageData(raw,0,0);return c})();cache.set(n,pending);pending.catch(()=>cache.delete(n));if(cache.size>22)cache.delete(cache.keys().next().value);return pending
 }
 window.renderWishInk=ink;
+// Only request a leading public plate for the topic the visitor has just opened.
+function lead83(i){
+ const row=rows[i];
+ if(!row||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')||document.hidden)return;
+ const n=grouped72(row).ids[0];
+ if(books[n]?.publicImage)ink(n,'low').catch(()=>{})
+}
+for(const event of ['pointerover','pointerdown','focusin'])words.addEventListener(event,e=>{
+ const id=e.target?.closest?.('[data-cmd]')?.dataset.cmd;
+ if(id&&/^b\d+$/.test(id))lead83(+id.slice(1))
+},{passive:true});
+
+
 function start(){
  words.innerHTML='<h1>'+t('你想为哪件事祈愿？','いま、何を願いますか？')+'</h1>'+groupBtns()+
  '<form id="petition" novalidate><div class="write">'+pen+'<input type="text" id="wish" name="wish" enterkeyhint="go" autocomplete="off" maxlength="150" aria-label="'+t('写下自己的心愿','願いを書く')+'" placeholder="'+t('写下自己的心愿','願いごとをひと言で')+'"><button type="submit">'+t('选符','探す')+'</button></div><p id="answer" role="status"></p></form>';
  let input=el('wish');input.value=st.typed;composing=false;
- input.addEventListener('focus',()=>localSemantic68.start().catch(()=>{}),{once:true});input.oncompositionstart=()=>composing=true;input.oncompositionend=()=>{composing=false;st.typed=input.value};
+ input.addEventListener('focus',()=>semantic75.warm(),{once:true});input.oncompositionstart=()=>composing=true;input.oncompositionend=()=>{composing=false;st.typed=input.value};
  input.oninput=()=>{st.typed=input.value;el('answer').textContent='';input.removeAttribute('aria-invalid')};
  el('petition').onsubmit=async e=>{e.preventDefault();if(composing||input.form.getAttribute('aria-busy')==='true')return;st.typed=input.value.trim();
  if(!st.typed){input.setAttribute('aria-invalid','true');el('answer').textContent=t('写下一句心愿，或点选上面的主题。','願いごとを入力するか、上の項目から選んでください。');input.focus();return}
@@ -97,6 +110,8 @@ function more(){
  (list.length?'<div class="answers">'+list.map(r=>btn('intent'+r.id,tr(r.label))).join('')+'</div>':groupBtns())+btn('back',t('改写心愿','書き直す'),'quiet')
 }
 function topic(){
+ const leader=rows.find(r=>r.group===st.group);
+ if(leader)lead83(leader.id);
  words.innerHTML='<h1>'+tr(categories[st.group])+'</h1><div class="answers">'+rows.filter(r=>r.group===st.group).map(r=>btn('b'+r.id,tr(r.label))).join('')+'</div>'+btn('back',t('换个主题','テーマを変える'),'quiet')
 }
 // Present a reading once. Preserve every independent source occurrence.
@@ -241,7 +256,10 @@ function move(k,slip=0,initial=false){
   if(!initial&&old!==st.k&&matchMedia('(pointer:coarse)').matches&&!reduced())try{navigator.vibrate?.(9)}catch{}
  }
 }
-function display(action){if(action)window.make70.restore(st.impression);
+function display(action){
+ const first83=key();
+ if(books[first83]?.publicImage)ink(first83,'high').catch(()=>{});
+ if(action)window.make70.restore(st.impression);
  let list=row().ids;
  document.body.dataset.step69=action?'use':'';
  const label=action?t('用符','符の用い方'):tr(row().reason||row().label);
@@ -377,8 +395,7 @@ function finish(reopen=false){
  document.body.append(layer);movement65.stage();words.closest('main').inert=true;document.querySelector('header').inert=true;
  let skip=layer.querySelector('button');skip.focus({preventScroll:true});let revealed=false;
  const reveal=()=>{if(!layer.isConnected||revealed)return;revealed=true;skip.hidden=true;layer.style.removeProperty('--peak');
- const msg=el('blessing');msg.hidden=false;msg.querySelector('p').textContent=st.via==='write'&&st.typed||tr(row().label);msg.querySelector('h2').textContent=line;msg.querySelector('h2').tabIndex=-1;msg.querySelector('h2').focus({preventScroll:true})};
- if(!reduced())window.warmTrails80?.();
+ const msg=el('blessing');msg.hidden=false;window.wishLines91(msg.querySelector('p'),st.via==='write'&&st.typed||tr(row().label),ja?'ja':'zh');window.wishLines91(msg.querySelector('h2'),line,ja?'ja':'zh');msg.querySelector('h2').tabIndex=-1;msg.querySelector('h2').focus({preventScroll:true})};
  const scene=window.riteScenes[st.method];
  if(!reopen){history.pushState({...history.state,rite65:true,phrase,sky81:null,depth:1+(history.state?.depth||0)},'')}
  const release=scene?window.riteStart(layer,src,r,st.method,tr(methods[st.method]),ja,reduced(),reveal):
@@ -397,7 +414,6 @@ function finish(reopen=false){
 function clear(){if(stopFx){movement65.leave();stopFx();stopFx=null}el('finish')?.remove();document.body.classList.remove('acting');words.closest('main').inert=false;document.querySelector('header').inert=false}
 let cancel70=null;
 function begin70(){
- if(!reduced())window.warmTrails80?.();
  if(cancel70||st.view!=='gallery')return;
  if(!shelf().publicImage){window.open(shelf().url,'_blank','noopener,noreferrer');return}
  const image=words.querySelector('.plate[aria-pressed=true] canvas');

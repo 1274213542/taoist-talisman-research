@@ -247,7 +247,7 @@ function routes71(src){
      for(let i of pixels)imp.data[i*4+3]=raw.data[i*4+3]*phase(q,pattern[i]*.81-.04,pattern[i]*.81+.16);
      g.putImageData(imp,0,0);return sheet
    }
-   return caches[id]={mask,pressing}
+   return caches[id]={mask,pressing,field:field91(mask,id)}
  }
  function place(r,ref=current){
   const box=seals[ref].ink,ratio=(box[3]-box[1])/(box[2]-box[0]);
@@ -259,64 +259,68 @@ function routes71(src){
    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
    g.drawImage(im,-a.side*.5,-a.h*.5,a.side,a.h);g.restore()
  }
- // Site motion, not a reconstruction of a ritual implement. Draw the matrix and impression independently.
- function setSeal73(g,t,mark,impression){
-   const {x,y,side:w,h}=mark, dt=t-5.77;
-   // The underside and imprint share one plane. Only the stone leaves the plane.
+ // Transfer the printed face itself. Each point originates at an ink sample, never in the holes.
+ function field91(mask,id){
+   const side=152,h=Math.round(side*mask.height/mask.width),c=layer(side,h),ctx=c.getContext('2d',{willReadFrequently:true});
+   ctx.drawImage(mask,0,0,side,h);
+   const data=ctx.getImageData(0,0,side,h).data,points=[],rnd=random(20779+id);
+   for(let y=0;y<h;y+=2)for(let x=0;x<side;x+=2){
+     const i=x+side*y;
+     if(data[i*4+3]<70||rnd()>.88)continue;
+     const u=(x+.5+rnd()*.74)/side-.5,v=(y+.5+rnd()*.74)/h-.5;
+     const r=rnd(),b=rnd(),a=rnd()*2*PI;
+     const rim=abs(u)>.4||abs(v)>.4;
+     points.push({u,v,b,r,a,rim,lag:.19*rnd()+.11*(v+.5),
+       dx:cos(a)*(.035+.18*r)+u*.32,dy:sin(a)*(.05+.18*r)+v*.24-.28,
+       digit:rnd()<.034?rnd()<.5?'0':'1':''})
+   }
+   return {points,silk:dye(mask,'#ffb894')}
+ }
+ function setSeal73(g,t,mark,impression,noteX){
+   const {x,y,side:w,h}=mark,dt=t-5.77;
    if(dt>=0)stamp(g,mark,dt>.29?impression.mask:impression.pressing(phase(dt,-.02,.27)));
-   if(t<4.85||t>6.96)return;
-   const enter=phase(t,4.85,5.39), fall=cl((t-5.48)/.29), lift=phase(t,6.19,6.96);
-   const z=(1-enter)*1.06+.44*(1-fall*fall*fall)+lift*lift*1.33+.36*lift;
-   const opacity=phase(t,4.85,5.12)*(1-phase(t,6.42,6.91));
-   const p=phase(dt,0,.065)*(1-phase(dt,.18,.45));
-   // Cast shadow contracts onto the matrix before pressure is applied.
-   g.save();g.translate(x,y);g.rotate(-.021);
-   g.save();g.translate(-w*z*.11,h*z*.12);
-   g.globalAlpha=.72*opacity/(1+z*3.3);
-   g.fillStyle='#060609';g.shadowBlur=min(38,w*(.025+.36*z));g.shadowColor='#03040a';
-   g.fillRect(-w*.515,-h*.515,w*1.03,h*1.03);g.restore();
-   if(dt>0&&dt<.56){
-     g.save();g.globalCompositeOperation='lighter';
-     for(let i=0;i<62;i++){
-       const u=sin(173.6*i+8.9),v=cos(i*3.13+.1),r=1-Math.exp(-dt*(4+u*1.5));
-       const a=(i%2?.5*v:u*.48),b=i%2?u*.48:v*.5;
-       const ox=i%2?Math.sign(a)*.5:a,oy=i%2?b:Math.sign(b)*.5;
-       g.globalAlpha=cl(.7-dt*1.38)*(.6+.37*u);
-       g.fillStyle=i%4?'#bc422b':'#ecac81';const d=max(.6,w*(.003+.003*u));
-       g.fillRect(ox*w*(1+r*(.18+.33*abs(u))),oy*h*(1+r*(.14+.31*abs(u)))+dt*dt*12,d,d)
-     }g.restore()
+   if(t<4.79||dt>1.04)return;
+   // A thin constellation of the same seal comes together above its contact position.
+   const {points,silk}=impression.field;
+   const gather=phase(t,4.80,5.48),down=cl((t-5.48)/.29);
+   const air=(1-gather)*.35+.135*(1-down*down*down);
+   const q=phase(dt,0,.065)*(1-phase(dt,.07,.38));
+   const transfer=phase(t,5.08,5.59)*(1-phase(dt,.025,.47));
+   g.save();g.translate(x,y-h*air);g.rotate(-.021);
+   const scale=1+air*.54;g.scale(scale,scale);
+   if(transfer>0){
+    g.globalAlpha=transfer*.66;
+    g.drawImage(impression.mask,-w/2,-h/2,w,h);
+    g.globalCompositeOperation='lighter';g.globalAlpha=transfer*(.09+.24*q);
+    g.drawImage(silk,-w/2,-h/2,w,h)
    }
-   g.globalAlpha=opacity;
-   g.translate(w*(.44*z+.26*lift),-h*(1.21*z+.45*lift));
-   g.rotate(-.17*z+.31*lift);g.scale(1+.17*z,1+.17*z);
-   const ex=.092+.14*z,ey=-.255-.23*z+.051*p;
-   function face74(x0,y0,x1,y1,z0,z1,top,left,front){
-     const a=x0*w+ex*w*z0,b=y0*h+ey*h*z0,c=x1*w+ex*w*z0,d=y1*h+ey*h*z0,
-       dx=ex*w*(z1-z0),dy=ey*h*(z1-z0);
-     function poly(color,pts){
-       g.fillStyle=color;g.beginPath();g.moveTo(pts[0],pts[1]);
-       for(let n=2;n<pts.length;n+=2)g.lineTo(pts[n],pts[n+1]);g.closePath();g.fill()
-     }
-     poly(left,[a,b,a+dx,b+dy,a+dx,d+dy,a,d]);
-     poly(front,[a,d,c,d,c+dx,d+dy,a+dx,d+dy]);
-     if(top){
-       const tint=g.createLinearGradient(a+dx,b+dy,c+dx,d+dy);
-       tint.addColorStop(0,top[0]);tint.addColorStop(.53,top[1]);tint.addColorStop(1,top[2]);
-       g.fillStyle=tint;g.fillRect(a+dx,b+dy,c-a,d-b);
-       g.strokeStyle='#e6b99a69';g.lineWidth=max(.6,w*.004);
-       g.strokeRect(a+dx,b+dy,c-a,d-b)
-     }
+   g.font='400 '+min(10,max(6.5,w*.045))+'px ui-monospace, monospace';
+   g.textBaseline='middle';g.textAlign='center';g.globalCompositeOperation='lighter';
+   const fade=1-phase(dt,.015,.36),burst=1-Math.exp(-max(0,dt)*4.6);
+   const k=min(1.42,max(.65,w/172));
+   for(const s of points){
+    const v=phase(t,4.79+s.lag,5.32+s.lag),d=(1-v)*(1-v);
+    if(!v)continue;
+    const flying=dt>0&&s.rim&&s.r<.38;
+    if(!flying&&!fade)continue;
+    const age=flying?1-phase(dt,.075+s.b*.10,.45+s.b*.57):fade;
+    if(age<=.005)continue;
+    const spread=flying?burst*(.12+.70*s.b):0;
+    const ox=(s.u+s.dx*d+s.u*spread+.07*sin(s.a)*spread)*w;
+    const oy=(s.v+s.dy*d+s.v*spread+.09*cos(s.a)*spread)*h;
+    const size=k*(.42+1.07*s.b)*(1+q*.42)*(flying?age:1);
+    g.fillStyle=s.r>.945?'#ffdfbd':s.r>.62?'#ff9571':'#e95239';
+    g.globalAlpha=cl((.4+.48*s.b)*v*age*(.86+.14*sin(t*5+s.a))+.32*q*age);
+    const space=noteX-x-scale*(ox+.021*oy);
+    g.globalAlpha*=phase(space,8,29);
+    if(s.digit&&t<5.72){
+      g.globalAlpha*=1-phase(t,5.43,5.72);
+      g.fillText(s.digit,ox,oy)
+    }else g.fillRect(ox-size*.5,oy-size*.5,size,size)
    }
-   // Matte cut stone. A short recessed step separates the die from its grip.
-   face74(-.51,-.51,.51,.51,0,.087,null,'#cf6451','#983628');
-   face74(-.508,-.508,.508,.508,.087,.59,['#61473e','#3e302f','#282227'],'#795248','#251d20');
-   face74(-.46,-.46,.46,.46,.59,.7,['#755143','#553c35','#382d2e'],'#93634e','#302426');
-   face74(-.372,-.372,.372,.372,.7,.78,['#332528','#2c2124','#221d1e'],'#583c35','#1b161b');
-   face74(-.336,-.336,.336,.336,.78,1.76,['#815a48','#604237','#402d2b'],'#845a49','#3b2a29');
-   face74(-.329,-.329,.329,.329,1.76,1.85,['#986c56','#735041','#523831'],'#ba8265','#5a3e33');
-   g.globalAlpha=opacity*.37;g.drawImage(impression.mask,(ex*1.85-.259)*w,(ey*1.85-.259)*h,.518*w,.518*h);
    g.restore()
  }
+
 
  function paint(g,src){
    const w=src.width,h=src.height;
@@ -340,11 +344,11 @@ function routes71(src){
   document.body.dataset.inking='yes';words.inert=true;skip.focus({preventScroll:true});
   const impression=face(current),scribe=describe();const red=dye(src,'#e95c46'),path=routes71(src);wrap.dataset.routes=path.count;wrap.dataset.lanes=path.tracks;
   const glow=window.riteGlow(g),reduced=matchMedia('(prefers-reduced-motion:reduce)');
-  let request=0,closing=false,base=performance.now(),W,H,D,changed=false,stage=-1;
+  let request=0,closing=false,base=performance.now(),W,H,D,changed=false,stage=-1,noteX;
   const fit=c=>{const r=c.getBoundingClientRect();return{x:r.left+r.width*.5,y:r.top+r.height*.5,w:r.width,h:r.height}};
   const start={x:initial.x+initial.width/2,y:initial.y+initial.height/2,w:initial.width,h:initial.height};
   function size(){
-    W=innerWidth;H=innerHeight;D=min(2,devicePixelRatio||1,Math.sqrt(2900000/(W*H)));
+    W=innerWidth;H=innerHeight;noteX=caption.getBoundingClientRect().left;D=min(2,devicePixelRatio||1,Math.sqrt(2900000/(W*H)));
     cv.width=Math.round(W*D);cv.height=Math.round(H*D);g.setTransform(D,0,0,D,0,0);
   }
   size();
@@ -370,8 +374,11 @@ function routes71(src){
       for(const e of words.children)if(e.id!=='rail')e.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:650,easing:'ease-out'});
       document.body.dataset.inking='release'
     }
-    const k=min(H*.507/src.height,W*(W>=830||H<=510&&W>H?.37:.62)/src.width,552/src.height);
-    const big={x:W*.5,y:H*.447,w:src.width*k,h:src.height*k};
+    const pad=min(W*.047,39),wide=W>=830||H<=510&&W>H;
+    const axis=wide?min(W*.5,noteX-min(H*.278,W*.27,280)):min(W*.5,(noteX+pad)*.50);
+    const room=max(76,2*min(axis-pad,noteX-axis-pad*.52));
+    const k=min(H*.535/src.height,room*.932/src.width,552/src.height);
+    const big={x:axis,y:H*(H<=510?.525:.474),w:src.width*k,h:src.height*k};
     const enter=changed?1:phase(t,0,.59);
     const r=scale(scale(start,big,enter),dest?fit(dest):big,reveal);
     const l=r.x-r.w/2,top=r.y-r.h/2;
@@ -379,25 +386,34 @@ function routes71(src){
     if(stage!==current){
       stage=current;wrap.dataset.phase=stage?'seal':'write';
       wrap.dataset.imprint=scribe.name;
-      title.textContent=stage?((ja?'押印':'钤印')+'　'+scribe.name):(ja?'朱書き':'朱书');
-      info.textContent=window.passage70(stage?6:1,ja)
+      title.textContent=stage?(ja?'押印':'钤印'):(ja?'朱書き':'朱书');
+      if(stage){
+        const name=document.createElement('em');name.textContent='　'+scribe.name;title.append(name)
+      }
+      const text=window.passage70(stage?6:1,ja);
+      const starts=ja?(stage?'儀礼を':'邪気を'):(stage?'依其职分':'取其辟邪');
+      const split=text.indexOf(starts);
+      info.textContent=split<1?text:text.slice(0,split);
+      if(split>0){
+        const tail=document.createElement('b');tail.textContent=text.slice(split);info.append(tail)
+      }
     }
     caption.style.opacity=phase(t,.2,.6)*(1-phase(t,4.58,4.81)+phase(t,4.83,5.22))*(1-phase(t,7.96,8.48));
     skip.style.opacity=1-reveal;
     const elapsed=cl((t-.36)/4.13),a=place(r);
     const close=phase(t,4.65,5.6)*(1-phase(t,7.35,8.46)),impact=phase(t,5.57,5.76);
-    const focus=min(H*.314,W*(W>=830||H<=510&&W>H?.326:.533),269);
+    const focus=min(H*.314,room*.759,269);
     const target=focus/max(a.side,.0001);
     const dt74=t-5.77,pressure74=dt74<0?0:Math.exp(-dt74*10)*sin(dt74*29);
-    const zoom=mix(1,min(5.4,target),close)*(1-.078*pressure74);
-    const ax=mix(a.x,big.x,close),ay=mix(a.y,big.y,close)+focus*.067*pressure74;
+    const zoom=mix(1,min(5.4,target),close)*(1-.054*pressure74);
+    const ax=mix(a.x,big.x,close),ay=mix(a.y,big.y,close)+focus*.039*pressure74;
     const air=phase(t,.0,.68)*(1-phase(t,7.52,8.86));
     g.clearRect(0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=1;
     // A single exposure pull leaves the surrounding starfield in the same place.
     g.fillStyle='#060910';g.globalAlpha=(.54+.24*close)*air;g.fillRect(0,0,W,H);
     g.save();g.globalCompositeOperation='lighter';
     glow(big.x,big.y,max(210,.72*r.h),'#832630',.195*air);
-    glow(ax,ay,focus*1.18,'#92311e',close*(.11+.22*impact));
+    glow(ax,ay,focus*1.08,'#94362c',close*(.052+.072*impact));
     g.restore();g.globalAlpha=1;
     if(elapsed<1){
       g.globalAlpha=(1-.88*phase(t,.02,.6))*(1-phase(t,3.81,4.46));
@@ -405,18 +421,24 @@ function routes71(src){
       path.draw(g,elapsed,l,top,r,t)
     }else{
       const cx=ax+(l-a.x)*zoom,cy=ay+(top-a.y)*zoom;
-      g.globalAlpha=1-.58*close;
+      g.globalAlpha=1-.80*close;
       g.drawImage(red,cx,cy,r.w*zoom,r.h*zoom);
       if(close>.001){
        // Keep magnified ink off the caption and fade the edges of the close-up.
-       g.globalAlpha=close*.58;
+       g.globalAlpha=close*.84;
        const fog=g.createRadialGradient(ax,ay,focus*.50,ax,ay,focus*.91);
        fog.addColorStop(0,'#0b0b1500');fog.addColorStop(1,'#070a11');g.fillStyle=fog;g.fillRect(0,0,W,H)
       }
     }
+    // The close-up strokes fall away before the caption column.
+    if(close>0){
+      const edge=g.createLinearGradient(noteX-min(46,.115*W),0,noteX+4,0);
+      edge.addColorStop(0,'#06091000');edge.addColorStop(1,'#060910');
+      g.globalAlpha=.88*close;g.fillStyle=edge;g.fillRect(0,0,W,H);g.globalAlpha=1
+    }
     if(t>=4.78){
      const mark={x:ax,y:ay,side:a.side*zoom,h:a.h*zoom};
-     setSeal73(g,t,mark,impression);
+     setSeal73(g,t,mark,impression,noteX);
     }
     request=requestAnimationFrame(frame)
   }

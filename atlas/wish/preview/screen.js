@@ -51,9 +51,9 @@ const art=async()=>{
 function guide(mode,{W,H},scene){
  const x=W*.5,y=H*.485,r=min(.247*W,.125*H,122);
  const A=min(.36*W,.31*H),B=min(.17*H,.59*A);
- const delta=.771*H-(.39*H-.135*min(.451*H,.963*W,528));
+ const low=scene.post?.low??.771*H,delta=low-(scene.post?.center??(.39*H-.135*min(.443*H,.903*W,528)));
  const paths={
-  3:[[.92,2.51,u=>[x+sin(PI*u)*min(W*.065,31),.771*H-delta*u]]],
+  3:[[.92,2.51,u=>[x+sin(PI*u)*min(W*.065,31),low-delta*u]]],
   4:[[1.27,2.27,u=>[x-min(.28*W,.166*H)*u,.155*H+.347*H*cos(u*.52)]]],
   5:[[.84,3.33,u=>[x+A*sin(2*PI*u),H*.605-B*cos(2*PI*u)]]],
   7:[[.75,2.32,u=>[x+.19*r*sin(PI*u),y+r*(-1.37+2.4*u)]],
@@ -79,7 +79,15 @@ function guide(mode,{W,H},scene){
 for(const mode of [3,4,5,7,8]){
  const create=riteScenes[mode];
  riteScenes[mode]=env=>{
-  const scene=create(env),step=guide(mode,env,scene);
+  // Keep full-size sky and lens. Only the idle door and pickup point need a safe area.
+  const player=mode===3&&window.frameElement?.id==='stage'?window.frameElement.ownerDocument:null;
+  let bounds;
+  if(player){
+   const top=player.querySelector('.top')?.getBoundingClientRect().bottom+7;
+   const bottom=player.querySelector('#transport')?.getBoundingClientRect().top-8;
+   if(bottom-top>124)bounds={top,bottom}
+  }
+  const scene=create(bounds?{...env,doorSpace:bounds}:env),step=guide(mode,env,scene);
   return {...scene,draw(t,dt,f){if(f<0)step(t);scene.draw(t,dt,f)}}
  }
 }
@@ -108,7 +116,7 @@ function locale(jp){
  lang=jp;document.documentElement.lang=jp?'ja':'zh-Hans';
  if(blessing){
   blessing.firstChild.textContent=jp?'願いを込めて':'所愿遂心';
-  blessing.lastChild.textContent=jp?'願いが届きますように。':'愿你所盼，终有回音。'
+  window.wishLines91(blessing.lastChild,jp?'願いが届きますように。':'愿你所盼，终有回音。',jp?'ja':'zh');
  }
 }
 function reveal(){

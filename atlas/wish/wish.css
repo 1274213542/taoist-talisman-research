@@ -314,36 +314,51 @@ body[data-inking=yes] #words,body[data-inking=release] #rail{visibility:hidden}
 body[data-inking] main{pointer-events:none}
 #auto70{position:fixed;inset:0;pointer-events:none;z-index:61;text-align:center}
 #auto70 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#auto70>div{position:absolute;top:74%;left:50%;transform:translateX(-50%);width:min(85%,428px);line-height:1.6;text-wrap:balance}
-#auto70 strong{display:block;font-size:clamp(16px,2.25vh,22px);letter-spacing:.19em;font-weight:330;margin-bottom:7px;color:#fae5d9}
-#auto70 span{display:block;font-weight:330;font-size:clamp(13px,1.6vh,15px);letter-spacing:.028em;color:#d4dfe5}
+/* Codex · 2026-12-30. An upright caption read down, from the right. */
+#auto70{
+ --lead91:clamp(12px,min(1.86vh,3.68vw),16px);
+ --sidenote91:calc(5.5 * var(--lead91) + 8px);
+ --edge91:max(env(safe-area-inset-right),clamp(15px,5.7vw,84px));
+ --axis91:47.5%;
+}
+#auto70>div{
+ position:absolute;writing-mode:vertical-rl;text-orientation:upright;direction:ltr;
+ right:max(var(--edge91),calc(50% - 440px));left:auto;top:var(--axis91);transform:translateY(-50%);
+ width:var(--sidenote91);height:min(61vh,calc(17 * var(--lead91)));
+ text-align:start;text-wrap:wrap;line-break:strict;word-break:normal;
+ font-size:var(--lead91);font-weight:330;pointer-events:none;box-sizing:border-box;
+}
+#auto70 strong,#auto70 span{
+ display:block;text-wrap:wrap;margin:0;line-height:1.68;letter-spacing:.064em;
+ font-size:1em;font-weight:330;text-shadow:0 1px 8px #030611;
+}
+#auto70 strong{
+ color:#f1e8df;font-size:1.32em;font-weight:360;line-height:1.12;letter-spacing:.2em;
+ margin-left:.71em;white-space:nowrap;
+}
+#auto70 strong em{font:inherit;font-size:.75em;font-style:normal;letter-spacing:.11em;color:#f1b099}
+#auto70 span{color:#d3dae6;line-height:1.81;letter-spacing:.059em}
+#auto70 span b{font:inherit;display:block}
+@media(min-width:830px) and (min-height:511px){
+ #auto70{--lead91:clamp(15px,1.86vh,18px);--edge91:10vw}
+ #auto70>div{right:max(var(--edge91),calc(50% - 410px));height:calc(var(--lead91) * 18)}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #auto70{--lead91:clamp(12px,3.65vh,14px);--axis91:53%;--edge91:max(env(safe-area-inset-right),8vw)}
+ #auto70>div{height:min(calc(100vh - 112px),17em)}
+}
+@media(max-height:330px){
+ #auto70{--lead91:12px;--axis91:55%}
+ #auto70>div{height:min(calc(100vh - 80px),17em)}
+}
+
+@media(max-width:760px){
+ html:lang(ja) #finish #blessing h2{max-width:13.5em;font-size:clamp(18px,calc((94vw - 24px) / 13),25px)}
+}
 #source .makingSources{margin:7px 0 0;border-top:1px solid #dae8ff26;padding-top:10px}
 #source .makingSources p{font-size:12px;line-height:1.47;color:#c4d3df}
-@media(max-height:510px) and (orientation:landscape){
- #auto70>div{top:74%;width:min(70%,510px);line-height:1.44}
- #auto70 strong{margin-bottom:3px;font-size:15px}
- #auto70 span{font-size:12px}
-}
-@media(max-height:600px) and (orientation:portrait){#auto70>div{top:72%}}
-
-
-#auto70 strong{letter-spacing:.16em;font-size:19px}
-#auto70 span{font-size:14px;line-height:1.76;color:#dfebf5}
-@media(min-width:830px) and (min-height:560px){
- #auto70>div{width:clamp(186px,19vw,270px);top:45.5%;left:min(73vw,calc(50% + 305px));transform:translateY(-50%);text-align:left;text-wrap:pretty}
- #auto70 strong{font-size:22px;margin-bottom:12px}
- #auto70 span{font-size:15px;line-height:1.87;letter-spacing:.045em}
-}
-@media(max-height:510px) and (orientation:landscape){
- #auto70>div{width:29vw;top:48%;left:68%;transform:translateY(-50%);text-align:left;text-wrap:pretty}
- #auto70 strong{font-size:15px}
- #auto70 span{font-size:12px;line-height:1.55}
-}
-@media(max-width:375px){#auto70 span{font-size:13px}}
 
 #methods .pill[data-hover72]{border-color:transparent;box-shadow:inset 0 0 0 1px #d3ebffae;background-color:#b9d6f216}
-#auto70 strong{line-height:1.55;letter-spacing:.09em;text-wrap:balance}
-#auto70 span{color:#e2e4eb}
 /* Preserve room for the longest note on every method in the current language. */
 body[data-mode=action] #how65{min-height:max(var(--descSpace,0px),108px)}
 @media(max-height:740px){body[data-mode=action] #how65{min-height:max(var(--descSpace,0px),95px)}}
