@@ -5937,7 +5937,7 @@ html[data-look][data-glass47] body #cosmos#cosmos #navA#navA nav.folio46{
    const z=e.target.closest('button,a,summary,[role=button]');
    if(!z||window.read9Ready75||!(document.documentElement.lang==='ja'||z.dataset.lang45==='ja')||!window.awaitReading75)return;
    if(z.closest('#wish70,#wish61,#gbar,#gstage')||
-     (z.closest('#navA')&&!z.dataset.lang45&&!z.matches('[data-go=study],[data-go=lab]'))||
+     (z.closest('#navA')&&(!z.dataset.lang45||document.getElementById('gpaper')?.hidden)&&!z.matches('[data-go=study],[data-go=lab]'))||
      z.matches('[data-go=back],[data-go=menu],[data-act=leave]')||z.hasAttribute('target')||z.hasAttribute('download'))return;
    e.preventDefault();e.stopImmediatePropagation();
    const token=ticket;
