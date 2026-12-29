@@ -21324,7 +21324,7 @@ schedule()
   menu.lastElementChild.textContent=name;quick.lastElementChild.textContent=label;
   for(const item of [menu,quick])item.lang=lang;
   menu.setAttribute('aria-label',name);quick.setAttribute('aria-label',name);
-  const target=new URL('./wish/index.html',location.href);target.search='?from=atlas&v=89&lang='+lang;
+  const target=new URL('./wish/index.html',location.href);target.search='?from=atlas&v=92&lang='+lang;
   quick.href=target.href;return target
  }
  sync();new MutationObserver(sync).observe(html,{attributes:true,attributeFilter:['data-lang9','lang']});
@@ -21450,7 +21450,7 @@ schedule()
     let done=false;
     function warm(){
      if(done)return;done=true;
-     for(const file of ['index.html?from=atlas&v=89&lang='+(/ja/.test(document.documentElement.lang)?'ja':'zh'),'sky.jpg']){
+     for(const file of ['index.html?from=atlas&v=92&lang='+(/ja/.test(document.documentElement.lang)?'ja':'zh'),'sky.jpg']){
       const l=document.createElement('link');l.rel='prefetch';l.href='wish/'+file;l.fetchPriority='low';document.head.append(l);
      }
     }

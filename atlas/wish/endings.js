@@ -700,9 +700,7 @@ window.wishTone81=(row,words='',confirmed=false)=>{
 };
 function accents(tone){
  const heart=Math.random()<(tone==='affection'?.34:tone==='home'?.22:0);
- const tint=tone==='cool'&&Math.random()<.60?'ice':
-  (tone==='affection'||tone==='home')&&Math.random()<.40?'pearl':'clear';
- return {heart,tint}
+ return {heart,tint:'clear',glass90:skin90(tone)}
 }
 // Eighteen grains follow very short arcs, gather, then rejoin the current.
 function mote(p,u,o,W,H,phase){
@@ -725,42 +723,51 @@ function mote(p,u,o,W,H,phase){
 // Codex · 2026-12-30. Cache two optically thin layers for the life of this sky.
 // Turbulence breaks up each lane into knots, with warm pinpoints and blue shadows.
 
-// Resolve by score, never by shuffle position. A replay keeps its colour.
-// Each family has an ink, a shadow, a high light, a neighbour and a lens tint.
-const colour89=[
- ['violet',[2,5,13,19,23,34,38,44],['#c6b2f1','#9d94dd','#e6cff6','#aea6f0'],[194,174,226]],
- ['moon',[1,6,9,11,18,27,37,42],['#9acaf2','#7f9edb','#cce2ff','#9db8eb'],[150,192,226]],
- ['jade',[4,8,10,16,25,33,36,41],['#9dded2','#73bfb9','#caeee3','#92cbdb'],[147,207,194]],
- ['champagne',[3,12,17,21,24,29,31,40],['#f0d395','#deaf79','#faeac4','#e3c68b'],[228,202,149]],
- ['apricot',[7,14,22,26,28,39,45],['#f1b899','#dd9c87','#ffdec5','#ecc09e'],[232,177,149]],
- ['sakura',[15,20,30,32,35,43,46],['#edb2c6','#d899b2','#f4cddd','#dfb1c7'],[224,168,191]]
+// Codex · 2026-12-30 JST. Only the foremost skin of the passing light
+// changes temperature. No change of track, lane, plume, source or afterglow.
+const glass90=[
+ [3,-12,32],[-35,4,32],[-36,17,9],[31,14,-39],[35,10,-32],[33,-10,5]
 ];
-const lookup89=new Map(colour89.flatMap(row=>row[1].map(n=>[n,row])));
-const rgb89=c=>c.slice(1).match(/../g).map(k=>parseInt(k,16));
-function glaze89(c,d,r){
- const v=rgb89(d);
- return '#'+rgb89(c).map((x,i)=>Math.round(mix(x,v[i],r)).toString(16).padStart(2,'0')).join('')
+const frame90=[
+ [2,5,13,19,23,34,38,44], [1,6,9,11,18,27,37,42], [4,8,10,16,25,33,36,41],
+ [3,12,17,21,24,29,31,40], [7,14,22,26,28,39,45], [15,20,30,32,35,43,46]
+];
+const fallback90=new Map(frame90.flatMap((ids,n)=>ids.map(id=>[id-1,n])));
+function glassFor90(score){
+ // Re-opened wishes retain their foreground. The numbered sampler is deterministic.
+ // Prevent a saturated source lane from shifting the front from gold into
+ // green. Retain its local luminance variations and some of its grain colour.
+ if(score.glass90===3)return [34,9,-38,.68];
+ if(score.glass90===1)return [-34,4,31,.52];
+ const saved=score.grade89;
+ return glass90[saved]||glass90[fallback90.get(score.i)]||[0,0,0]
 }
-function theme89(id,i,inks,grade){
- const row=colour89[grade]||lookup89.get(i+1);
- // The falling stream has its own rose-and-moon cascade and warm pearl close-up.
- if(!row||id==='sakura-fall')return null;
- const [name,,base,lens]=row;
- const palette=base.map((c,j)=>glaze89(c,inks[j],j===3?.25:.11));
- const shine=[base[2],base[0],glaze89(base[0],'#a8cefa',.28),base[3],base[2]];
- return {name,lens,palette,shine}
+function skin90(tone){
+ if(tone==='cool')return 1;
+ if(tone==='home'||tone==='affection')return 3;
+}
+function screenPigment90(pixels,k,opacity,r,g,b,cast){
+ // Opacity is that of the actual contributing particles at this pixel.
+ // Keep their native chroma until the image is covered and let it reappear
+ // along each moving edge as the foreground moves past the camera.
+ const w=smooth((opacity-.37)/.63);
+ if(cast[3]&&w>0){
+   const y=.26*r+.62*g+.12*b,amount=cast[3]*w;
+   r+=amount*(y-r);g+=amount*(y-g);b+=amount*(y-b)
+ }
+ pixels[k]=min(239,r+w*cast[0]);
+ pixels[k+1]=min(239,g+w*cast[1]);
+ pixels[k+2]=min(239,b+w*cast[2])
 }
 
-
-function cirrus(width,height,seed,near,tint,tone){
+function cirrus(width,height,seed,near,tint){
  const a=document.createElement('canvas'),long=near?728:562;
  const d=long/max(width,height),w=a.width=Math.ceil(width*d),h=a.height=Math.ceil(height*d);
  const g=a.getContext('2d'),m=min(w,h);
  let n=seed>>>0;
  const random=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
  const bell=()=>random()+random()+random()-1.5;
- const sky=['#7caafb','#90dfec','#ab90f6','#f6a3c6','#ffc88f','#ffebc0'];
- const c=tone?sky.map((v,i)=>glaze89(v,tone.palette[i%4],.63)):sky;
+ const c=['#7caafb','#90dfec','#ab90f6','#f6a3c6','#ffc88f','#ffebc0'];
  const star=c.map(k=>sprite(k,false));
  const phase=T*random(),turn=2.2+random()*2,sign=random()<.5?-1:1;
  const broad=random()*.16+.20;
@@ -796,9 +803,9 @@ function cirrus(width,height,seed,near,tint,tone){
  }
  return a
 }
-function chroma(W,H,score,tone){
+function chroma(W,H,score){
  const phase=score.i*.598+(score.jitter??.47)*T,seed=Math.floor(phase*9757433);
- const far=cirrus(W,H,seed,false,score.tint,tone),near=cirrus(W,H,seed+937771,true,score.tint,tone);
+ const far=cirrus(W,H,seed,false,score.tint),near=cirrus(W,H,seed+937771,true,score.tint);
  return (g,t,light)=>{
   if(light<.003)return;
   g.save();g.globalCompositeOperation='screen';
@@ -831,32 +838,12 @@ window.stellarMotion=(layer,mode)=>{
  let pool=bag.filter(i=>Math.floor(i/9)!==Math.floor(deck.last/9));
  if(!pool.length)pool=bag;
  const used=Array.isArray(deck.used)?deck.used:[];
- const warm=layer.wishTone81==='home'||layer.wishTone81==='affection';
- const directed=warm||layer.wishTone81==='cool';
- let grade89;
- if(directed){
-  // Keep the full non-repeating deck and each numbered composition intact.
-  // When both temperatures are available, let one in five contrast.
-  const favour=Math.random()<.8?warm:!warm;
-  const preferred=bag.filter(j=>['champagne','apricot','sakura'].includes(lookup89.get(j+1)[0])===favour);
-  if(preferred.length){
-   const varied=preferred.filter(j=>Math.floor(j/9)!==Math.floor(deck.last/9));
-   pool=varied.length?varied:preferred;
-  }else{
-   // This side of the deck is spent. Recolour a remaining trajectory,
-   // keeping the hand-tuned falling petals in their natural palette.
-   const flexible=pool.filter(j=>catalog[j].id!=='sakura-fall');
-   if(flexible.length){
-    pool=flexible;
-    grade89=(favour?3:0)+Math.floor(Math.random()*3);
-   }
-  }
- }
+ const directed=layer.wishTone81==='home'||layer.wishTone81==='affection'||layer.wishTone81==='cool';
  const i=!directed&&pool.includes(first)&&!used.includes(mode)?first:pool[Math.floor(Math.random()*pool.length)];
  memory={size:catalog.length,bag:bag.filter(j=>j!==i),used:[...new Set(used.concat(mode))],last:i};
  try{localStorage.setItem(key,JSON.stringify(memory))}catch{}
  layer.dataset.coda=catalog[i].id;
- const choice={mode,i,grade89,id:catalog[i].id,jitter:Math.random(),...accents(layer.wishTone81)};
+ const choice={mode,i,id:catalog[i].id,jitter:Math.random(),...accents(layer.wishTone81)};
  if(layer.id==='finish'&&layer.isConnected&&history.state?.rite65){
   try{history.replaceState({...history.state,sky81:choice},'')}catch{}
  }
@@ -889,32 +876,29 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
  if(!sources.length)sources=[{x:W*.5,y:H*.5}];
  const mean=(prop,s)=>min(.8*s,max(.2*s,sources.reduce((u,v)=>u+v[prop],0)/sources.length));
  const X=mean('x',W),Y=mean('y',H);
- const {duration,path,palette:inks89,flight}=scores(W,H,X,Y)[score.i];
- const tone89=theme89(score.id,score.i,inks89,score.grade89),palette=tone89?.palette||inks89;
- const lens89=tone89?.lens||[191,187,199];
+ const {duration,path,palette,flight}=scores(W,H,X,Y)[score.i];
  const vapour86=['tide-borealis','tide-caustic','orb-loft','bloom-skygarden','dust-corridor','quiet-arrival'].includes(score.id);
- const dust=chroma(W,H,score,tone89);
- const glints=(tone89?.shine||['#ffa9c5','#ffdfb4','#b6efff','#ceabff','#90fde2']).map(c=>sprite(c,false));
+ const dust=chroma(W,H,score);
+ const glints=['#ffa9c5','#ffdfb4','#b6efff','#ceabff','#90fde2'].map(c=>sprite(c,false));
  const sprites=palette.map(c=>sprite(c,false)),mists=palette.map(c=>sprite(c,true));
  const calm83=palette.map(c=>sprite(c,false,true)),hues83=palette.map(pigment83);
- const gleam83=(tone89?.shine||['#eecdc9','#f0d8b7','#bbe8f1','#cdc5e4','#b6dedf']).map(c=>sprite(c,false,true));
+ const gleam83=['#eecdc9','#f0d8b7','#bbe8f1','#cdc5e4','#b6dedf'].map(c=>sprite(c,false,true));
  const wisps83=palette.map(c=>sprite(c,true,true));
  const points=Array.from({length:count},(_,i)=>{
   const v=sources[i<sources.length?Math.floor(i*sources.length/min(sources.length,count)):Math.floor(rand()*sources.length)];
   return {i,u:i/count,a:rand(),b:rand(),c:rand(),d:rand(),e:rand(),f:rand(),j:rand(),x:v.x,y:v.y,
    vx:max(-S,min(S,v.vx||0)),vy:max(-S,min(S,v.vy||0)),intensity:min(1,v.intensity||.68),bit:v.bit??(i&1),child83:i>=sources.length,warm83:v.shade==="#ffb096"}
  });
- const o={},tail={},color=tone89?palette:['#b5dbf6','#eed6ef','#b5e2e6','#f9ddb7'];
+ const o={},tail={},color=['#b5dbf6','#eed6ef','#b5e2e6','#f9ddb7'];
  // At the fork each daughter inherits a point on the moving plate, including its
  // velocity. Keep the pigment until the star opens. Neither a centre nor a new
  // emitter is introduced at the cut.
  const layer83=g.canvas.closest('#finish')||g.canvas.parentElement;
  const local83=mode===4?'#cbe9f8':mode===2?'#b5e3ec':mode===0?'#acd4f9':'#c1e5f7';
  const young83=[sprite(local83,false),sprite('#efae9c',false)];
- const trail89=tone89?[palette,hues83].map(set=>[local83,'#efae9c'].map(c=>set.map(k=>
-   Array.from({length:32},(_,step)=>glaze89(c,k,step/31))))):null;
  const hue83=score.i*2.399963;
  const phase83=duration*(.504+.018*cos(hue83));
+ const cast90=glassFor90(score);
  const lanes83=[.105,.22,.37,.16,.46,.09];
  const fan83=lanes83[Math.floor(score.i/9)]*(score.i%2?1:-1);
  let fresh83=true,stamp83=-1;
@@ -1110,9 +1094,7 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
    for(let i=0;i<n;i++){
      const q=grain[i],l=q/(4.5+q),a=Math.round(255*smooth((q-.013)/.99));
      const tint=114+98*l,d=hue[i]/(.01+q)*22;
-     data[4*i]=tint+3-d;
-     data[4*i+1]=tint-5;
-     data[4*i+2]=tint+8+d;
+     screenPigment90(data,4*i,a/255,tint+3-d,tint-5,tint+8+d,cast90);
      data[4*i+3]=a;
      lo=min(lo,a);avg+=a
    }
@@ -1199,11 +1181,13 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
          data[s+3]=alpha;
          lo=min(lo,alpha);avg+=alpha;
          if(q<=.001)continue;
-         // A lens is lit by these grains. Keep their colour, including at maximum exposure.
-         const f=q/(2.74+q),weight=.34-.18*f,light=.729+f*.42;
-         data[s]=min(235,light*mix(lens89[0],film[s+1]/q,weight));
-         data[s+1]=min(235,light*mix(lens89[1],film[s+2]/q,weight));
-         data[s+2]=min(235,light*mix(lens89[2],film[s+3]/q,weight))
+         const f=q/(2.74+q),contrast=.79-.53*f;
+         const lum=(film[s+1]*.26+film[s+2]*.62+film[s+3]*.12)/q;
+         const tint=138+f*79+min(9,q*5);
+         screenPigment90(data,s,a,
+            tint-4+contrast*(film[s+1]/q-lum),
+            tint+1+contrast*(film[s+2]/q-lum),
+            tint+6+contrast*(film[s+3]/q-lum),cast90)
       }
       ctx.putImageData(pix,0,0);
       g.globalAlpha=1;g.imageSmoothingEnabled=true;
@@ -1321,8 +1305,7 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
     const count=o.trail>.027?9:5;
     const length=min(t,o.trail)*smooth(t/.12);
     let bx=x,by=y;
-    const warm=tone89?smooth((t-.04-.028*p.d)/.24):1;
-    g.strokeStyle=warm<1?trail89[+fresh83][+p.warm83][i][Math.round(warm*31)]:(fresh83?hues83[i]:palette[i]);g.lineCap='round';
+    g.strokeStyle=fresh83?hues83[i]:palette[i];g.lineCap='round';
     for(let j=1;j<=count;j++){
      const l=j/count;sample(p,t-l*length,tail);
      if(abs(bx-tail.x)+abs(by-tail.y)>D*.069)break;
@@ -1351,7 +1334,7 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
    const gem=secret?glint83[n%2]:p.j<.17?glint83[n%5]:
     p.j<.31&&score.tint==='ice'?glint83[2+(n%2)*2]:
     p.j<.31&&score.tint==='pearl'?glint83[n%2]:stars83[i];
-   const dye83=cascade89?smooth((t-.012)/.108):smooth((t-.04-.028*p.d)/.24);
+   const dye83=cascade89?smooth((t-.012)/.108):fresh83?smooth((t-.04-.028*p.d)/.24):1;
    if(dye83<1){
      g.globalAlpha=a*(1-dye83);
      g.drawImage(young83[+p.warm83],x-r,y-r,2*r,2*r);

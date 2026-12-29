@@ -1,16 +1,16 @@
-/* Codex · 2026-12-29. 张贴 · two leaves gathered from starlight. */
+/* Codex · 2026-12-30. 张贴 · twin shutters projected from their hinges. */
 window.riteScenes[3]=e=>{
  const {W,H,src,ctx:g,glow}=e,{sin,cos,min,max,abs,hypot,PI,exp}=Math;
- const X=W*.5,C=H*.39,low=H*.771,tall=min(H*.451,W*.963,528),L=tall*.364,Y=C-tall*.135;
+ const X=W*.5,C=H*.39,low=H*.771,tall=min(H*.443,W*.903,528),L=tall*.319,Y=C-tall*.135;
  const ratio=src.width/src.height,th=min(.185*H,.36*W,.379*tall,.21*W/ratio);
  const tw=th*ratio,{glyph}=window.codeSky,S=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
  let seed=3981;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  let near=0,x=X,y=low,toX=X,toY=low,drag=false,hit=false,ax=0,ay=0,settle=false,heat=0,complete=false,clock=.50;
- const help=()=>e.setHint('将符拖至星门中央','符を扉の中央までドラッグ');
+ const help=()=>e.setHint('将符拖到门上','符を扉の中央までドラッグ');
  help();
  // Sample the actual plate, including gaps in the writing. All flight coordinates are CSS pixels.
- const ink=[],n=248,stars=[],mist=[];
+ const ink=[],n=248,stars=[];
  const w=src.width,h=src.height,d=src.getContext('2d').getImageData(0,0,w,h).data;
  const stride=max(1,Math.floor(h/330));
  for(let v=0;v<h;v+=stride)for(let u=0;u<w;u+=stride){
@@ -20,7 +20,7 @@ window.riteScenes[3]=e=>{
   const [u,v]=ink.length?ink[Math.floor(rand()*ink.length)]:[(rand()-.5)*tw,(rand()-.5)*th];
   stars.push({u,v,side:rand()<.48?-1:1,dir:v>=0?1:-1,lag:.033+.29*rand(),rise:.21+.37*rand(),q:rand(),p:rand()*PI*2,size:.69+rand()*1.02});
  }
- 
+
  function place(s,f){
   const b=f-s.lag,a=S(b/.40),l=max(0,b-.12),k=S((l-.11)/.56);
   const bend=sin(a*PI)*s.side*(.11+.21*s.q)*th;
@@ -36,90 +36,221 @@ window.riteScenes[3]=e=>{
    return {x,y,vx:(x1-x0)*250,vy:(y1-y0)*250}
   })
  }
- // All particles share the transparent sky. The denser knots trace the lintel and rings.
- const unit=min(1.14,max(.66,tall/360)),T=2*PI,fadeMotion=e.reduced?0:1;
+ // A shallow timber gate drawn from samples of a ridgeline, roof tiles,
+ // brackets and door leaves. Coordinates follow the door height, not the screen.
+ const unit=tall/400,TAU=2*PI,skin=[],embers=[],drop=[];
  const noise=()=>rand()+rand()+rand()-1.5;
- const point=(sx,sy,intensity,width,kind,delay,swirl=0)=>{
-   const p=rand()*T,a=rand(),bit=rand()<.5?0:1;
-   const col=a<.22?'#84caff':a<.52?'#a6e8fa':a<.76?'#c3fff5':'#e2f7ff';
-   mist.push({sx,sy,intensity,width,kind,p,delay,swirl,bit,col,a})
+ const white='#ecf4ff',blue='#90bded',ice='#c5dfef',gold='#ffe0ad',rose='#f4b481',iris='#b6bbee';
+ const pixel=min(2.4,max(1.25,g.canvas.width/W));
+ const sky=document.createElement('canvas');
+ const pad=269;
+ sky.width=sky.height=Math.ceil(pad*2*unit*pixel);
+ const a=sky.getContext('2d'),k=sky.width/(pad*2);
+ a.setTransform(k,0,0,k,sky.width/2,sky.height/2);
+ const bloom=(ctx,x,y,r,c,opacity)=>{
+   const fill=ctx.createRadialGradient(x,y,0,x,y,r);
+   fill.addColorStop(0,c);fill.addColorStop(.22,c+'47');fill.addColorStop(1,c+'00');
+   ctx.fillStyle=fill;ctx.globalAlpha=opacity;ctx.fillRect(x-r,y-r,r*2,r*2)
  };
- const count=min(1.32,max(.66,tall/365));
- for(let s of [-1,1]){
-  const ringX=s*.113*tall,ringY=.092*tall,radius=tall*.047;
-  for(let i=0;i<132*count;i++){
-   let a=i/(132*count)*T,d=radius+noise()*unit*2.15;
-   point(ringX+cos(a)*d,ringY+sin(a)*d*1.045,.88,unit*(.96+rand()*.72),i%23===0?1:2,.26+sin(a)*.08)
-  }
-  for(let i=0;i<42*count;i++){
-   const a=i/(42*count)*T,r=tall*(.010+noise()*.005);
-   point(ringX+cos(a)*r,ringY-radius*1.14+sin(a)*r,.85,unit*(.84+rand()),2,.14);
-  }
-  for(let i=0;i<480*count;i++){
-   const a=rand(),q=rand(),fall=rand(),w=.72+1.26*rand();
-   const spread=(1.1+15*q*q*q)*unit;
-   const u=1-abs(.5-a)*2;
-   const ypos=tall*(a-.475),xpos=s*(L+noise()*spread);
-   point(xpos,ypos,(.4+.48*fall)*(1-.6*q*q)*(.8+.18*cos(a*14)),w*unit,i%16?0:1,.08+a*.22);
-   const seam=unit*(.94+noise()*(1+7*q*q*q));
-   point(s*seam,ypos,(.37+.48*rand())*(1-.5*q*q),w*unit*.81,i%32?0:1,.015+.17*u);
-  }
-  // A lifted eave dissipates at its tips. No straight structural strokes.
-  for(let i=0;i<513*count;i++){
-   const u=rand()*1.25,q=rand(),w=.66+1.27*rand(),v=u/1.25;
-   const roof=-.469-.061*v**5;
-   const dist=(1.6+q**2*14)*noise()*unit;
-   point(s*u*L,roof*tall+dist,(.44+rand()*.44)*(1-.6*q*q)*(1-S((u-1.04)/.24)),w*unit,i%20?0:1,.05+u*.17);
-   if(i%2===0)point(s*L*v,tall*(.525-.009*v**3)+dist,.4+rand()*.23,w*unit,i%18?0:1,.25+v*.12)
-  }
-  // Strings of numbers inside each transparent leaf.
-  for(let j=0;j<17;j++){
-   const u=(j+.5)/17,start=rand()*.81-.48,len=3+Math.floor(rand()*8);
-   for(let i=0;i<len;i++){
-    const yy=start+i*8.8*unit/tall;
-    if(yy>.48)break;
-    const xx=s*L*u+noise()*.74;
-    if(hypot(xx-ringX,yy*tall-ringY)<radius*1.65)continue;
-    point(xx,yy*tall,.1+(.13+.21*u)*rand(),unit*(.54+rand()),i%4!==1?1:0,.17+u*.17,.65+rand())
+ function sprinkle(x,y,br,ink,w=1,scatter=.58){
+   const sx=x+noise()*scatter,sy=y+noise()*scatter,q=rand();
+   const size=w*(.39+.62*rand()+.83*q**12);
+   a.fillStyle=ink;a.globalAlpha=min(1,br*(.17+.99*rand()));
+   a.fillRect(sx-size/2,sy-size/2,size,size);
+   if(q>.964)embers.push([sx,sy,size,br,ink,TAU*rand(),rand()]);
+   if(q>.989)bloom(a,sx,sy,size*5.6,ink,br*.62)
+ }
+ function line(x,y,u,v,br,ink,freq=1.6,scatter=.58){
+   const n=Math.ceil(hypot(u-x,v-y)*freq);
+   for(let j=0;j<n;j++){
+    const t=(j+rand())/n;
+    sprinkle(x+(u-x)*t,y+(v-y)*t,br,ink,1,scatter);
    }
-  }
-  for(let i=0;i<480*count;i++){
-   const v=rand(),u=.5+noise()*.52,xx=s*L*u,yy=tall*(v-.47);
-   point(xx,yy,.13+.36*rand(),unit*(.52+rand()*.81),i%31?0:1,.12+u*.11,rand()*2)
-  }
-  for(let i=0;i<123;i++){
-   const u=rand(),dy=(rand()-.5)*.82*tall;
-   point(s*L*(.7+u*.35),dy,.48+.31*rand(),(.7+rand()*1.18)*unit,i%8?3:4,.23*rand(),u)
-  }
+ }
+ a.globalCompositeOperation='lighter';
+ // Curved tile rows follow the pitch and foreshortening of each roof slope.
+ const eave=(u,t)=>-210+56*(1-(1-t)**1.66)-u**3*(9+13*t)-19*t*u**11;
+ for(const s of [-1,1]){
+   for(let j=0;j<=35;j++){
+    const u=j/35;
+    for(let i=0;i<91;i++){
+     const v=rand(),x=u*(107+96*v),y=eave(u,v);
+     const hit=.18+.19*cos(u*PI*3)**4+.24*v**4;
+     sprinkle(s*x,y,hit,j%4===0?ice:blue,.89,.7);
+     if(i%3===0)sprinkle(s*(x+1.8),y-1,hit*.6,iris,.82,.9);
+    }
+    const x=s*u*203,y=eave(u,1);
+    for(let j=0;j<11;j++)sprinkle(x+noise()*2,y+noise()*1.8,.52,j%3?white:gold,1.25,.58);
+    if(j%3===0)line(x,y+.4,x-s*3,y+4.2,.55,gold);
+   }
+   for(let j=0;j<1160;j++){
+    const u=rand(),y=eave(u,1);
+    sprinkle(s*u*203,y,.67,ice,.95,1.2);
+    if(j%2===0)sprinkle(s*u*193,y+6,.61,blue,1.1,1);
+    if(j%3===0)sprinkle(s*u*185,y+9,.39,gold,.94,1);
+    if(j%4===0)sprinkle(s*(107+u*96),eave(1,u),.72,ice,1.21);
+    if(j%5===0)sprinkle(s*u*107,eave(u,0)+1.3,.68,white,1.16);
+    if(j%6===0)sprinkle(s*u*110,eave(u,0)-3,.56,gold,1.1)
+   }
+   for(let j=0;j<120;j++){
+    const u=rand();sprinkle(s*(103+14*u),-220-12*u**2+4*sin(u*3),.66,ice,1.16,1.43)
+   }
+   for(let j=0;j<9;j++){
+    const x=17*j+3,y=-145-9*(x/185)**3;
+    line(x*s,y,(x-4)*s,y+10,.4,ice);
+    line(x*s,y,(x+4)*s,y+9,.36,iris)
+   }
+   // Staggered overhanging brackets and paired column shafts.
+   for(let j=0;j<4;j++){
+    const y=-145+j*5,x=125,l=33-j*6;
+    line(s*(x-l),y,s*(x+l),y,.64,j%2?ice:gold,2.3,1.2);
+    for(let i=-1;i<=1;i+=2)line(s*(x+i*l),y,s*(x+i*(l-7)),y+6,.56,blue,2.4)
+   }
+   for(const [x,b,c] of [[110,.45,ice],[114,.25,gold],[121,.71,blue],[124,.37,iris],[136,.6,ice],[139,.24,blue]]){
+    line(x*s,-128,x*s,168,b,c,2.15,1)
+   }
+   for(let j=0;j<1200;j++){
+    const t=rand();
+    sprinkle((128+noise()*11)*s,-129+296*t,.11+.21*t**4,j%3?blue:gold,.89,1.2)
+   }
+   for(let j=0;j<7;j++){
+    const x=128,w=9+8*(j/6),y=164+2.7*j;
+    line(s*(x-w),y,s*(x+w),y,j===0||j===5?.72:.33,j%4===0?gold:ice,2.4)
+   }
+   for(let j=0;j<3;j++)line(0,-131+j*4,118*s,-131+j*4,j===0?.58:.41,j===1?gold:ice,2.7);
+   line(0,177,141*s,177,.47,blue,2);
+   line(0,181,152*s,181,.62,ice,2.2,1.32);
+   // Faint reflected starlight follows the height and colour of the two posts.
+   for(let i=0;i<760;i++){
+    const u=rand(),x=s*(rand()<.4?rand()*145:127+noise()*(14+u*20));
+    sprinkle(x*(1+.15*u),185+u**2*53,(1-u)**1.6*.35,rand()<.8?blue:gold,1.1,1.48)
+   }
+   for(let i=0;i<80;i++){
+    const x=193*s,y=eave(.96,1)+10+rand()*35;
+    sprinkle(x,y,.37,ice,.8,.94)
+   }
+   for(let i=0;i<185;i++){
+    const t=rand()*TAU;
+    sprinkle(s*193+2.7*cos(t),-142+4*sin(t),.42,gold,.76,.97)
+   }
+   for(let j=0;j<62;j++)drop.push({x:s*(rand()>.45?190:128),y:rand()*320,p:rand(),q:rand()});
+ }
+ // Hinges are the fixed outer edges. A positive angle swings the leaf away
+ // from the camera. Each point, including the knocker, has its own depth.
+ function door(s,x,y,ink,alpha,r=.88,z=0,digit=false){
+  skin.push({s,x:x+noise()*.57,y:y+noise()*.57,ink,alpha,r:r*(.48+.78*rand()),z,q:rand(),digit,p:TAU*rand()})
+ }
+ for(const s of [-1,1]){
+   for(let i=0;i<920;i++){
+    const x=1+rand()*108, y=-118+293*rand();
+    door(s,x,y,rand()>.75?iris:blue,.14+.25*rand(),.84,0,i%31===0)
+   }
+   for(const x of [1.8,6,96,101.5,107]){
+    for(let j=0;j<250;j++)door(s,x,-119+294*rand(),x<2?gold:x===96?blue:ice,x<2?.76:.42,.93,1)
+   }
+   for(let j=0;j<12;j++){
+    const x=j*7.1+13;
+    for(let i=0;i<12;i++){
+     const y=-114+i*8+rand()*193;
+     if(y>165||hypot(x-32,y-31)<18)continue;
+     door(s,x,y,ice,.065+rand()*.23,.85,0,true)
+    }
+   }
+   for(const y of [-117,-110,106,111,157,164,172]){
+    for(let j=0;j<122;j++)door(s,4+rand()*101,y,y===164||y===-117?gold:blue,.52,.96,1)
+   }
+   for(let i=0;i<2;i++)for(let j=0;j<4;j++){
+     const u=j*22+17;
+     for(let q=0;q<18;q++){
+      const t=rand()*TAU;
+      door(s,u+cos(t)*1.18,i===0?-98+sin(t):99+sin(t),gold,.64,.8,2)
+     }
+   }
+   // A small hinged ring below a star-shaped boss, off the writing.
+   for(let j=0;j<187;j++){
+    const t=j*TAU/187;
+    door(s,31+8.4*cos(t),31+10.5*sin(t),j%4?gold:white,.82,1.04,5+sin(t)*1.3);
+    if(j%2===0){
+     const r=3.9+1.27*cos(8*t);
+     door(s,31+r*cos(t),19+r*sin(t),j%3?rose:gold,.64,.97,4)
+    }
+   }
  }
  function rift(t,f){
-   g.save();g.globalCompositeOperation='lighter';
-   t*=fadeMotion;
-   const come=e.reduced||drag||settle||complete?1:S(t/.89);
-   const pull=S((f+.02)/.96),feed=heat*(1-S((f-.06)/.66));
-   for(let i=0;i<mist.length;i++){
-    const d=mist[i],{sx,sy,a,p,swirl,kind}=d;
-    const born=S((come-d.delay*.81)/.59),finish=S((f-d.delay*.68)/(.66+.21*a));
-    const along=kind>=3?((t*(.78+.38*a)+p)%1):0;
-    let m=born*(1-S((finish-.48)/.52))*(kind>=3?feed*sin(PI*along):1);
-    if(m<.012)continue;
-    const z=kind>=3?along:finish;
-    const drift=1-born,turn=t*.88+p,move=fadeMotion*(kind===2?.18:.42+2*swirl);
-    const dx=sx+move*sin(turn)+drift*L*.41*sin(p);
-    const dy=sy+move*1.66*cos(turn*.87)+drift*tall*.08*cos(p);
-    const rise=(Y-C)*z+sin(z*PI)*(sy*.33+L*.09*sin(p));
-    const px=X+(1-z)*dx+sin(z*PI)*sin(p)*L*.09;
-    const py=C+(1-z)*dy+rise;
-    const shine=.78+.22*cos(p*3+t*(1.1+a));
-    // The join thins under the plate as it lands, so its strokes stay legible.
-    const veil=heat*(1-S((f-.13)/.46))*(1-S((abs(px-X)-tw*.50)/12))*(1-S((abs(py-Y)-th*.50)/16));
-    const k=m*d.intensity*shine*(1+.43*heat+.56*pull)*(1-veil*.978);
-    if(kind===1||kind===4)glyph(g,d.bit,px,py,unit*(6.2+3.5*a),min(1,k*1.19),a>.55?3:2);
-    else{
-     const r=d.width*(.9+.22*shine);
-     if(i%18===0)glow(px,py,r*5.5,'#70ccff',k*.63);
-     g.globalAlpha=min(1,k);g.fillStyle=d.col;g.fillRect(px-r*.5,py-r*.5,r,r);
+   const motion=e.reduced?0:1,free=!drag&&!settle&&!complete;
+   const born=free&&motion?S(t/.95):1;
+   if(born<=0||f>1.59)return;
+   t*=motion;
+   const open=S((f-.14)/1.15),seal=heat*(1-S((f-.10)/.48));
+   const theta=(.426+.026*sin(t*.93))*(1-seal)+open*.98;
+   const c=cos(theta),sine=sin(theta),af=1-S((f-.27)/1.31);
+   const shift=motion*(1-seal)*1.35*sin(t*.56);
+   const scale=unit*(.971+.029*born+.078*open);
+   const alpha=af*born;
+   g.save();g.translate(X,C+unit*shift);g.scale(scale,scale);
+   // The galaxy behind the gap and the line of reflected light under it.
+   g.globalCompositeOperation='source-over';
+   const core=g.createRadialGradient(0,0,4,0,0,210);
+   core.addColorStop(0,'#030814');core.addColorStop(.78,'#070f24ab');core.addColorStop(1,'#0b112000');
+   g.globalAlpha=alpha*.85;g.fillStyle=core;g.fillRect(-211,-211,422,422);
+   g.globalCompositeOperation='lighter';
+   glow(0,-18,123+100*open,'#859cf2',alpha*(.26+.24*open));
+   for(let j=0;j<5;j++){
+     const r=8+14*j;
+     glow(0,2+(j-2)*34,r+12,'#93b6f4',alpha*(.29-.043*j)*(1-seal))
+   }
+   const gap=109*(1-c)+3;
+   for(let j=0;j<95;j++){
+    const q=embers[j],u=(q[6]+t*.092)%1;
+    const x=.91*gap*cos(q[5])*u,y=-110+266*(1-u);
+    glow(x,y,1.1+q[2]*2.6,'#d8e1ff',alpha*(.4+.6*cos(t+q[5])**2)*sin(u*PI))
+   }
+   // Luminous grains are projected onto the moving leaves. Star paths
+   // near the centre bow away from the attached talisman as the doors part.
+   const lightX=109*(1-c);
+   for(let j=0;j<skin.length;j++){
+     const d=skin[j],arm=109-d.x,depth=arm*sine-d.z*c;
+     const z=665/(665+depth),jitter=sin(d.p+t*(.64+d.q));
+     const drift=open**2*d.q;
+     const px=(109-arm*c-d.z*sine+drift*57)*d.s*z;
+     const py=(d.y+.46*jitter*motion)*z+drift*(d.y-42)*.58;
+     const shade=seal*(1-S((abs(px)-tw*.53/unit)/11))*(1-S((abs(py-(Y-C)/unit)-th*.54/unit)/10));
+     const a=alpha*d.alpha*(.79+.21*jitter)*(1-.985*shade)*(1+.36*seal);
+     if(d.digit)glyph(g,d.q>.52?1:0,px,py,(7+d.q*2)*z,a,d.q>.44?3:14);
+     else{
+       const r=d.r*z*(1+.17*jitter);
+       g.fillStyle=d.ink;g.globalAlpha=min(1,a);g.fillRect(px-r*.5,py-r*.5,r,r);
+       if(j%22===0)glow(px,py,r*6,d.ink,a*.69)
+     }
+   }
+   g.globalAlpha=alpha*(.97-.27*open);
+   g.drawImage(sky,-pad,-pad,pad*2,pad*2);
+   for(let j=0;j<embers.length;j++){
+    const [sx,sy,r,b,ink,p,q]=embers[j],dt=t*(1.4+q*.89)+p;
+    const pulse=exp(-(((f-.03)-hypot(sx,sy+48)/440)**2)*104)*1.2;
+    const w=alpha*(.16+.55*cos(dt)**6+.36*seal+pulse)*b;
+    if(w<.023)continue;
+    const x=sx*(1+open*open*q*.55)+.64*sin(dt)*motion;
+    const y=sy*(1+open**2*.5)-21*open*q+.57*cos(dt*.67)*motion;
+    if(j%19===0)glyph(g,j&1,x,y,8+2*q,w*.78,q>.66?10:14);
+    else {
+      glow(x,y,r*(4+6*q+pulse*5),ink,min(1,w*.71));
+      g.fillStyle=ink;g.globalAlpha=min(1,w);g.fillRect(x-r*.5,y-r*.5,r,r)
     }
+   }
+   for(let j=0;j<drop.length;j++){
+    const d=drop[j],u=(d.p+t*(.084+.14*d.q))%1;
+    const tip=abs(d.x)>180;
+    const x=d.x+sin(8*u+d.y*.1)*(tip?5:9)*(1+open*3);
+    const y=(tip?-137:-112)+u*(tip?115:285);
+    const k=sin(PI*u)*alpha*(.23+.48*d.q);
+    if(j%5===0)glyph(g,j&1,x,y,8.3,k*.55,14);
+    else glow(x,y,1.9+2.5*d.q,j%4?'#a4bafa':'#f8cd9b',k)
+   }
+   for(const s of [-1,1]){
+    glow(193*s,-142,24,'#fcc58f',alpha*(.33+.09*sin(2*t)));
+    glow(s*lightX*.96,178,24+12*open,'#a9c9f5',alpha*(.26+.12*sin(1.7*t)));
+    glow(s*122,-133,39,'#99bdff',alpha*(.19+.13*seal))
    }
    g.restore()
  }
@@ -134,7 +265,7 @@ window.riteScenes[3]=e=>{
   const opacity=1-S((f-.09)/.83);
   if(opacity>.001){
    const entry=e.reduced||drag||settle||complete?1:S(t/.62),px=waiting?x:X,py=waiting?y:Y;
-   glow(px,py,th*(.96+.44*heat),'#77d9ef',(.12+.04*heat)*opacity);
+   glow(px,py,th*(.96+.44*heat),'#a7bff2',(.07+.045*heat)*opacity);
    g.save();g.translate(px,py);
    const z=1+(1-entry)*.51;g.scale(z,z);g.globalAlpha=opacity;g.drawImage(src,-tw/2,-th/2,tw,th);g.restore()
   }
@@ -167,7 +298,7 @@ window.riteScenes[3]=e=>{
  }
  function auto(){if(complete)return;drag=false;settle=hit=true;toX=X;toY=Y}
  function cancel(){if(settle||complete)return;drag=hit=false;near=0;toX=X;toY=low;help()}
- function up(px,py){if(!drag)return;move(px,py);if(hit)auto();else{cancel();e.setHint('拖到门心亮起时松手','扉の中央が光ったら離す')}}
+ function up(px,py){if(!drag)return;move(px,py);if(hit)auto();else{cancel();e.setHint('拖到门中央，松手贴上','扉の中央で指を離す')}}
  return {draw,down,move,up,cancel,auto,emit}
 };
 
