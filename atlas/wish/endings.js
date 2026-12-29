@@ -770,15 +770,21 @@ window.stellarMotion=(layer,mode)=>{
  return {...catalog[i],...choice}
 };
 // Chroma is lifted in the halo only. Points keep the pale, ink-like core.
-function halo(c){
+function halo(c,soft){
  const rgb=c.slice(1).match(/../g).map(v=>parseInt(v,16)),hi=max(...rgb);
- return '#'+rgb.map(n=>Math.round(max(25,hi-(hi-n)*3.1)).toString(16).padStart(2,'0')).join('')
+ return '#'+rgb.map(n=>Math.round(max(25,hi-(hi-n)*(soft?1.76:3.1))).toString(16).padStart(2,'0')).join('')
 }
-function sprite(color,cloud){
+function pigment83(c){
+ const [r,g,b]=c.slice(1).match(/../g).map(v=>parseInt(v,16));
+ const k=sat((min(r,b)-g-5)/38),y=r*.26+g*.62+b*.12;
+ return '#'+[r,g,b].map(n=>Math.round(mix(n,y,.095+.49*k)).toString(16).padStart(2,'0')).join('')
+}
+function sprite(color,cloud,soft=false){
+ if(soft)color=pigment83(color);
  const s=document.createElement('canvas'),r=cloud?112:24;
  s.width=s.height=r*2;
  const c=s.getContext('2d'),grad=c.createRadialGradient(r,r,0,r,r,r);
- for(const [stop,a] of cloud?[[0,'df'],[.28,'9d'],[.59,'41'],[.85,'09'],[1,'00']]:[[0,'ff'],[.085,'ff'],[.19,'cb'],[.31,'5b'],[.52,'1c'],[.82,'04'],[1,'00']])grad.addColorStop(stop,(stop>.09||cloud?halo(color):color)+a);
+ for(const [stop,a] of cloud?[[0,'df'],[.28,'9d'],[.59,'41'],[.85,'09'],[1,'00']]:[[0,'ff'],[.085,'ff'],[.19,'cb'],[.31,'5b'],[.52,'1c'],[.82,'04'],[1,'00']])grad.addColorStop(stop,(stop>.09||cloud?halo(color,soft):color)+a);
  c.fillStyle=grad;c.fillRect(0,0,r*2,r*2);return s
 }
 window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
@@ -794,14 +800,258 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
  const dust=chroma(W,H,score);
  const glints=['#ffa9c5','#ffdfb4','#b6efff','#ceabff','#90fde2'].map(c=>sprite(c,false));
  const sprites=palette.map(c=>sprite(c,false)),mists=palette.map(c=>sprite(c,true));
+ const calm83=palette.map(c=>sprite(c,false,true)),hues83=palette.map(pigment83);
+ const gleam83=['#eecdc9','#f0d8b7','#bbe8f1','#cdc5e4','#b6dedf'].map(c=>sprite(c,false,true));
+ const wisps83=palette.map(c=>sprite(c,true,true));
  const points=Array.from({length:count},(_,i)=>{
   const v=sources[i<sources.length?Math.floor(i*sources.length/min(sources.length,count)):Math.floor(rand()*sources.length)];
   return {i,u:i/count,a:rand(),b:rand(),c:rand(),d:rand(),e:rand(),f:rand(),j:rand(),x:v.x,y:v.y,
-   vx:max(-S,min(S,v.vx||0)),vy:max(-S,min(S,v.vy||0)),intensity:min(1,v.intensity||.68),bit:v.bit??(i&1)}
+   vx:max(-S,min(S,v.vx||0)),vy:max(-S,min(S,v.vy||0)),intensity:min(1,v.intensity||.68),bit:v.bit??(i&1),child83:i>=sources.length,warm83:v.shade==="#ffb096"}
  });
  const o={},tail={},color=['#b5dbf6','#eed6ef','#b5e2e6','#f9ddb7'];
+ // At the fork each daughter inherits a point on the moving plate, including its
+ // velocity. Keep the pigment until the star opens. Neither a centre nor a new
+ // emitter is introduced at the cut.
+ const layer83=g.canvas.closest('#finish')||g.canvas.parentElement;
+ const local83=mode===4?'#cbe9f8':mode===2?'#b5e3ec':mode===0?'#acd4f9':'#c1e5f7';
+ const young83=[sprite(local83,false),sprite('#efae9c',false)];
+ const hue83=score.i*2.399963;
+ const phase83=duration*(.504+.018*cos(hue83));
+ const lanes83=[.105,.22,.37,.16,.46];
+ const fan83=lanes83[Math.floor(score.i/9)]*(score.i%2?1:-1);
+ let fresh83=true,stamp83=-1;
+ // Recompute from the same phase on seeking, resizing, and switching grades.
+ function branch83(p,t,r){
+    const born=.025+.047*p.j,split=smooth((t-born)/.15);
+    const wind=(1-exp(-3.25*t*duration))/3.25;
+    const x=p.x+p.vx*wind,y=p.y+p.vy*wind;
+    const q=sin(split*PI)*(.007+.073*p.f)*S,ang=p.i*2.399963+p.f*2;
+    r.x=mix(x,r.x,split)+q*cos(ang);
+    r.y=mix(y,r.y,split)+q*sin(ang);
+    r.a=mix(p.intensity*(p.child83?.67*smooth((t-born+.035)/.066):.91),r.a,split);
+    r.s=mix(.79,r.s,split);
+    r.depth=mix(1,r.depth,split);
+    r.trail*=split
+ }
+ // Continue each of the 45 tracks in its own plane. In camera space,
+ // radius and apparent depth increase together. No late shape target.
+ function drift83(p,t,r){
+    const cut=.446+.028*p.d;
+    const t0=min(t,cut);
+    path(p,t0,r);
+    if(t<.26){branch83(p,t,r);return}
+    if(t<=cut)return;
+    const d=t-cut;
+    const run=sqrt(1+d*d*160)-1;
+    const age=run/5.8, slope=smooth(d/.115);
+    const cx=W*.5,cy=H*.5;
+    const ax=r.x-cx,ay=r.y-cy,h=hypot(ax,ay);
+    const tx=h>.001?ax/h:cos(p.i*2.4),ty=h>.001?ay/h:sin(p.i*2.4);
+    const grain=sin(p.i*74.723+hue83), depth=.16+.84*p.e;
+    const amp=flight?1.42:1.16;
+    // Perspective divides by a shortening lens distance. The two side terms
+    // change the curvature without sending a point back toward the centre.
+    const lens=1/max(.26,1-age*(.24+depth*.69));
+    const outward=D*age*lens*(.043+.55*depth*depth+.15*p.b)*amp;
+    const curl=age*(fan83+.43*grain+.22*sin(6*age+p.i*.46));
+    const dir=grain*1.25+fan83+.39*cos(p.i*8.86+hue83);
+    const fwd=(.19+.81*abs(cos(dir)))*outward,side=sin(dir)*outward*(.83+.3*p.f);
+    const co=cos(curl),si=sin(curl),vx=tx*co-ty*si,vy=tx*si+ty*co;
+    r.x=cx+(h+fwd)*vx-side*vy;r.y=cy+(h+fwd)*vy+side*vx;
+    r.s=mix(r.s, .65+.54*p.b+.41*p.c,slope);
+    r.a=mix(r.a,max(.33+.33*p.f,min(1,r.a)),slope)*(1-.18*age);
+    r.depth=mix(r.depth,min(6.6,(.81+.55*depth)*lens*(1+3.8*smooth(age*2.8)*p.j**6)),slope);
+    r.trail=mix(r.trail,p.f>.76?.004+.014*p.c:0,slope)
+ }
+ // A near pass belongs to an existing star. The projected discs of confusion
+ // accumulate light per pixel. Their support opens outward on the far side.
+ const photos85=hues83.map(h=>h.slice(1).match(/../g).map(n=>parseInt(n,16)));
+ let pupil85;
+ function build85(){
+   const k=192/max(W,H),w=Math.ceil(W*k),h=Math.ceil(H*k),n=w*h;
+   const sheet=document.createElement('canvas');sheet.width=w;sheet.height=h;
+   const ctx=sheet.getContext('2d'),pix=ctx.createImageData(w,h);
+   const jets=[],r={};
+   // Choose visible grains before any near clipping. There is no common launch point.
+   for(let j=0;j<count&&jets.length<292;j++){
+     const p=points[(j*607+39)%count];
+     const lift=phase83-2.19-.42*p.f;
+     const u=lift/duration;sample(p,u+.119*sin(T*u),r);
+     if(r.a<.065||r.x<-14||r.x>W+14||r.y<-14||r.y>H+14)continue;
+     const a=Math.atan2(r.y-H*.5,r.x-W*.5)+(.5-p.b)*1.65;
+     const z=jets.length;
+     jets.push({p,a,lift,i:r.c&3,big:z<9,mid:z<33,pass:.32+1.95*(p.j-.48),
+       sx:r.x,sy:r.y});
+   }
+   return {w,h,n,k,ctx,pix,sheet,jets,film:new Float32Array(n*4)}
+ }
+ // A faster subset of the projected grains crosses the focal plane.
+ // Integrate a short curved shutter interval behind the head, then let
+ // the same light spread into a large defocused footprint beside the eye.
+ function rush85(sec,t,x,entrance,jets){
+    const blend=entrance?smooth((x+2.57)/.54)*(1-smooth((x+.27)/.59)):
+      smooth((x-.68)/.94)*(1-smooth((x-2.55)/.98));
+    if(blend<=.001)return;
+    g.save();g.globalCompositeOperation='screen';
+    for(let l=0;l<jets.length;l++){
+      const {p,i,sx,sy,lift,a}=jets[l];
+      if((p.c<.41)===entrance)continue;
+      const cross=entrance?-1.10+1.21*p.d+.34*(p.f-.5):1.36+1.6*p.j;
+      const travel=(sec-lift)/(phase83+cross-lift);
+      if(travel<=0||travel>1.19)continue;
+      const progress=smooth((sec-lift)/.42);
+      const vis=blend*progress*(1-smooth((travel-1.03)/.15));
+      if(vis<.003)continue;
+      const curve=.77*(p.b-.5)+fan83*.59;
+      const az=a+curve*travel;
+      const dist=D*(.075+.33*p.e)*travel**3/(1.23-min(1.11,travel))*.86;
+      const angle=Math.atan2(sy-H*.5,sx-W*.5);
+      const inc=cos(az-angle);
+      const spread=l%3===1?az+p.e*6.283:inc<0?az+(sin(az-angle)>0?-1:1)*(-inc)*1.34:az;
+      let cx=sx+cos(spread)*dist;
+      let cy=sy+sin(spread)*dist;
+      if(sec-lift<.55){
+        sample(p,t,o);
+        const drift=1-smooth((sec-lift)/.55);
+        cx+=(o.x-sx)*drift;cy+=(o.y-sy)*drift
+      }
+      const focal=1/(1.22-min(travel,1.14)),defocus=smooth((travel-.82)/.33);
+      const r=scale*(1.47+p.j*2.38)*(1+.84*focal)*(1+3.72*defocus*p.f);
+      if(cx<-r||cy<-r||cx>W+r||cy>H+r)continue;
+      const length=min(.093*D,dist*(.105+.25*p.f));
+      const head=r*(.95+.49*p.a+2.61*p.b**5);
+      const blur=smooth((travel-.52)/.61);
+      g.globalAlpha=vis*(.054+.15*blur);
+      const h=head*(3+3.6*p.a+1.6*blur);
+      g.drawImage(wisps83[i],cx-h,cy-h,2*h,2*h);
+      const copies=length>4?10:1;
+      if(length>S*.024&&p.b>.17){
+        const len=length*1.14;
+        const endX=cx-cos(spread-.47*curve)*len,endY=cy-sin(spread-.47*curve)*len;
+        g.strokeStyle=hues83[i];g.lineCap='round';
+        for(let k=0;k<3;k++){
+          const q=1-k*.3;
+          g.lineWidth=max(.56,min(.013*S,head*.13))*(2-k*.56);
+          g.globalAlpha=vis*(.078+k*.069);
+          g.beginPath();g.moveTo(cx,cy);
+          g.quadraticCurveTo(cx-.50*q*len*cos(spread),cy-.50*q*len*sin(spread),mix(cx,endX,q),mix(cy,endY,q));g.stroke()
+        }
+      }
+      for(let j=copies-1;j>=0;j--){
+        const f=j/copies,th=spread-f*.45*curve;
+        const xx=cx-cos(th)*f*length,yy=cy-sin(th)*f*length;
+        const sz=head*(1-.61*f);
+        g.globalAlpha=vis*(j===0?.89:.39*(1-f)**1.56);
+        g.drawImage(calm83[i],xx-sz,yy-sz,2*sz,2*sz)
+      }
+    }
+    g.restore()
+ }
+
+ function close85(sec,t){
+    const x=sec-phase83;
+    if(!fresh83||x< -2.65||x>3.62)return;
+    const {w,h,n,k,ctx,pix,sheet,jets,film}=pupil85||(pupil85=build85());
+    film.fill(0);
+    const diag=D*k;
+    g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    let drawn=0;
+    for(let l=0;l<jets.length;l++){
+      const m=jets[l],{p,i,lift,a,big,mid}=m;
+      const age=sec-lift;
+      if(age<=0)continue;
+      const pass=big?.32+.39*(p.j-.48):m.pass;
+      const rel=x-pass;
+      const u=age/(pass+phase83-lift);
+      const e=smooth(age/.39),bank=a+u*(fan83*.42+(p.d-.5)*.74);
+      const ahead=(big?.028+.055*p.e:mid?.078+.095*p.e:.20+.55*p.e)*u**3;
+      const beyond=max(0,rel);
+      const travel=D*(ahead+beyond*beyond*(big?.23:mid?.29:.14));
+      let cx=m.sx+cos(bank)*travel,cy=m.sy+sin(bank)*travel;
+      if(age<.70){
+        sample(p,t,o);
+        const p0=smooth(age/.7);
+        cx+= (o.x-m.sx)*(1-p0);
+        cy+= (o.y-m.sy)*(1-p0)
+      }
+      const strength=smooth((rel+1.75+.26*p.c)/(1.74+.26*p.c));
+      const lens=1/(.067+max(0,1-u)*1.64);
+      const near=smooth((rel+1.38+.22*p.f)/1.71);
+      const size=m.base*(1.45+1.9*p.b)*(.86+lens*(.41+.57*p.d));
+      const tail=D*min(.09,.016*p.d+ahead*.09)*strength;
+      const lit=e*(1-smooth((rel+.06)/.77))*(.85+.15*p.c);
+      if(lit>.006&&cx>-S*.25&&cy>-S*.25&&cx<W+S*.25&&cy<H+S*.25){
+        for(let j=4;j>=0;j--){
+          const d=j*.25,len=d*tail;
+          const r=size*(1-.64*d);
+          g.globalAlpha=lit*(j===0?1:.38*(1-d));
+          g.drawImage(calm83[i],cx-r-cos(bank-.15*d)*len,cy-r-sin(bank-.15*d)*len,2*r,2*r)
+        }
+        const r=size*(1.76+near*4);
+        g.globalAlpha=lit*(.08+.36*strength);
+        g.drawImage(wisps83[i],cx-r,cy-r,r*2,r*2)
+      }
+      const energy=mid?(.60+.34*p.f)*e*(.04+.96*strength**(mid&&!big?6:2))*(1-smooth((rel-.54)/(1.62+.46*p.c))):
+        .30*e*strength*(1-smooth((rel+.04)/.91));
+      if(energy<.002)continue;
+      // Off-axis comets pass nearer to fill the same field of view.
+      const reach=hypot(max(m.sx,W-m.sx),max(m.sy,H-m.sy))/D;
+      const grow=big?(.11+2.12*reach):mid?.38+.21*p.b:.036+.082*p.c;
+      const radius=diag*(.003+grow*(.015+.985*(strength**(big?7.6:5.3)))+.035*beyond);
+      const ix=cx*k,iy=cy*k;
+      const left=max(0,Math.floor(ix-radius)),right=min(w,Math.ceil(ix+radius));
+      const top=max(0,Math.floor(iy-radius)),bot=min(h,Math.ceil(iy+radius));
+      if(left>=right||top>=bot)continue;
+      drawn++;
+      const inv=1/(radius*radius),col=photos85[i];
+      const cr=col[0],cg=col[1],cb=col[2];
+      for(let yy=top;yy<bot;yy++){
+         const v=1-(yy+.5-iy)**2*inv;
+         let offset=4*(yy*w+left);
+         for(let xx=left;xx<right;xx++,offset+=4){
+           const m=v-(xx+.5-ix)**2*inv;
+           if(m<=0)continue;
+           const light=energy*m*m*m;
+           film[offset]+=light;film[offset+1]+=light*cr;
+           film[offset+2]+=light*cg;film[offset+3]+=light*cb
+         }
+      }
+    }
+    if(drawn){
+      const data=pix.data;
+      let lo=255,avg=0;
+      for(let s=0;s<4*n;s+=4){
+         const q=film[s];
+         const a=smooth(min(1,q*.59));
+         const alpha=Math.round(255*a);
+         data[s+3]=alpha;
+         lo=min(lo,alpha);avg+=alpha;
+         if(q<=.001)continue;
+         const f=q/(2.74+q),contrast=.79-.53*f;
+         const lum=(film[s+1]*.26+film[s+2]*.62+film[s+3]*.12)/q;
+         const tint=143+f*76+min(9,q*5);
+         data[s]=tint-4+contrast*(film[s+1]/q-lum);
+         data[s+1]=tint+1+contrast*(film[s+2]/q-lum);
+         data[s+2]=tint+6+contrast*(film[s+3]/q-lum)
+      }
+      ctx.putImageData(pix,0,0);
+      g.globalAlpha=1;g.imageSmoothingEnabled=true;
+      g.drawImage(sheet,0,0,W,H);
+      g.canvas.lens85=[lo,avg/n,jets.length,x]
+    }
+    g.restore();rush85(sec,t,x,x<.5,jets)
+ }
+ if(layer83){
+   layer83.repaint83=()=>{
+     if(stamp83>1.8&&stamp83<duration){
+       g.clearRect(0,0,W,H);draw(stamp83)
+     }
+   }
+ }
+
  const sample=(p,t,r)=>{
   r.a=r.s=r.depth=1;r.trail=0;r.c=p.i%4;
+  if(fresh83){drift83(p,t,r);return}
   path(p,t,r);
   if(t<.29){
    const u=smooth((t-.054*p.f)/(.157+.055*p.e)),momentum=.32*(1-exp(-t*duration*3.12));
@@ -813,26 +1063,31 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
  // light the edges in turn. There is no additive white overlay.
  function draw(elapsed){
   if(elapsed<0||elapsed>=duration)return;
+  stamp83=elapsed;fresh83=!layer83?.original83;
+  g.canvas.lens85=null;
   const u=sat(elapsed/duration),t=u+.119*sin(T*u);
+  const fog83=fresh83?wisps83:mists,stars83=fresh83?calm83:sprites;
+  const glint83=fresh83?gleam83:glints;
+  const core83=fresh83?smooth((u-.21)/.23)*(1-smooth((u-.56)/.26)):0;
   const lift=smooth(u/.045),fade=1-smooth((u-.78)/.22);
   const crest=smooth((u-.205)/.245)*(1-smooth((u-.52)/.34));
   const wash=lift*fade*(.13+.87*crest);
   g.save();g.globalCompositeOperation='source-over';
   const k=score.i*2.39;
-  dust(g,t,fade*smooth((u-.02)/.27)*(.45+.55*crest));
+  dust(g,t,(fresh83?.64:1)*fade*smooth((u-.02)/.27)*(.45+.55*crest));
   // A trail of coloured air stays near the original mark as the leading
   // lights travel away. Its direction follows the first moving points.
   for(let j=0;j<14;j++){
    sample(points[(j*127+5)%count],t,o);
    const r=S*(.27+.19*points[j].e);
    g.globalAlpha=sat(o.a)*lift*fade*(.039+.032*crest);
-   g.drawImage(mists[o.c&3],o.x-r,o.y-r,2*r,2*r)
+   g.drawImage(fog83[o.c&3],o.x-r,o.y-r,2*r,2*r)
   }
   for(let j=0;j<7;j++){
    const th=j*2.4+k+t*(1.13+j*.107);
    const cx=W*(.5+.448*cos(th)),cy=H*(.5+.427*sin(th*1.05)),r=D*(.48+.088*cos(th*2));
-   g.globalAlpha=wash*(.217+.071*cos(th));
-   g.drawImage(mists[j%4],cx-r,cy-r,2*r,2*r)
+   g.globalAlpha=wash*(fresh83?.095:.217)+wash*.054*cos(th);
+   g.drawImage(fog83[j%4],cx-r,cy-r,2*r,2*r)
   }
   if(flight){
    // Central planes of fog and near swirling wisps move at different rates
@@ -843,23 +1098,23 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
     if(o.a<.1||o.x<-S||o.y<-S||o.x>W+S||o.y>H+S)continue;
     const r=S*(.053+.227*p.e)*o.depth;
     g.globalAlpha=lift*fade*sat(o.a)*(thick?.122:.073);
-    g.drawImage(mists[o.c&3],o.x-r,o.y-r,r*2,r*2)
+    g.drawImage(fog83[o.c&3],o.x-r,o.y-r,r*2,r*2)
    }
   }
   for(let n=0;n<points.length;n++){
    const p=points[n];sample(p,t,o);
-   const secret=score.heart&&n>=9&&n<27&&u>.34&&u<.679&&mote(p,u,o,W,H,k);
+   const secret=score.heart&&n>=9&&n<27&&u>.34&&u<(fresh83?.481:.679)&&mote(p,u,o,W,H,k);
    const x=o.x,y=o.y,i=o.c&3,depth=o.depth;
    const tw=.91+.089*sin(4.2*elapsed+p.j*11+p.b*elapsed);
-   const a=lift*fade*sat(o.a*1.15)*tw;
+   const a=(fresh83?1:lift)*fade*sat(o.a*1.15)*tw;
    if(a<.012||x<-46||y<-46||x>W+46||y>H+46)continue;
-   const size=scale*o.s*depth*(.81+p.d*.41);
+   const size=scale*o.s*depth*(.81+p.d*.41)*(1+.32*core83);
    const r=max(1.18,size*(2.96+4.22*p.e**5));
    if((!flight||p.j>.61||size>1.56)&&o.trail>.0005&&t>.026&&a>.073){
     const count=o.trail>.027?9:5;
     const length=min(t,o.trail)*smooth(t/.12);
     let bx=x,by=y;
-    g.strokeStyle=palette[i];g.lineCap='round';
+    g.strokeStyle=fresh83?hues83[i]:palette[i];g.lineCap='round';
     for(let j=1;j<=count;j++){
      const l=j/count;sample(p,t-l*length,tail);
      if(abs(bx-tail.x)+abs(by-tail.y)>D*.069)break;
@@ -872,7 +1127,7 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
    if(p.f>.913){
     const h=r*(3.1+3*p.c);
     g.globalAlpha=a*(.151+.201*crest);
-    g.drawImage(mists[i],x-h,y-h,2*h,2*h)
+    g.drawImage(fog83[i],x-h,y-h,2*h,2*h)
    }
    if(n%51===3&&t<.75&&depth>.8){
     const pt=max(6,min(15,7.6*size));
@@ -880,12 +1135,18 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
     g.globalAlpha=a*.83*(1-smooth((t-.62)/.13));g.fillText(p.bit?'1':'0',x-pt*.3,y+pt*.32)
    }
    g.globalAlpha=a;
-   const gem=secret?glints[n%2]:p.j<.17?glints[n%5]:
-    p.j<.31&&score.tint==='ice'?glints[2+(n%2)*2]:
-    p.j<.31&&score.tint==='pearl'?glints[n%2]:sprites[i];
+   const gem=secret?glint83[n%2]:p.j<.17?glint83[n%5]:
+    p.j<.31&&score.tint==='ice'?glint83[2+(n%2)*2]:
+    p.j<.31&&score.tint==='pearl'?glint83[n%2]:stars83[i];
+   const dye83=fresh83?smooth((t-.04-.028*p.d)/.24):1;
+   if(dye83<1){
+     g.globalAlpha=a*(1-dye83);
+     g.drawImage(young83[+p.warm83],x-r,y-r,2*r,2*r);
+     g.globalAlpha=a*dye83
+   }
    g.drawImage(gem,x-r,y-r,2*r,2*r)
   }
-  g.restore()
+  g.restore();close85(elapsed,t)
  }
  draw.duration=duration;
  return draw

@@ -22,7 +22,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=81';
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=85';
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -552,7 +552,7 @@ function pose(now){
  const elapsed=max(0,since-waitForMist);
  // While the network catches up, the lens can open but cannot outrun the live scene.
  const drift=.238*(1-exp(-elapsed/574));
- const t=journey&&!smooth?1360*mix(drift,1,liveAt?sm(now-liveAt,0,2350):0):elapsed;
+ const t=journey&&!smooth?1360*mix(drift,1,liveAt?sm(now-liveAt,0,1640):0):elapsed;
  const voyage=smooth?0:sm(t,20,1360);
  const exit=chosen<0?0:smooth?1:sm(t,0,854);
  const lift=chosen<0?0:smooth?0:sm(t,40,490);
@@ -568,7 +568,7 @@ function pose(now){
  const zoom=1+voyage**2*(journey?2.73:5.7);
  const centerY=.432;
  let screenFade=liveAt?sm(now-liveAt,0,smooth?1:570):0;
- if(journey&&liveAt&&!smooth)screenFade=sm(now-liveAt,1430,2350);
+ if(journey&&liveAt&&!smooth)screenFade=sm(now-liveAt,940,1640);
  const f={voyage,turn,speed,travel:3.06*sm(t,70,1780)+max(0,t-1600)*.00029,
   iris:smooth||journey?0:sm(t,795,1520)*.965,flare:journey?0:speed};
  for(let i=0;i<2;i++){
@@ -808,7 +808,7 @@ function enter(i,write){
  portal=frame;
  frame.title=labels[i].firstElementChild.textContent;
  frame.inert=true;frame.setAttribute('aria-hidden','true');
- waitForMist=reduced.matches?0:(i?1100:730)*(1-soft[i]);chosen=i;gesture=null;launched=performance.now();aim=i?1:-1;
+ waitForMist=reduced.matches?0:(i?285:510)*(1-soft[i]);chosen=i;gesture=null;launched=performance.now();aim=i?1:-1;
  front.inert=true;front.setAttribute('aria-busy','true');
  function loaded(){
   if(token!==swap||ready||!frame.isConnected)return;

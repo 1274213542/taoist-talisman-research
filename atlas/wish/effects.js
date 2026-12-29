@@ -6,6 +6,18 @@ window.wishShow=function(canvas,src,rect,mode,reveal,reduced){
  const sat=x=>max(0,min(1,x)),smooth=x=>(x=sat(x),x*x*(3-2*x)),pulse=x=>sin(PI*sat(x));
  let W,H,X,Y,S,birth,req,done=false,started=false,transfer,launchTime=-1,aspect=1;
  const fire=mode===0;
+ const ink83=[];
+ if(!fire){
+   const w=src.width,h=src.height,d=src.getContext('2d').getImageData(0,0,w,h).data;
+   // A deterministic, bounded reservoir over painted pixels. Skip blank paper.
+   let seen=0,seed=927367;
+   for(let i=0;i<w*h;i++){
+      if(d[i*4+3]<76)continue;
+      const slot=seen<546?seen:Math.floor((seen+1)*((seed=(1664525*seed+1013904223)>>>0)/4294967296));
+      if(slot<546)ink83[slot]=[((i%w)+.5)/w-.5,(Math.floor(i/w)+.5)/h,d[i*4+3]/255,d[i*4]>d[i*4+2]+14];
+      seen++
+   }
+ }
  let old=new Map(),previous,dirty=true;
  const mark=()=>{dirty=true};
  function size(){
@@ -30,13 +42,13 @@ window.wishShow=function(canvas,src,rect,mode,reveal,reduced){
   const join=smooth(t/.66),x=(rect.left+rect.width*.5)*(1-join)+X*join,y=(rect.top+rect.height*.5)*(1-join)+Y*join;
   let w=rect.width*(1+.12*join),h=rect.height*(1+.12*join);
   const elapsed=transfer?u-launchTime:0,particles=new Map(),seeds=[];
-  function remember(i,px,py,intensity,r,code){
+  function remember(i,px,py,intensity,r,code,shade){
     let prev=old.get(i),dt=prev?u-prev.t:0;
     particles.set(i,{x:px,y:py,t:u});
     if(intensity<.045||px<-15||px>W+15||py<-15||py>H+15)return;
     const vx=dt?(px-prev.x)/dt:0,vy=dt?(py-prev.y)/dt:0;
     if(hypot(vx,vy)>S*3.5)return;
-    seeds.push({x:px,y:py,vx,vy,intensity,r,bit:code})
+    seeds.push({x:px,y:py,vx,vy,intensity,r,bit:code,shade})
   }
   g.save();g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
   if(fire&&t<2.8){
@@ -72,7 +84,19 @@ window.wishShow=function(canvas,src,rect,mode,reveal,reduced){
    }
    glow(0,0,51,'#cff7ff',tie*.51);
    g.globalCompositeOperation='source-over';g.globalAlpha=1;
-   g.drawImage(src,-wp/2,15*tied,wp,hp);g.restore()
+   g.drawImage(src,-wp/2,15*tied,wp,hp);g.restore();
+   if(!transfer&&t>2.18){
+    const c=cos(swing),s=sin(swing);
+    for(let idx=0;idx<ink83.length;idx++){
+      const [du,dv,light,red]=ink83[idx],px=du*wp,py=dv*hp+15*tied;
+      remember(3200+idx,mid+px*c-py*s,knotY+px*s+py*c,.74*light,1,idx&1,red?'#ffb096':'#c6eeff')
+    }
+   }
+   if(transfer&&!canvas.parentElement.original83){
+     g.save();g.globalCompositeOperation='destination-in';
+     g.globalAlpha=1-smooth((elapsed-.03)/.66);g.fillStyle='#fff';
+     g.fillRect(0,0,W,H);g.restore()
+   }
   }
   g.restore();
   old=particles;

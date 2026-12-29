@@ -127,7 +127,7 @@ function start(index,mode,isJa){
  layer.classList.toggle('worn',mode===2);
  layer.replay81={mode,i:index,id:track.id,jitter:.478,heart:false,tint:'clear'};
  blessing=layer.lastElementChild;locale(isJa);document.body.append(layer);
- glowGrade=atmosphere82(track,layer);
+ glowGrade=atmosphere82(track,layer);layer.original83=!soft;
  const height=min(.32*innerHeight,.43*innerWidth*plate.height/plate.width,292),width=height*plate.width/plate.height;
  const rect={width,height,left:(innerWidth-width)*.5,top:(innerHeight-height)*.5};
  release=riteScenes[mode]?riteStart(layer,plate,rect,mode,'',lang,false,reveal):
