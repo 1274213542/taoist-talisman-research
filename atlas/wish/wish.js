@@ -389,7 +389,7 @@ function finish(reopen=false){
  previous=phrase;st.phrase=phrase;const line=tr([...endings,...general][phrase]);
  const src=document.querySelector('[aria-pressed=true].plate canvas');if(!src||stopFx)return;
  const r=src.getBoundingClientRect();document.body.classList.add('acting');
- let layer=document.createElement('div');layer.id='finish';if(st.method===2&&!reduced())layer.classList.add('worn');layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',t('心愿','願い'));layer.innerHTML='<canvas></canvas>'+btn('skip',t('跳过','スキップ'))+'<div id="blessing" hidden><p></p><h2></h2><div>'+btn('again',t('换种方式','別の方法を試す'),'pill')+btn('new',t('再许一愿','別の願いを込める'),'pill')+'</div></div>';
+ let layer=document.createElement('div');layer.id='finish';if(st.method===2&&!reduced())layer.classList.add('worn');layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',t('心愿','願い'));layer.innerHTML='<canvas></canvas>'+btn('skip',t('跳过','スキップ'))+'<div id="blessing" hidden><p></p><h2></h2><div>'+btn('chooseMethod',t('换种方式','別の方法を試す'),'pill')+btn('new',t('再许一愿','別の願いを込める'),'pill')+'</div></div>';
  layer.wishTone81=st.hint81||window.wishTone81(st.row);
  if(reopen)layer.replay81=history.state?.sky81;
  document.body.append(layer);movement65.stage();words.closest('main').inert=true;document.querySelector('header').inert=true;
@@ -433,12 +433,18 @@ const logo=document.querySelector('header a');
  if(focus){window.scrollTo(0,0);words.querySelector('h1').tabIndex=-1;words.querySelector('h1').focus({preventScroll:true})}
  movement65.after(prev65,st.view);
 }
+let focusMethod=false;
+function restoreFocus(){
+ const target=(focusMethod&&document.querySelector('#methods button[aria-pressed=true]'))||document.querySelector('[data-cmd=send]');
+ focusMethod=false;target?.focus({preventScroll:true});
+}
 function cmd(c){
  if(cancel70&&c!=='back')return;
  let x=+c.slice(1);
  if(c==='back')return rewind();
  if(c==='new'){clear();st.typed='';if(history.state?.depth){history.go(-history.state.depth);return}return navTo('start',{group:-1,row:-1,k:0,method:0},true)}
- if(c==='again'){if(history.state?.rite65){history.back();return}clear();document.querySelector('[data-cmd=send]').focus({preventScroll:true});return}
+ if(c==='again'||c==='chooseMethod'){
+  if(c==='chooseMethod')focusMethod=true;if(history.state?.rite65){history.back();return}clear();restoreFocus();return}
  if(c==='reword')return navTo('clarify');
  if(c==='prev'||c==='next')return move(st.k+(c==='prev'?-1:1));
  if(c==='pick')return begin70();
@@ -480,7 +486,7 @@ document.addEventListener('keydown',e=>{if(document.querySelector('#other72[open
 });
 addEventListener('popstate',e=>{if(e.state?.w61){
   const prev=!!stopFx;delete st.resume72;Object.assign(st,e.state);
-  if(prev&&!e.state.rite65&&st.view==='action'&&document.body.dataset.step69==='use'){clear();movement65.again();document.querySelector('[data-cmd=send]').focus({preventScroll:true});return}
+  if(prev&&!e.state.rite65&&st.view==='action'&&document.body.dataset.step69==='use'){clear();movement65.again();restoreFocus();return}
   render();if(e.state.rite65&&st.view==='action'){const state=e.state;ink(key()).then(()=>requestAnimationFrame(()=>{if(history.state?.rite65&&st.k===state.k&&st.method===state.method)finish(true)}))}
  }});
 el('lang').onclick=()=>{

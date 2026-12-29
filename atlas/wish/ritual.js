@@ -18,7 +18,7 @@ window.riteStart=function(layer,src,from,mode,label,ja,reduced,reveal){
  const node=(tag,name,text)=>{const e=document.createElement(tag);e.className=name;e.textContent=text;layer.append(e);return e};
  layer.classList.add('ritual');layer.setAttribute('aria-label',label);
  const title=node('span','riteTitle',label),hint=node('p','riteHint','');hint.setAttribute('role','status');
- back.textContent=ja?'戻る':'返回';back.dataset.cmd='again';
+ back.textContent=ja?'戻る':'返回';back.dataset.cmd='again';back.setAttribute('aria-label',back.textContent);
  const skip=node('button','riteSkip',ja?'スキップ':'跳过');skip.hidden=true;
  canvas.setAttribute('role','button');canvas.setAttribute('tabindex','0');
  canvas.setAttribute('aria-keyshortcuts','Enter Space');canvas.focus({preventScroll:true});
@@ -60,7 +60,9 @@ window.riteStart=function(layer,src,from,mode,label,ja,reduced,reveal){
   canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);g.setTransform(D,0,0,D,0,0);
   if(fired!==null){if(release81)reproject81();return}
   planeW81=W;planeH81=H;
-  scene=window.riteScenes[mode]({ctx:g,W,H,src,ja,reduced,complete,setHint,glow});last=performance.now()
+  const saved=scene?.savePouch?.();
+  scene=window.riteScenes[mode]({ctx:g,W,H,src,ja,reduced,complete,setHint,glow});
+  scene.resumePouch?.(saved);last=performance.now()
  }
  size();
  function frame(now){

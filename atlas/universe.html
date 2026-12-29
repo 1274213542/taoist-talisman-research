@@ -4295,7 +4295,7 @@ html[data-look] body #cosmos #gpaper .pairing49 #freePick47 .freeFoot47{padding-
 </style><style>.waiting50{color:#cedded;font-size:.85rem;letter-spacing:.06em}#tidal:has(.waiting50) button:disabled{opacity:.4;cursor:wait}</style><style id="detail-motion51">#tidal #evidence .cropArea i {background:linear-gradient(150deg,#c5f5fd12,#cee5ff08);outline:1px solid #d3fbf4b0;border-radius:2px;box-shadow:0 0 0 150vmax #03081273,inset 0 0 12px #b5efee12;pointer-events:none}
 #tidal .cropArea{touch-action:none;isolation:isolate}
 #tidal .cropArea:focus-visible{outline:1px solid #d3fbf49e}
-#tidal .wait51{pointer-events:none;position:absolute;left:50%;top:calc(52% + clamp(64px,11vmin,118px));color:#d7e7efbe;font:400 13px/1.4 system-ui;letter-spacing:.08em;transform:translateX(-50%)}
+#tidal .wait51{width:min(90%,30em);text-align:center;text-wrap:balance;pointer-events:none;position:absolute;left:50%;top:calc(52% + clamp(64px,11vmin,118px));color:#d7e7efbe;font:400 13px/1.4 system-ui;letter-spacing:.08em;transform:translateX(-50%)}
 #tidal [data-fn="query"]:disabled{opacity:.45;cursor:default}
 #tidal #evidence .footF button[data-fn=prevset],#tidal #evidence .footF button[data-fn=more]{min-height:40px}
 @media(prefers-reduced-motion:reduce){#tidal #evidence .designU .cutU canvas{animation:none!important}}
@@ -6243,15 +6243,15 @@ html body #earth55App .e55header{grid-template-columns:89px minmax(0,1fr) auto 1
    background:currentColor!important;mask:var(--home83) no-repeat center/contain;-webkit-mask:var(--home83) no-repeat center/contain
  }
  html body :is(#head81,#site72,.mapPair81,#hist .tfline,#proof .tfline,.evTop,.section45){column-gap:0!important}
- html body :is(#step83:not([hidden]),#site72 .back,#finish [data-cmd=again]:not([hidden]),#tidal #hist .navLens[data-fn=back],#tidal #proof .navLens[data-fn=dismiss],#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close]){
+ html body :is(#step83:not([hidden]),#site72 .back,#finish>[data-cmd=again]:not([hidden]),#tidal #hist .navLens[data-fn=back],#tidal #proof .navLens[data-fn=dismiss],#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close]){
    display:grid!important;place-items:center!important;flex:0 0 44px!important;height:44px!important;width:44px!important;min-width:44px!important;
    padding:0!important;margin:0!important;appearance:none!important;box-sizing:border-box!important;font-size:0!important;
    color:inherit!important;background:none!important;box-shadow:none!important;cursor:pointer!important;border:0!important;border-radius:50%!important;
    touch-action:manipulation;transition:opacity .2s ease
  }
- html body :is(#step83,#site72 .back,#finish [data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])>*{display:none!important}
- html body :is(#step83,#site72 .back,#finish [data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::before{content:none!important}
- html body :is(#step83,#site72 .back,#finish [data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::after{
+ html body :is(#step83,#site72 .back,#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])>*{display:none!important}
+ html body :is(#step83,#site72 .back,#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::before{content:none!important}
+ html body :is(#step83,#site72 .back,#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::after{
    content:""!important;display:block!important;position:static!important;width:22px!important;height:22px!important;
    background:currentColor!important;opacity:.94!important;transform:none!important;
    mask:var(--arrow83) no-repeat center/contain;-webkit-mask:var(--arrow83) no-repeat center/contain
@@ -21865,7 +21865,7 @@ schedule()
   menu.lastElementChild.textContent=name;quick.lastElementChild.textContent=label;
   for(const item of [menu,quick])item.lang=lang;
   menu.setAttribute('aria-label',name);quick.setAttribute('aria-label',name);
-  const target=new URL('./wish/index.html',location.href);target.search='?from=atlas&v=95&lang='+lang;
+  const target=new URL('./wish/index.html',location.href);target.search='?from=atlas&v=4c9a7cb4b0&lang='+lang;
   quick.href=target.href;return target
  }
  sync();new MutationObserver(sync).observe(html,{attributes:true,attributeFilter:['data-lang9','lang']});
@@ -21991,7 +21991,7 @@ schedule()
     let done=false;
     function warm(){
      if(done)return;done=true;
-     for(const file of ['index.html?from=atlas&v=95&lang='+(/ja/.test(document.documentElement.lang)?'ja':'zh'),'sky.jpg']){
+     for(const file of ['index.html?from=atlas&v=4c9a7cb4b0&lang='+(/ja/.test(document.documentElement.lang)?'ja':'zh'),'sky.jpg']){
       const l=document.createElement('link');l.rel='prefetch';l.href='wish/'+file;l.fetchPriority='low';document.head.append(l);
      }
     }
@@ -22080,6 +22080,120 @@ schedule()
    try{if(parent!==window&&typeof parent.chooseEntry81==='function'){parent.chooseEntry81(k);return}}catch{}
    location.assign((db?'./index.html':'../index.html')+'?lang='+k)
  },true)
+})();
+</script>
+<script data-source="wish/optical.js">
+/* Codex · 2026-12-30. Centre the reading line, with hanging punctuation.
+   Use actual line breaks and rendered advances, without changing the string,
+   native breaks, font sizes, pointer targets, or the enclosing layout. */
+(()=>{
+ const lead=/^[\s「『〈《（【〔［“‘(]+/u;
+ const tail=/^[\s，。．、！？：；…,.!?:;」』〉》）】〕］”’)]$/u;
+ const punct=/[，。．、！？：；…,.!?:;「『〈《（【〔［“‘(」』〉》）】〕］”’)]/u;
+ const targets='#words h1,#words .echo,#answer,#how65>span,#how65>small,#caption .folio>p,#auto70>div>span,.riteHint,#tidal .wait51,#tidal .noF,#gpaper .gpairs>div>p.gdesc';
+ const range=document.createRange();
+ function align(el){
+  if(!el.isConnected||!el.getClientRects().length)return;
+  for(const run of el.querySelectorAll('[data-hang]'))run.replaceWith(...run.childNodes);
+  el.normalize();
+  const text=el.textContent;const finale=el.matches('#blessing p,#blessing h2');
+  if(!text||(!finale&&!punct.test(text)))return;
+  const style=getComputedStyle(el);
+  if(!style.textAlign.includes('center')||style.writingMode!=='horizontal-tb'||style.direction!=='ltr')return;
+  // Use the nearest clipping edge. Centred titles often have shrink-to-fit widths.
+  let min=2,max=document.documentElement.clientWidth-2;
+  for(let p=el;p&&p!==document.body;p=p.parentElement){
+   const s=getComputedStyle(p);
+   if(s.overflowX!=='visible'){
+    const b=p.getBoundingClientRect();min=Math.max(min,b.left+p.clientLeft);max=Math.min(max,b.left+p.clientLeft+p.clientWidth)
+   }
+  }
+  const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),rows=[];
+  for(let node=walk.nextNode();node;node=walk.nextNode()){
+   if(!node.data.length)continue;
+   const css=getComputedStyle(node.parentElement),tracking=parseFloat(css.letterSpacing)||0;
+   for(let i=0;i<node.data.length;){
+    const j=i+(node.data.codePointAt(i)>65535?2:1);
+    range.setStart(node,i);range.setEnd(node,j);
+    const rect=range.getBoundingClientRect(),y=(rect.top+rect.bottom)/2;
+    if(rect.height>0){
+     let line=rows[rows.length-1];
+     if(!line||Math.abs(line.y-y)>rect.height*.45){line={y,chars:[]};rows.push(line)}
+     line.chars.push({node,i,j,char:node.data.slice(i,j),l:rect.left,r:rect.right,tracking})
+    }
+    i=j
+   }
+  }
+  const byNode=new Map();
+  for(const {chars} of rows){
+   let a=0,b=chars.length-1;
+   while(a<b&&/^\s$/u.test(chars[a].char))a++;
+   while(b>a&&/^\s$/u.test(chars[b].char))b--;
+   let start=a,end=b;
+   while(start<=b&&lead.test(chars[start].char))start++;
+   while(end>=start&&tail.test(chars[end].char))end--;
+   if(start>end||(!finale&&start===a&&end===b))continue;
+   const left=chars[a].l,right=chars[b].r;
+   const extra=(right-chars[end].r-(chars[start].l-left)+chars[end].tracking)*.5;
+   const limit=parseFloat(style.fontSize)*.68;
+   const shift=extra>0?Math.min(extra,limit,max-right):Math.max(extra,-limit,min-left);
+   if(Math.abs(shift)<.05||shift*extra<=0)continue;
+   for(let k=a;k<=b;){
+    const first=chars[k];let j=k;
+    while(j<b&&chars[j+1].node===first.node)j++;
+    if(!byNode.has(first.node))byNode.set(first.node,[]);
+    byNode.get(first.node).push([first.i,chars[j].j,shift]);k=j+1
+   }
+  }
+  for(const [node,runs] of byNode){
+   for(const [i,j,px] of runs.reverse()){
+    if(j<node.length)node.splitText(j);
+    const bit=i?node.splitText(i):node;
+    const span=document.createElement('span');span.dataset.hang='';
+    span.style.cssText='all:unset;display:inline;position:relative;left:'+px.toFixed(3)+'px;pointer-events:none';
+    bit.replaceWith(span);span.append(bit)
+   }
+  }
+ }
+ window.alignAtlasText=align;
+ const records=new WeakMap(), queue=new Set();
+ let requested=false;
+ const sizes=window.ResizeObserver?new ResizeObserver(items=>{for(const entry of items)scan(entry.target)}):null;
+ function scan(el,force=false){
+  if(!el?.matches?.(targets)||!el.isConnected)return;
+  if(!records.has(el))sizes?.observe(el);
+  const s=getComputedStyle(el);
+  const key=[el.textContent,el.clientWidth,el.clientHeight,s.fontSize,s.letterSpacing,s.writingMode,s.textAlign,innerWidth].join('|');
+  if(!force&&records.get(el)===key)return;
+  records.set(el,key);align(el)
+ }
+ const refresh=()=>document.querySelectorAll(targets).forEach(el=>scan(el,true));
+ const observer=new MutationObserver(list=>{
+  for(const {target,addedNodes} of list){
+   if(target.nodeType===1&&target.closest('[data-hang]'))continue;
+   const block=target.parentElement?.closest(targets);
+   if(block)queue.add(block);
+   if(target.nodeType===1&&target.matches(targets))queue.add(target);
+   for(const el of addedNodes){
+    if(el.nodeType!==1||el.hasAttribute('data-hang'))continue;
+    if(el.matches(targets))queue.add(el);
+    if(el.childElementCount)el.querySelectorAll(targets).forEach(child=>queue.add(child))
+   }
+  }
+  if(requested||!queue.size)return;
+  requested=true;queueMicrotask(()=>{requested=false;for(const el of queue)scan(el);queue.clear()})
+ });
+ function init(){
+  for(const el of document.querySelectorAll('#words,#gpaper,#tidal'))observer.observe(el,{childList:true,subtree:true,characterData:true});
+  if(document.getElementById('words'))new MutationObserver(list=>{
+    for(const record of list)for(const el of record.addedNodes)if(el.id==='auto70'||el.id==='finish'){
+      observer.observe(el,{childList:true,subtree:true,characterData:true})
+    }
+  }).observe(document.body,{childList:true});
+  refresh();document.fonts?.addEventListener('loadingdone',refresh);
+  addEventListener('resize',refresh,{passive:true})
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()
 })();
 </script>
 </body></html>

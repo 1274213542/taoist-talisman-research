@@ -64,6 +64,13 @@
    while(j>i&&/\s/u.test(text[j-1]))j--;
    range.setStart(leaf,i);range.setEnd(leaf,j);return range.getBoundingClientRect().width
   }
+  // Budget for hanging punctuation before deciding whether a line fits.
+  function fits(i,j,w){
+   const end=text.slice(i,j).trimEnd();
+   if(!/[，。、！？；：.,?!;:]$/u.test(end))return w<=space;
+   const k=i+end.length;
+   return w+width(k-1,k)+(parseFloat(getComputedStyle(el).letterSpacing)||0)<=space
+  }
   const asian=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text);
   const japanese=lang==='ja'||/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text);
   const parts=editorial.get(text);
@@ -76,9 +83,9 @@
   if(cn){
     const chunks=text.match(/[^，]+，?/gu)||[];
     let i=0;
-    if(chunks.length>1&&chunks.join('')===text&&chunks.every(v=>count(v)>2&&width(i,i+=v.length)<=space))return display(chunks)
+    if(chunks.length>1&&chunks.join('')===text&&chunks.every(v=>count(v)>2&&fits(i,i+v.length,width(i,i+=v.length))))return display(chunks)
   }
-  if(width(0,text.length)<=space){el.textContent=text;return}
+  if(fits(0,text.length,width(0,text.length))){el.textContent=text;return}
   const costs=new Map([[0,0],[text.length,0]]);
   const mark=(k,c)=>{
    if(k<=0||k>=text.length||closing.test(text.slice(k).trimStart())||opening.test(text.slice(0,k).trimEnd()))return;
@@ -112,7 +119,7 @@
    for(let i=j-1;i>=0;i--){
     const a=ends[i],px=width(a,k);
     if(px>space)break;
-    if(!best[i]||px<font*.4)continue;
+    if(!best[i]||px<font*.4||!fits(a,k,px))continue;
     const line=text.slice(a,k),final=k===text.length;
     let fee=costs.get(k)+3.5+7*(1-px/space)**2;
     if(cn&&line.trimEnd().slice(0,-1).includes('，'))fee+=14;
@@ -131,7 +138,7 @@
    const r=records.get(el);if(!r||!el.isConnected)return;
    const key=[el.clientWidth,getComputedStyle(el).fontSize,getComputedStyle(el).letterSpacing].join(':');
    if(!force&&key===r.key)return;
-   r.key=key;split(el,r.text,r.lang)
+   r.key=key;split(el,r.text,r.lang);window.alignAtlasText?.(el)
  }
  const changes=window.ResizeObserver?new ResizeObserver(entries=>entries.forEach(({target})=>reflow(target,false))):null;
  window.wishLines91=(el,text,lang)=>{

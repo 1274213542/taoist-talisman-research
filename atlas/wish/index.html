@@ -447,6 +447,11 @@ html:lang(zh) body :is(p,small,label,input,textarea,dd,dt):lang(zh){
  #auto70 strong{padding-left:0}
 }
 
+/* Keep the two possible continuations in the reading column. */
+#blessing>div{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:clamp(24px,5svh,44px) auto 0}
+#finish #blessing>div>button.pill{margin:0;min-height:44px;min-width:7em;line-height:1.45;white-space:nowrap;padding-inline:clamp(13px,4vw,21px)}
+html:lang(ja) #finish #blessing>div>button.pill{padding-inline:clamp(9px,3vw,18px)}
+@media(max-height:510px){#blessing>div{margin-top:12px}}
 </style>
 <style data-source="nav72.css">
 /* Codex 2026-12-29 */
@@ -719,15 +724,15 @@ html body #earth55App .e55header{grid-template-columns:89px minmax(0,1fr) auto 1
    background:currentColor!important;mask:var(--home83) no-repeat center/contain;-webkit-mask:var(--home83) no-repeat center/contain
  }
  html body :is(#head81,#site72,.mapPair81,#hist .tfline,#proof .tfline,.evTop,.section45){column-gap:0!important}
- html body :is(#step83:not([hidden]),#site72 .back,#finish [data-cmd=again]:not([hidden]),#tidal #hist .navLens[data-fn=back],#tidal #proof .navLens[data-fn=dismiss],#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close]){
+ html body :is(#step83:not([hidden]),#site72 .back,#finish>[data-cmd=again]:not([hidden]),#tidal #hist .navLens[data-fn=back],#tidal #proof .navLens[data-fn=dismiss],#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close]){
    display:grid!important;place-items:center!important;flex:0 0 44px!important;height:44px!important;width:44px!important;min-width:44px!important;
    padding:0!important;margin:0!important;appearance:none!important;box-sizing:border-box!important;font-size:0!important;
    color:inherit!important;background:none!important;box-shadow:none!important;cursor:pointer!important;border:0!important;border-radius:50%!important;
    touch-action:manipulation;transition:opacity .2s ease
  }
- html body :is(#step83,#site72 .back,#finish [data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])>*{display:none!important}
- html body :is(#step83,#site72 .back,#finish [data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::before{content:none!important}
- html body :is(#step83,#site72 .back,#finish [data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::after{
+ html body :is(#step83,#site72 .back,#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])>*{display:none!important}
+ html body :is(#step83,#site72 .back,#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::before{content:none!important}
+ html body :is(#step83,#site72 .back,#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::after{
    content:""!important;display:block!important;position:static!important;width:22px!important;height:22px!important;
    background:currentColor!important;opacity:.94!important;transform:none!important;
    mask:var(--arrow83) no-repeat center/contain;-webkit-mask:var(--arrow83) no-repeat center/contain
@@ -1204,7 +1209,9 @@ window.riteStart=function(layer,src,from,mode,label,ja,reduced,reveal){
   canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);g.setTransform(D,0,0,D,0,0);
   if(fired!==null){if(release81)reproject81();return}
   planeW81=W;planeH81=H;
-  scene=window.riteScenes[mode]({ctx:g,W,H,src,ja,reduced,complete,setHint,glow});last=performance.now()
+  const saved=scene?.savePouch?.();
+  scene=window.riteScenes[mode]({ctx:g,W,H,src,ja,reduced,complete,setHint,glow});
+  scene.resumePouch?.(saved);last=performance.now()
  }
  size();
  function frame(now){
@@ -1268,7 +1275,6 @@ window.riteStart=function(layer,src,from,mode,label,ja,reduced,reveal){
  raf=requestAnimationFrame(frame);
  return function(){closing=true;cancel();cancelAnimationFrame(raf);ac.abort()}
 };
-
 </script>
 <script data-source="gate.js">
 /* Codex · 2026-12-30. 张贴 · twin shutters projected from their hinges. */
@@ -2333,7 +2339,7 @@ window.riteScenes[7]=env=>{
   if(!inBag){
    if(abs(u-dx)>1.03||abs(v+1.37-dy)>1.37)return
   }else{
-   if(abs(u)<.15||abs(u)>1.85||abs(v-.82)>1.12)return;
+   if(abs(u)<.15||abs(u)>1.95||abs(v-.82)>1.12)return;
    side=u<0?-1:1
   }
   gesture={u,v,t:tie,x:dx,y:dy}
@@ -2355,119 +2361,160 @@ window.riteScenes[7]=env=>{
  function finish(){if(done)return;done=true;inBag=true;gesture=null;env.complete()}
  function cancel(){gesture=null}
  function auto(){finish()}
- // Each filament shares its upper end with the drawstring. No opaque backing.
- const palette=['#afe4ff','#95c3dc','#acbbdc','#b7e8f1','#e3fff8'];
- let state=9481;const rs=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
- const silkstars=Array.from({length:730},(_,i)=>[sin((rs()-.5)*PI),rs(),rs(),rs()*T,i%5]);
+ // Both gussets, the woven hem, the hanging cords and the lining use one
+ // pattern. The last Bézier on each half ends at the same horizontal tangent.
+ const palette=['#9edafb','#88b5e3','#bcc7ef','#9bdbec','#cbf6fc'];
  const ratio=min(2,max(1,ctx.canvas.width/W)),extent=a*4.8;
- const cloth=document.createElement('canvas');cloth.width=Math.ceil(extent*ratio);cloth.height=Math.ceil(a*5.7*ratio);
+ const cloth=document.createElement('canvas');cloth.width=Math.ceil(extent*ratio);cloth.height=Math.ceil(a*5.76*ratio);
  const g=cloth.getContext('2d');g.scale(ratio,ratio);g.lineJoin=g.lineCap='round';
- function path(fn,n){
-  const p=new Path2D();for(let i=0;i<=n;i++)p.lineTo(...fn(i/n));return p
+ function path(fn,n,closed=false){
+  const p=new Path2D();p.moveTo(...fn(0));for(let i=1;i<=n;i++)p.lineTo(...fn(i/n));if(closed)p.closePath();return p
  }
- function line(p,col,alpha,width){
-  g.strokeStyle=col;g.globalAlpha=alpha;g.lineWidth=width;g.stroke(p)
+ function line(p,c,alpha,w){g.globalAlpha=alpha;g.strokeStyle=c;g.lineWidth=w;g.stroke(p)}
+ function shine(p,k=1){
+  line(p,'#679ee0',.09*k,.034);line(p,'#98ccec',.27*k,.017);
+  line(p,'#d5f6ff',.86*k,max(.0075,.67/a))
  }
- function shine(p,a=1){
-  line(p,'#7ad9ff',.089*a,.048);
-  line(p,'#83d7f9',.23*a,.021);
-  line(p,'#defffc',.89*a,.009)
+ const bez=(p,q,r,s,v)=>p*(1-v)**3+3*q*v*(1-v)**2+3*r*v*v*(1-v)+s*v**3;
+ function bit(x,y,b,opacity,size=.078,ink=3,turn=0){
+  g.save();g.scale(1/a,1/a);glyph(g,b,x*a,y*a,max(4.2,a*size),opacity,ink,turn);g.restore()
  }
- function tassel(s,t){
-  let q=s===side?tie:0,x=s*(.94+.86*q),y=.42+.026*sin(2.4*t+s)*(1-q);
-  const start=neck()+s*(.831-.59*tie);
-  for(let i of [-1,1]){
-   const cord=path(u=>[start+(x-start)*u,.404+(y-.404)*u+.016*i+(.062+.024*i)*(1-q)*sin(PI*u)],34);
-   shine(cord,.88)
-  }
-  g.save();g.translate(x,y);g.rotate(.09*sin(t*2.3+s)+s*q*.26);
-  // A single cord doubles back through the other loop. Open space at each crossing.
-  for(let k of [-1,1]){
-   const loop=new Path2D();loop.moveTo(-k*.046,-.054);loop.bezierCurveTo(k*.048,-.015,k*.154,.032,k*.075,.105);
-   loop.bezierCurveTo(k*.014,.159,-k*.008,.003,-k*.058,.042);loop.quadraticCurveTo(-k*.092,.089,k*.027,.175);
-   shine(loop,1.07)
-  }
-  for(let i=0;i<22;i++){
-   const v=(i-10.5)*.0094,fringe=path(u=>[v*(.32+u*.83)+u*u*.066*sin(4*u+i*.093+t*2+s),.186+(.59+.092*cos(i*4.4))*u],16);
-   line(fringe,palette[i%5],.32+.32*(1-abs(v)*8),.007)
-  }
-  for(let j=0;j<3;j++)shine(path(u=>[(u-.5)*.091,.151+.021*j+.019*u],4),1);
-  if(inBag&&!done){
-   let u=(t*.57)%1;g.scale(1/a,1/a);
-   for(let j=0;j<4;j++)glyph(g,j%2,s*(.09+.44*u+.092*j)*a,0,a*.094,.64*sin(PI*u),2)
-  }
-  g.restore()
+ // Only the film's transparent layer is measured. The source image is untouched.
+ function measurePlate(){
+  const t=document.createElement('canvas');t.height=192;t.width=max(1,Math.round(t.height*src.width/src.height));
+  const c=t.getContext('2d');c.drawImage(src,0,0,t.width,t.height);
+  try{
+   const d=c.getImageData(0,0,t.width,t.height).data;
+   let l=t.width,r=-1,u=t.height,b=-1;
+   for(let j=0;j<t.height;j++)for(let i=0;i<t.width;i++)if(d[4*(j*t.width+i)+3]>65){l=min(l,i);r=max(r,i);u=min(u,j);b=max(b,j)}
+   if(l<r&&u<b)return [(l+r+1)/(2*t.width),(u+b+1)/(2*t.height),(r-l+1)/t.width,(b-u+1)/t.height]
+  }catch{}
+  return [.5,.5,1,1]
  }
- const neck=()=>side*tie*.06;
+ const [cx,cy,iw,ih]=measurePlate();
+ const hem=2.36;
+ const clasp=(s,q=tie)=>[s*(1.055+(s===side?.605:.14)*q),.53-.13*q];
+ function cord(s,t,throat){
+  const [x,y]=clasp(s),pull=s===side?tie:0;
+  for(const k of [-1,1]){
+   const p=path(u=>[s*throat+(x-s*throat)*u,.415+(y-.415)*u+.017*k+(.106+.041*k)*(1-pull)*sin(PI*u)],28);
+   shine(p,.78)
+  }
+  // Two return loops, a constricted knot, then the loose binary threads.
+  g.save();g.translate(x,y);g.scale(s,1);
+  for(let k=0;k<2;k++){
+   const loop=new Path2D();loop.moveTo(0,.012);
+   loop.bezierCurveTo(.05,-.20,.36,-.33+k*.16,.292,-.108+k*.14);
+   loop.bezierCurveTo(.255,-.028+k*.15,.067,-.092+k*.27,0,0);
+   shine(loop,.8-.24*k)
+  }
+  g.rotate(-.070+.058*sin(1.6*t+s)-pull*.16);
+  const strand=new Path2D();strand.moveTo(0,0);strand.bezierCurveTo(-.04,.22,.19,.25,.13,.57);shine(strand,.84);
+  for(let n=0;n<2;n++){
+   let c=new Path2D();c.ellipse(.008,n*.018,.046,.026,n?.67:-.67,0,T);shine(c,.93)
+  }
+  g.translate(.13,.57);
+  for(let k=0;k<3;k++)shine(path(u=>[(u-.5)*.085,-.012+.021*k],4),.75)
+  for(let k=-5;k<=5;k++){
+   const p=path(u=>[k*(.005+.011*u)+.065*u*u*sin(t*1.82+s+u*2.6+k*.08),.052+u*(.456+.091*cos(k*1.48))],23);
+   line(p,palette[abs(k)%5],.64-.071*abs(k),.0055)
+  }
+  g.restore();
+  if(inBag&&!done&&tie<.19){const u=t*.62%1;for(let i=0;i<4;i++)bit(x+s*(.072+.36*u+.08*i),y-.03,i%2,.78*sin(PI*u),.092,2)}
+ }
  function drawBag(t,f){
-  const hide=sm((f-.2)/.85);if(hide>=1)return;
-  const scale=a*(1-.31*hide),y0=Y-.17*a*hide;
-  g.clearRect(0,0,extent+2,a*5.7+2);g.save();g.translate(extent*.5,2.94*a);g.scale(scale,scale);
-  let width=1.006-.6*tie,depth=.167*(1-.84*tie);
-  const rim=(u,z)=>[neck()+width*u,z*depth*Math.sqrt(max(0,1-u*u))+.022*tie*sin(11*u)*(1-u*u)];
-  function at(x,v,back=1){
-   const h=cl((v-.16)/.84),round=Math.sqrt(max(0,1-x*x));
-   const w=v<.16?width-.176*sm(v/.16):(.83-.6*tie)+(.28+.57*tie)*sin(pow(h,.8)*PI*.855)-(.83-.6*tie+(.28+.57*tie)*sin(PI*.855)-.043)*pow(h,7);
-   return [neck()*(1-sm(h*1.55))+x*w+(.029*sin(5*v+t*.8+x*1.75)+.029*tie*sin(x*10+v*2))*sin(PI*v),
-     2.43*v+(back*depth*round+.022*tie*sin(11*x)*(1-x*x))*(1-sm(v/.28))-.014*(1-round)*h*h]
+  const hide=sm((f-.26)/.86);if(hide>=1)return;
+  const scale=a*(1-.24*hide),y0=Y-.12*a*hide;
+  g.clearRect(0,0,extent+2,a*5.76+2);g.save();g.translate(extent*.5,2.94*a);g.scale(scale,scale);
+  const q=tie,w=.89-.48*q,d=.151*(1-.86*q),neck=.69-.45*q;
+  const lip=(x,z)=>[x*w, z*d*Math.sqrt(max(0,1-x*x))-(.041+.052*q)*cos(PI*x*4.5)-.024*cos(PI*x*2.5)+.011*sin(t*.95+x*7)];
+  const flank=u=>{
+    if(u<.51){let v=u/.51;return [bez(neck,neck+.062,1.04,1.035,v),bez(.415,.700,.703,1.325,v)]}
+    if(u<.73){let v=(u-.51)/.22;return [bez(1.035,1.033,.99,.829,v),bez(1.325,1.6,1.841,2.01,v)]}
+    let v=(u-.73)/.27;return [bez(.829,.628,.272,0,v),bez(2.01,2.224,hem,hem,v)]
+  };
+  function edge(x,u){
+   let [wide,y]=flank(u);
+   let tuck=(1-x*x)*sin(PI*u)*(sin(10*x+.53+2*u)*.069+.013*sin(t+7*x));
+   return [x*wide+tuck,y+.067*(1-x*x)*(1-sm(u/.24))*(1-.52*q)]
   }
-  shine(path(u=>rim(2*u-1,-1),104),.78);
-  for(let j=0;j<=38;j++){
-   const x=sin((j/38-.5)*PI);
-   line(path(v=>at(x,v*.21,-1),17),'#addfff',.118,.005)
+  function pleat(x,u,z=1){
+   const [l,h]=lip(x,z),[r,b]=edge(x,0);
+   return [bez(l,l*1.08,r*.96,r,u),h+(b-h)*u]
   }
-  // The original ink gradually recedes below the cords, remaining legible inside.
+  const body=new Path2D();
+  body.moveTo(...lip(-1,1));
+  for(let i=1;i<=96;i++)body.lineTo(...lip(i/48-1,1));
+  for(let i=1;i<=24;i++)body.lineTo(...pleat(1,i/24));
+  for(let i=1;i<=96;i++)body.lineTo(...edge(1,i/96));
+  for(let i=95;i>=0;i--)body.lineTo(...edge(-1,i/96));
+  for(let i=23;i>=0;i--)body.lineTo(...pleat(-1,i/24));
+  body.closePath();
+  const lining=new Path2D();
+  for(let i=0;i<=96;i++)lining.lineTo(...lip(i/48-1,-1));
+  for(let i=96;i>=0;i--)lining.lineTo(...lip(i/48-1,1));
+  lining.closePath();g.fillStyle='#020d21';g.globalAlpha=.63;g.fill(lining);
+  shine(path(u=>lip(2*u-1,-1),96),.82);
+  for(let j=0;j<38;j++)line(path(v=>pleat(j/18.5-1,v,-1),18),palette[j%5],.13,.005);
   const tucked=sm((dy-.36)/2.14)*sm((1.31-abs(dx))/.64);
-  const k=min(1.19/src.width,2.01/src.height)*(1-.267*tucked-.035*tie);
-  const x=dx*(1-.6*tucked),y=-1.37+dy+.265*tucked;
-  g.globalAlpha=1-.16*tucked;g.drawImage(src,x-k*src.width*.5,y-k*src.height*.5,k*src.width,k*src.height);
-  g.save();g.globalCompositeOperation='lighter';
-  for(let j=0;j<=88;j++){
-   const u=j/88,x=sin((u-.5)*PI),weight=.095+.04*sin(39*u+.66*cos(t))+.025*sin(134*u);
-   line(path(v=>at(x,v),52),palette[j%5],weight*(.55+.78*abs(x)),.0067)
+  const k0=min(1.18/src.width,1.97/src.height),k1=min(1.12/(iw*src.width),1.392/(ih*src.height),k0*1.12);
+  const k=k0+(k1-k0)*tucked;
+  const x=dx*(1-.77*tucked),y=-1.37+dy+.266*tucked;
+  g.globalAlpha=1-.035*tucked;
+  g.drawImage(src,x-k*src.width*cx,y-k*src.height*cy,k*src.width,k*src.height);
+  // Transparent warp. Density increases near the turns of the folded silk.
+  g.save();g.clip(body);
+  const wash=g.createLinearGradient(-1.03,0,1.03,0);
+  for(const [p,c] of [[0,'#8bc8fb51'],[.09,'#607fb32a'],[.27,'#0a163304'],[.72,'#15295205'],[.94,'#749bd72a'],[1,'#abdafa58']])wash.addColorStop(p,c);
+  g.fillStyle=wash;g.globalAlpha=.82;g.fill(body);
+  for(let j=-38;j<=38;j++){
+   let x=sin(j*PI/76),h=.5+.5*cos(x*14.2);
+   line(path(v=>pleat(x,v),20),palette[(j+40)%5],.11+.43*h*h,.007);
+   line(path(v=>edge(x,v),60),palette[(j+40)%5],(.049+.122*h*h)*(.49+abs(x)),.005);
   }
-  for(let j of [-1,1])line(path(v=>at(j,v),70),'#bceaff',.44,.008);
-  for(let i=0;i<silkstars.length;i++){
-   const [u,v,level,phase,color]=silkstars[i],p=at(u,v);
-   const alpha=(.28+.4*level)*(.72+.28*sin(t*1.48+phase))*(.35+.65*abs(u)),d=.005+.013*level;
-   if(i%16===0){g.save();g.scale(1/a,1/a);glyph(g,i%3?0:1,p[0]*a,p[1]*a,.073*a,alpha*.93,2);g.restore()}
-   else{g.globalAlpha=alpha;g.fillStyle=palette[color];g.fillRect(p[0]-.5*d,p[1]-.5*d,d,d)}
+  for(let j=-4;j<=4;j++){
+   const x=j/4.5;
+   shine(path(v=>pleat(x,v),24),.56);
+   line(path(v=>edge(x,v*.43),40),'#bad4ed',.20,.006)
   }
-  // Slow, shallow streams cling to the outer threads and leave the ink clear.
-  g.save();g.scale(1/a,1/a);
-  for(let s of [-1,1])for(let j=0;j<5;j++){
-   const u=s*(.54+j*.102+.016*sin(1.8*j+.32*t));
-   const flow=(.053+j*.008)*t+j*.371+s*.19;
-   for(let n=0;n<13;n++){
-    const v=(flow+1+n/13)%1;
-    const twinkle=.5+.5*sin((j+1)*2.31+n*.957+s*.68+t*.66);
-    if(twinkle<.13)continue;
-    const p=at(u,v),fade=sm(v/.09)*sm((1-v)/.15);
-    glyph(g,(j*3+(s>0?2:0)+n+(n>>1))&1,p[0]*a,p[1]*a,max(4.9,min(8.6,(.073+.012*twinkle)*a)),(.09+.34*twinkle)*fade,j%2?2:3)
+  // A continuous doubled seam folds inward on each side and meets below the ink.
+  for(let n=0;n<3;n++){
+   const seam=path(v=>{
+    const u=1-abs(2*v-1),s=v<.5?-1:1,[x,y]=edge(s,u);
+    return [x*(.96-n*.032),y-(.05+.066*n)*u*u]
+   },122);
+   if(n===1){g.save();g.setLineDash([.015,.038]);shine(seam,.74);g.restore()}
+   else shine(seam,n===0?.58:.33)
+  }
+  for(const s of [-1,1])for(let j=0;j<7;j++){
+   const r=(.52+j*.068)*s,flow=t*(.047+.005*j)+j*.314;
+   for(let n=0;n<19;n++){
+    const u=(flow+n/19)%1,[x,y]=edge(r,u);
+    const p=.56+.44*sin(7*j+n*5.453+t*1.1+s);
+    const fade=sm(u/.09)*sm((.994-u)/.28);
+    if(p>.37)bit(x,y,(n+j*j+(n>>1))&1,(.2+.51*p)*fade,.063+.027*p,(j%2)?12:2,.17*r*sin(u*5));
+    else{g.fillStyle='#b3dbff';g.globalAlpha=fade*.6;g.fillRect(x-.007,y-.007,.014,.014)}
    }
   }
   g.restore();
-  g.restore();
-  shine(path(u=>rim(2*u-1,1),104),.94);
-  for(let j of [-1,1]){
-   const cord=path(u=>{const x=2*u-1;return[neck()+x*(.831-.59*tie),.405+.016*j+.042*(1-x*x)*(1-tie*.7)+.007*sin(x*12)]},64);
-   shine(cord,.97)
-  }
-  tassel(-1,t);tassel(1,t);
+  shine(body,.96);
+  for(let j of [-1,1])shine(path(u=>{const x=2*u-1;return[neck*x,.415+.067*(1-x*x)*(1-.52*q)+j*.019+.006*sin(x*13)]},62),.84);
+  cord(-1,t,neck);cord(1,t,neck);
   g.restore();
   ctx.save();ctx.globalAlpha=1-hide;
   ctx.drawImage(cloth,X-extent*.5,y0-2.94*a,cloth.width/ratio,cloth.height/ratio);ctx.restore();
-  glow(X+x*scale,y0+y*scale,a*1.55,'#8de4f0',(.21-.06*tucked)*(1-hide));
-  for(let s of [-1,1])glow(X+s*scale*(.94+.86*(s===side?tie:0)),y0+scale*.46,.39*scale,'#9ee8ff',(inBag?.39:.19)*(1-hide));
+  glow(X+x*scale,y0+y*scale,a*1.26,'#8db4e9',(.21-.06*tucked)*(1-hide));
+  for(let s of [-1,1]){const [cx,cy]=clasp(s);glow(X+cx*scale,y0+cy*scale,.37*scale,'#9ee8ff',(inBag?.40:.18)*(1-hide))}
  }
+
  // Particles leave the two drawstrings at the places where the knots tighten.
  let seed=3218,when=-1,points=null;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  function spin(){
   return Array.from({length:232},(_,i)=>{
    const s=i%2?1:-1,u=rand(),v=rand(),r=rand(),q=rand(),l=rand(),b=rand();
-   const px=s*(.94+.86*(s===side?1:0))*(i%5===1?1:u);
-   return {x:X+a*px,y:Y+a*(.42+.028*cos(8*u)+(i%5===1?.81*r:.08*(r-.5))),
+   const [kx,ky]=clasp(s,1), onCord=i%3===1, px=onCord?kx+.13*s*r:kx*u;
+   return {x:X+a*px,y:Y+a*(onCord?ky+.88*r:.42+.029*cos(8*u)),
     vx:a*(s*(.11+.7*q)+.32*(v-.5)),vy:-a*(.12+1.42*l*l+.34*u),
     delay:.2*u+.082*b,size:v,color:palette[i%5]}
   })
@@ -2496,10 +2543,11 @@ window.riteScenes[7]=env=>{
   }
   drawBag(t,f);silk(f)
  }
- return {draw,down,move,up,cancel,auto,emit}
+ return {draw,down,move,up,cancel,auto,emit,
+  savePouch:()=>({inBag,side}),
+  resumePouch:s=>{if(s?.inBag){inBag=true;side=s.side;dy=2.51;hint()}}
+ }
 };
-
-
 </script>
 <script data-source="fire65.js">
 /* Codex · 2026-12-29 · Digital combustion. The emitter is sampled from each ink drawing. */
@@ -4807,6 +4855,120 @@ window.semantic75=(()=>{
 })();
 
 </script>
+<script data-source="optical.js">
+/* Codex · 2026-12-30. Centre the reading line, with hanging punctuation.
+   Use actual line breaks and rendered advances, without changing the string,
+   native breaks, font sizes, pointer targets, or the enclosing layout. */
+(()=>{
+ const lead=/^[\s「『〈《（【〔［“‘(]+/u;
+ const tail=/^[\s，。．、！？：；…,.!?:;」』〉》）】〕］”’)]$/u;
+ const punct=/[，。．、！？：；…,.!?:;「『〈《（【〔［“‘(」』〉》）】〕］”’)]/u;
+ const targets='#words h1,#words .echo,#answer,#how65>span,#how65>small,#caption .folio>p,#auto70>div>span,.riteHint,#tidal .wait51,#tidal .noF,#gpaper .gpairs>div>p.gdesc';
+ const range=document.createRange();
+ function align(el){
+  if(!el.isConnected||!el.getClientRects().length)return;
+  for(const run of el.querySelectorAll('[data-hang]'))run.replaceWith(...run.childNodes);
+  el.normalize();
+  const text=el.textContent;const finale=el.matches('#blessing p,#blessing h2');
+  if(!text||(!finale&&!punct.test(text)))return;
+  const style=getComputedStyle(el);
+  if(!style.textAlign.includes('center')||style.writingMode!=='horizontal-tb'||style.direction!=='ltr')return;
+  // Use the nearest clipping edge. Centred titles often have shrink-to-fit widths.
+  let min=2,max=document.documentElement.clientWidth-2;
+  for(let p=el;p&&p!==document.body;p=p.parentElement){
+   const s=getComputedStyle(p);
+   if(s.overflowX!=='visible'){
+    const b=p.getBoundingClientRect();min=Math.max(min,b.left+p.clientLeft);max=Math.min(max,b.left+p.clientLeft+p.clientWidth)
+   }
+  }
+  const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),rows=[];
+  for(let node=walk.nextNode();node;node=walk.nextNode()){
+   if(!node.data.length)continue;
+   const css=getComputedStyle(node.parentElement),tracking=parseFloat(css.letterSpacing)||0;
+   for(let i=0;i<node.data.length;){
+    const j=i+(node.data.codePointAt(i)>65535?2:1);
+    range.setStart(node,i);range.setEnd(node,j);
+    const rect=range.getBoundingClientRect(),y=(rect.top+rect.bottom)/2;
+    if(rect.height>0){
+     let line=rows[rows.length-1];
+     if(!line||Math.abs(line.y-y)>rect.height*.45){line={y,chars:[]};rows.push(line)}
+     line.chars.push({node,i,j,char:node.data.slice(i,j),l:rect.left,r:rect.right,tracking})
+    }
+    i=j
+   }
+  }
+  const byNode=new Map();
+  for(const {chars} of rows){
+   let a=0,b=chars.length-1;
+   while(a<b&&/^\s$/u.test(chars[a].char))a++;
+   while(b>a&&/^\s$/u.test(chars[b].char))b--;
+   let start=a,end=b;
+   while(start<=b&&lead.test(chars[start].char))start++;
+   while(end>=start&&tail.test(chars[end].char))end--;
+   if(start>end||(!finale&&start===a&&end===b))continue;
+   const left=chars[a].l,right=chars[b].r;
+   const extra=(right-chars[end].r-(chars[start].l-left)+chars[end].tracking)*.5;
+   const limit=parseFloat(style.fontSize)*.68;
+   const shift=extra>0?Math.min(extra,limit,max-right):Math.max(extra,-limit,min-left);
+   if(Math.abs(shift)<.05||shift*extra<=0)continue;
+   for(let k=a;k<=b;){
+    const first=chars[k];let j=k;
+    while(j<b&&chars[j+1].node===first.node)j++;
+    if(!byNode.has(first.node))byNode.set(first.node,[]);
+    byNode.get(first.node).push([first.i,chars[j].j,shift]);k=j+1
+   }
+  }
+  for(const [node,runs] of byNode){
+   for(const [i,j,px] of runs.reverse()){
+    if(j<node.length)node.splitText(j);
+    const bit=i?node.splitText(i):node;
+    const span=document.createElement('span');span.dataset.hang='';
+    span.style.cssText='all:unset;display:inline;position:relative;left:'+px.toFixed(3)+'px;pointer-events:none';
+    bit.replaceWith(span);span.append(bit)
+   }
+  }
+ }
+ window.alignAtlasText=align;
+ const records=new WeakMap(), queue=new Set();
+ let requested=false;
+ const sizes=window.ResizeObserver?new ResizeObserver(items=>{for(const entry of items)scan(entry.target)}):null;
+ function scan(el,force=false){
+  if(!el?.matches?.(targets)||!el.isConnected)return;
+  if(!records.has(el))sizes?.observe(el);
+  const s=getComputedStyle(el);
+  const key=[el.textContent,el.clientWidth,el.clientHeight,s.fontSize,s.letterSpacing,s.writingMode,s.textAlign,innerWidth].join('|');
+  if(!force&&records.get(el)===key)return;
+  records.set(el,key);align(el)
+ }
+ const refresh=()=>document.querySelectorAll(targets).forEach(el=>scan(el,true));
+ const observer=new MutationObserver(list=>{
+  for(const {target,addedNodes} of list){
+   if(target.nodeType===1&&target.closest('[data-hang]'))continue;
+   const block=target.parentElement?.closest(targets);
+   if(block)queue.add(block);
+   if(target.nodeType===1&&target.matches(targets))queue.add(target);
+   for(const el of addedNodes){
+    if(el.nodeType!==1||el.hasAttribute('data-hang'))continue;
+    if(el.matches(targets))queue.add(el);
+    if(el.childElementCount)el.querySelectorAll(targets).forEach(child=>queue.add(child))
+   }
+  }
+  if(requested||!queue.size)return;
+  requested=true;queueMicrotask(()=>{requested=false;for(const el of queue)scan(el);queue.clear()})
+ });
+ function init(){
+  for(const el of document.querySelectorAll('#words,#gpaper,#tidal'))observer.observe(el,{childList:true,subtree:true,characterData:true});
+  if(document.getElementById('words'))new MutationObserver(list=>{
+    for(const record of list)for(const el of record.addedNodes)if(el.id==='auto70'||el.id==='finish'){
+      observer.observe(el,{childList:true,subtree:true,characterData:true})
+    }
+  }).observe(document.body,{childList:true});
+  refresh();document.fonts?.addEventListener('loadingdone',refresh);
+  addEventListener('resize',refresh,{passive:true})
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()
+})();
+</script>
 <script data-source="lines91.js">
 /* Codex · 2026-12-30 · Editorial breaks for the two published languages.
    The visitor's text remains text. It is measured and reflowed here on the device. */
@@ -4874,6 +5036,13 @@ window.semantic75=(()=>{
    while(j>i&&/\s/u.test(text[j-1]))j--;
    range.setStart(leaf,i);range.setEnd(leaf,j);return range.getBoundingClientRect().width
   }
+  // Budget for hanging punctuation before deciding whether a line fits.
+  function fits(i,j,w){
+   const end=text.slice(i,j).trimEnd();
+   if(!/[，。、！？；：.,?!;:]$/u.test(end))return w<=space;
+   const k=i+end.length;
+   return w+width(k-1,k)+(parseFloat(getComputedStyle(el).letterSpacing)||0)<=space
+  }
   const asian=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text);
   const japanese=lang==='ja'||/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text);
   const parts=editorial.get(text);
@@ -4886,9 +5055,9 @@ window.semantic75=(()=>{
   if(cn){
     const chunks=text.match(/[^，]+，?/gu)||[];
     let i=0;
-    if(chunks.length>1&&chunks.join('')===text&&chunks.every(v=>count(v)>2&&width(i,i+=v.length)<=space))return display(chunks)
+    if(chunks.length>1&&chunks.join('')===text&&chunks.every(v=>count(v)>2&&fits(i,i+v.length,width(i,i+=v.length))))return display(chunks)
   }
-  if(width(0,text.length)<=space){el.textContent=text;return}
+  if(fits(0,text.length,width(0,text.length))){el.textContent=text;return}
   const costs=new Map([[0,0],[text.length,0]]);
   const mark=(k,c)=>{
    if(k<=0||k>=text.length||closing.test(text.slice(k).trimStart())||opening.test(text.slice(0,k).trimEnd()))return;
@@ -4922,7 +5091,7 @@ window.semantic75=(()=>{
    for(let i=j-1;i>=0;i--){
     const a=ends[i],px=width(a,k);
     if(px>space)break;
-    if(!best[i]||px<font*.4)continue;
+    if(!best[i]||px<font*.4||!fits(a,k,px))continue;
     const line=text.slice(a,k),final=k===text.length;
     let fee=costs.get(k)+3.5+7*(1-px/space)**2;
     if(cn&&line.trimEnd().slice(0,-1).includes('，'))fee+=14;
@@ -4941,7 +5110,7 @@ window.semantic75=(()=>{
    const r=records.get(el);if(!r||!el.isConnected)return;
    const key=[el.clientWidth,getComputedStyle(el).fontSize,getComputedStyle(el).letterSpacing].join(':');
    if(!force&&key===r.key)return;
-   r.key=key;split(el,r.text,r.lang)
+   r.key=key;split(el,r.text,r.lang);window.alignAtlasText?.(el)
  }
  const changes=window.ResizeObserver?new ResizeObserver(entries=>entries.forEach(({target})=>reflow(target,false))):null;
  window.wishLines91=(el,text,lang)=>{
@@ -4953,7 +5122,6 @@ window.semantic75=(()=>{
  document.fonts?.addEventListener('loadingdone',refresh);
  window.addEventListener('resize',refresh,{passive:true})
 })();
-
 </script>
 <script data-source="wish.js">
 /* Codex · 2026-12-29 */
@@ -5347,7 +5515,7 @@ function finish(reopen=false){
  previous=phrase;st.phrase=phrase;const line=tr([...endings,...general][phrase]);
  const src=document.querySelector('[aria-pressed=true].plate canvas');if(!src||stopFx)return;
  const r=src.getBoundingClientRect();document.body.classList.add('acting');
- let layer=document.createElement('div');layer.id='finish';if(st.method===2&&!reduced())layer.classList.add('worn');layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',t('心愿','願い'));layer.innerHTML='<canvas></canvas>'+btn('skip',t('跳过','スキップ'))+'<div id="blessing" hidden><p></p><h2></h2><div>'+btn('again',t('换种方式','別の方法を試す'),'pill')+btn('new',t('再许一愿','別の願いを込める'),'pill')+'</div></div>';
+ let layer=document.createElement('div');layer.id='finish';if(st.method===2&&!reduced())layer.classList.add('worn');layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',t('心愿','願い'));layer.innerHTML='<canvas></canvas>'+btn('skip',t('跳过','スキップ'))+'<div id="blessing" hidden><p></p><h2></h2><div>'+btn('chooseMethod',t('换种方式','別の方法を試す'),'pill')+btn('new',t('再许一愿','別の願いを込める'),'pill')+'</div></div>';
  layer.wishTone81=st.hint81||window.wishTone81(st.row);
  if(reopen)layer.replay81=history.state?.sky81;
  document.body.append(layer);movement65.stage();words.closest('main').inert=true;document.querySelector('header').inert=true;
@@ -5391,12 +5559,18 @@ const logo=document.querySelector('header a');
  if(focus){window.scrollTo(0,0);words.querySelector('h1').tabIndex=-1;words.querySelector('h1').focus({preventScroll:true})}
  movement65.after(prev65,st.view);
 }
+let focusMethod=false;
+function restoreFocus(){
+ const target=(focusMethod&&document.querySelector('#methods button[aria-pressed=true]'))||document.querySelector('[data-cmd=send]');
+ focusMethod=false;target?.focus({preventScroll:true});
+}
 function cmd(c){
  if(cancel70&&c!=='back')return;
  let x=+c.slice(1);
  if(c==='back')return rewind();
  if(c==='new'){clear();st.typed='';if(history.state?.depth){history.go(-history.state.depth);return}return navTo('start',{group:-1,row:-1,k:0,method:0},true)}
- if(c==='again'){if(history.state?.rite65){history.back();return}clear();document.querySelector('[data-cmd=send]').focus({preventScroll:true});return}
+ if(c==='again'||c==='chooseMethod'){
+  if(c==='chooseMethod')focusMethod=true;if(history.state?.rite65){history.back();return}clear();restoreFocus();return}
  if(c==='reword')return navTo('clarify');
  if(c==='prev'||c==='next')return move(st.k+(c==='prev'?-1:1));
  if(c==='pick')return begin70();
@@ -5438,7 +5612,7 @@ document.addEventListener('keydown',e=>{if(document.querySelector('#other72[open
 });
 addEventListener('popstate',e=>{if(e.state?.w61){
   const prev=!!stopFx;delete st.resume72;Object.assign(st,e.state);
-  if(prev&&!e.state.rite65&&st.view==='action'&&document.body.dataset.step69==='use'){clear();movement65.again();document.querySelector('[data-cmd=send]').focus({preventScroll:true});return}
+  if(prev&&!e.state.rite65&&st.view==='action'&&document.body.dataset.step69==='use'){clear();movement65.again();restoreFocus();return}
   render();if(e.state.rite65&&st.view==='action'){const state=e.state;ink(key()).then(()=>requestAnimationFrame(()=>{if(history.state?.rite65&&st.k===state.k&&st.method===state.method)finish(true)}))}
  }});
 el('lang').onclick=()=>{
@@ -5451,7 +5625,6 @@ if(history.state?.w61&&!history.state.rite65&&history.state.jp72!==undefined){
  Object.assign(st,history.state);if(!params.has('lang'))ja=!!history.state.jp72;render(false)
 }else{history.replaceState({w61:true,view:'start',group:-1,row:-1,k:0,method:0},'');render(false)}
 })();
-
 </script>
 <script data-source="nav72.js">
 /* Codex 2026-12-29 · Top-level atlas links preserve the selected wish on return. */
