@@ -102,8 +102,17 @@ const glass=`11 暗纹穿过胶囊 hug glow
 289 滑动后细线分区 paper rule
 291 大字化为柔影 light heavy
 292 薄层文字残影 light pass`
+const compareTips={
+ 212:'上下滚动，比较透明的开场和透景的薄层。',
+ 214:'上下滚动，观察居中顶栏边缘透出的星光。',
+ 248:'上下滚动。窄屏保留工具，宽屏随首图离场。',
+ 264:'上下滚动，窄屏下会先收住底图，再露出浅透的字影。',
+ 269:'上下滚动，检索与目录向右侧聚拢。',
+ 273:'滚过题名后再回到开头，观察字标背后的暗层。',
+ 286:'点分类中的题名切换图版，再滚动观察当前题名。'
+}
 for(const row of glass.split('\n')){
- const [n,title,form,motion]=row.split(' ');add(+n,'玻璃顶栏',title,'上下滚动，让符线穿过顶栏。点「套入星空」在原站场景中试。',defs[s(+n)].suggest||title,form+'/'+motion,{form,motion})
+ const [n,title,form,motion]=row.split(' ');add(+n,'玻璃顶栏',title,compareTips[n]||'上下滚动，让符线穿过顶栏。点「套入星空」在原站场景中试。',defs[s(+n)].suggest||title,form+'/'+motion,{form,motion,num:+n})
 }
 const nav=`343 公告离开保留右键 stack thin
 344 浅底类别紧随题名 light chap
@@ -115,7 +124,7 @@ const nav=`343 公告离开保留右键 stack thin
 350 右端实心触发 light focus
 351 标题与导航错列 naked drift
 352 字标留在图面 naked leave
-353 目录与登录分区 paper tools
+353 图版与检索分区 paper tools
 354 边缘对齐短按钮 light edge
 355 通告与短字标 stack dark
 356 细通告下暗栏 stack blue
@@ -149,8 +158,16 @@ const nav=`343 公告离开保留右键 stack thin
 385 导航让出主图 dark vanish
 386 悬浮目录与标题 dark inset
 387 两翼留边排列 paper chap`
+// The catalogue actions are Atlas experiments. See the source panel for the extent of the observation.
+const routes={
+ strip:[343,349,351,354,356,363,365,370,373,377,382,386],
+ list:[344,348,352,355,358,362,368,372,376,380,383],
+ pair:[345,347,350,357,360,361,366,369,374,378,385],
+ grid:[346,353,359,364,371,375,379,381,384,387]
+}
+const routeHint={strip:'点顶栏图名，横滑缩略图换页。',list:'点顶栏图名，按题名和图号跳转。',pair:'点顶栏图名，预览并切到前后图版。',grid:'点顶栏图名，在缩略图中选取另一页。'}
 for(const row of nav.split('\n')){
- const [n,title,form,motion]=row.split(' ');add(+n,'导航栏',title,'点顶栏切换书页，再上下滚动观察入口。','将首屏的栏目与工具位置移到符书页。展开与滚动是试作。',form+'/'+motion,{form,motion,nav:true})
+ const [n,title,form,motion]=row.split(' ');const route=Object.keys(routes).find(k=>routes[k].includes(+n));add(+n,'导航栏',title,routeHint[route],'将首屏的栏目与工具位置移到符书页。展开与滚动是试作。',form+'/'+motion,{form,motion,nav:true,route,num:+n})
 }
 const titles=['日文长题按语义分行','册页与题名分列','窄屏资料前移','贴图显示图题','章节随画面上推','局部切换字号','标题留驻图像滑走','图右释文下移','原件与题签分开','叠字退出图面','题名落在图下注']
 ;[37,44,47,58,62,111,680,681,690,678,689].forEach((n,i)=>add(n,'阅读排版',titles[i],'滚动阅读，点题名切换详略。',defs[s(n)].suggest,titles[i],{type:i}))
@@ -183,7 +200,7 @@ add('d005','弹层','地点旁的资料窗','点地名，再点窗外收起。',
 
 
 function panel(host,x){
- const {motion:m,form:g}=x,stack=g==='stack',light=['paper','light'].includes(g)||['paper','bright','contrast','thin','blue','tools','pass'].includes(m)&&stack
+ const {motion:m,form:g,num,route}=x,stack=g==='stack',light=['paper','light'].includes(g)||['paper','bright','contrast','thin','blue','tools','pass'].includes(m)&&stack
  const ctx=shell(host,`<canvas class="sky"></canvas><main tabindex="0" aria-label="可滚动的符书"><div class="rail">${ZZ.filter(z=>z.date==='明刊').slice(0,7).map((z,i)=>`<section id="view${i}"><img class="art" alt="${z.title}" src="${z.src}"><p>${z.title}</p><small>${z.id}</small></section>`).join('')}</div></main>
  <div class="top">${stack?'<aside>太上祕法鎮宅靈符　／　明刊</aside>':''}<header><b>符图志</b><nav><button>釜鳴</button><button>陰陽不和</button><button>猪猫犬</button></nav><button class="quick">检索</button><button class="more" aria-expanded="false" aria-label="翻阅目录"><svg width="21" height="14" viewBox="0 0 21 14"><path stroke="currentColor" d="M1 4H20M1 10H20"/></svg></button></header><div class="popup glass" hidden><input type="search" aria-label="查找本卷" placeholder="查找本卷"><div></div></div></div>
  <div class="dock glass row"><button aria-label="上一道">‹</button><span></span><button aria-label="下一道">›</button></div>`,`
@@ -213,6 +230,26 @@ function panel(host,x){
  ${m==='aside'?'@container(min-width:620px){header{margin-left:140px}nav{position:absolute;top:10px;left:-130px;flex-direction:column;color:white}}':''}
  ${m==='inset'?'header{--pad:clamp(14px,4cqw,38px);--rad:8px}.top{padding-top:9px}':''}
  ${m==='extend'?'header{--bar:70px;--pad:6%}:host{--bar:70px}':''}
+ ${num===214?'header{--pad:clamp(22px,7cqw,72px);--rad:28px;max-width:720px;margin-inline:auto;background:linear-gradient(107deg,#f7f9ffd9,#e4effbbf 65%,#fff9)}.top{padding-inline:clamp(22px,6.7cqw,52px)}':''}
+ ${num===269?'header{padding-inline:18px 8px}.quick{margin-inline-start:auto}.more{padding-left:2px}':''}
+ ${num===263?'header nav{margin-left:auto}header .quick{margin-left:9px;border:0;border-radius:0;border-left:1px solid #26394a36}':''}
+ ${num===267?'header{--bar:45px}header .quick{margin-left:auto}@container(max-width:540px){aside{display:none}}':''}
+ ${num===286?'@container(max-width:619px){header nav{display:flex;position:absolute;top:calc(100% + 6px);left:11px;padding:1px 4px;border-radius:24px;color:white;background:#06142cb3;backdrop-filter:blur(12px);gap:1px}nav button{font-size:12px;padding-inline:8px}}header nav [aria-current]{text-decoration:underline;text-underline-offset:5px}':''}
+ .folio{display:inline-flex;align-items:center;gap:7px;margin-right:auto;min-width:0;padding-inline:2px 7px;letter-spacing:.06em;max-width:44%;font-weight:420}
+ .folio span{overflow:hidden;text-overflow:ellipsis}.folio:after{content:"";border-right:1px solid currentColor;border-bottom:1px solid currentColor;width:5px;height:5px;transform:translateY(-1px) rotate(45deg);flex:none}
+ .folio[aria-expanded=true]:after{transform:translateY(2px) rotate(-135deg)}
+ .leaves{display:flex;align-items:stretch;position:absolute;top:calc(100% + 6px);left:12px;max-width:calc(100% - 24px);max-height:calc(100cqh - 106px);background:#0c1528e8;color:#eef5ff;pointer-events:auto;overflow:auto;overscroll-behavior:contain;border-radius:17px;padding:6px;gap:4px}
+ .leaves button{display:grid;align-items:center;justify-items:center;gap:5px;font-size:12px;border-radius:11px;min-width:0;padding:8px 6px;flex:0 0 clamp(76px,20cqw,114px)}
+ .leaves img{width:100%;height:clamp(42px,11cqh,110px)}.leaves button:is(:focus-visible,:hover,[aria-current]){background:#cbe2ff24}
+ .leaves span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .list,.grid,.pair{display:grid}.leaves.list{min-width:min(220px,75cqw)}
+ .list button{display:flex;justify-content:space-between;padding-inline:12px}.list small{font-size:10px;color:#a5b8d0}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr));width:min(440px,93cqw)}.grid button{padding:6px 2px}
+ .pair{grid-template-columns:1fr 1fr;width:min(324px,84cqw)}.pair img{height:clamp(52px,23cqh,158px)}
+ .strip{scroll-snap-type:x proximity}.strip button{scroll-snap-align:center}
+ @media(prefers-reduced-motion:no-preference){.leaves{animation:reveal .24s ease-out}@keyframes reveal{from{opacity:0;transform:translateY(-6px)}}}
+ @container(max-height:300px){.grid button{padding:3px 1px;gap:1px}.grid img{height:30px}.grid{padding:4px;gap:2px}.leaves{max-height:calc(100cqh - 108px)}.leaves.list{padding:3px 6px}.list button{padding-block:4px;min-height:36px}}
+ @container(max-width:350px){.folio{letter-spacing:0;font-size:12px}header .quick{padding-inline:6px}header .more{padding-inline:5px;min-width:34px}}
  ${m==='shadow'?'header{box-shadow:0 3px 26px #0006}':''}
  ${m==='glow'?'header{background:linear-gradient(95deg,rgba(var(--shade),var(--opacity)),rgba(var(--shade),.33),rgba(var(--shade),var(--opacity)));border:1px solid #fff3}':''}
  `)
@@ -220,7 +257,15 @@ function panel(host,x){
  stars(ctx,q('canvas'),()=>({shift:rail.scrollTop,mode:m==='grain'?1:m==='rule'||m==='edge'?2:0}))
  function update(){
   let y=scene?+dial.value:rail.scrollTop,sm=host.clientWidth<540,p=Math.min(1,y/145),u=Math.min(1,y/44)
-  idx=scene?0:Math.min(6,Math.max(0,Math.round(y/rows[0].offsetHeight)));q('.dock span').textContent=(idx+1)+' / 7'
+  idx=scene?0:Math.min(rows.length-1,Math.max(0,Math.round(y/Math.max(1,rows[0].offsetHeight))));q('.dock span').textContent=(idx+1)+' / 7'
+  if(route){
+    const i=scene?0:idx
+    if(folio.dataset.i!==String(i)){
+     folio.dataset.i=i;folio.firstChild.textContent=rows[i].querySelector('p').textContent
+     folio.setAttribute('aria-label',folio.firstChild.textContent+'，切换图版')
+    }
+  }
+  if(num===286)a('nav button').forEach((btn,i)=>{if(i===idx)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')})
   let opacity=light?.8:g==='naked'?0:g==='blue'?.52:.37,blur=g==='naked'?0:10,dy=0
   if(stack&&!['dark','bright','frost','contrast'].includes(m))dy=-Math.min(q('aside').offsetHeight,y*(m==='drift'?.36:1))
   switch(m){
@@ -241,19 +286,65 @@ function panel(host,x){
    case 'shift':opacity=.7+Math.cos(y/85)*.17;h.style.setProperty('--bar',sm?'48px':'44px');break
    case 'heavy':blur=26;break
    case 'pass':if(g==='naked')blur=15;else blur=6+8*p;break
-   case 'shade':opacity+=.2*Math.sin(Math.PI*(y%rows[0].offsetHeight)/rows[0].offsetHeight);blur=17;break
+   case 'shade':opacity+=.2*Math.sin(Math.PI*(y%Math.max(1,rows[0].offsetHeight))/Math.max(1,rows[0].offsetHeight));blur=17;break
   }
+  if(num===212){opacity=p*(sm?.30:.49);blur=p*(sm?8:13)}
+  if(num===264){opacity=sm?.82+.15*p:.18+p*.64;blur=sm?4:p*22}
+  if(num===273){const t=Math.max(0,(p-.35)/.65);opacity=.63*t*t;blur=t*20}
+  if(num===269){h.style.paddingLeft=(22+p*8)+'px';opacity=.98-.34*p;blur=9+p*8;h.style.marginInline=(18-10*p)+'px'}
+  if(num===238){opacity=.91;blur=12}
+  if(num===242&&!sm){h.style.background='linear-gradient(#07091d40,transparent)';blur=0}
+  if(num===248&&sm){blur=16;opacity=.86-.18*p}
+  if(num===258&&sm){q('.quick').style.minWidth=(26-11*p)+'%'}
+  if(num===347){q('.quick').style.marginLeft='auto';h.style.paddingInline=(sm?10:20)+p*10+'px'}
+  if(num===363){h.style.borderRadius=(24-p*16)+'px';h.style.maxWidth=490+80*p+'px'}
+  if(num===378){h.style.setProperty('--bar',(54-10*p)+'px');h.style.setProperty('--space',(sm?12:24)-4*p+'px')}
+  if(num===376)h.style.marginTop=-p*9+'px'
+  if((route&&!leaves.hidden)||!pop.hidden||h.matches(':focus-visible')||h.querySelector(':focus-visible'))dy=Math.max(dy,-(q('aside')?.offsetHeight||0))
   h.style.setProperty('--opacity',Math.min(.99,opacity));h.style.setProperty('--blur',blur+'px')
   top.style.transform='translateY('+dy+'px)'
  }
- function close(){if(control)control.hidden=false;pop.hidden=true;more.setAttribute('aria-expanded','false')}
+ let folio,leaves
+ if(route){
+  folio=document.createElement('button');folio.className='folio';folio.setAttribute('aria-expanded','false')
+  folio.append(document.createElement('span'));q('header b').replaceWith(folio)
+  leaves=document.createElement('div');leaves.className='leaves glass '+route;leaves.hidden=true;leaves.id='leaves'
+  folio.setAttribute('aria-controls','leaves');top.append(leaves)
+  folio.onclick=()=>{
+   if(!leaves.hidden){close();return}
+   close();if(control)control.hidden=true
+   leaves.replaceChildren();leaves.hidden=false;folio.setAttribute('aria-expanded','true')
+   const positions=route==='pair'?[(idx+6)%7,(idx+1)%7]:rows.map((r,i)=>i)
+   positions.forEach((n,j)=>{
+    const r=rows[n],btn=document.createElement('button'),title=document.createElement('span')
+    title.textContent=(route==='pair'?(j?'后页　':'前页　'):'')+r.querySelector('p').textContent
+    if(route==='list')btn.append(title,r.querySelector('small').cloneNode(true))
+    else btn.append(r.querySelector('img').cloneNode(true),title)
+    if(n===idx)btn.setAttribute('aria-current','page')
+    btn.onclick=()=>{jump(n);if(!scene)folio.focus({preventScroll:true})}
+    leaves.append(btn)
+   })
+   update()
+   const active=leaves.querySelector('[aria-current]')||leaves.firstChild
+   leaves.scrollLeft=active.offsetLeft-(leaves.clientWidth-active.offsetWidth)/2
+   leaves.scrollTop=active.offsetTop-(leaves.clientHeight-active.offsetHeight)/2
+   active.focus({preventScroll:true})
+  }
+  leaves.onkeydown=e=>{
+   if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return
+   e.preventDefault();e.stopPropagation()
+   const buttons=[...leaves.children],step=(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)*(route==='grid'&&['ArrowUp','ArrowDown'].includes(e.key)?4:1)
+   buttons[(buttons.indexOf(e.target)+step+buttons.length)%buttons.length].focus()
+  }
+ }
+ function close(){if(control)control.hidden=false;if(leaves){leaves.hidden=true;folio.setAttribute('aria-expanded','false')}pop.hidden=true;more.setAttribute('aria-expanded','false')}
  function jump(j){close();if(scene){top.hidden=true;scene.src='../universe.html?lang=zh#loc='+rows[(j+7)%7].querySelector('small').textContent+'~0';return}rail.scrollTo({top:rows[(j+7)%7].offsetTop,behavior:reduced?'instant':'smooth'})}
  function showList(){q('.popup div').replaceChildren();let n=0;rows.forEach((r,i)=>{if(!r.textContent.toLowerCase().includes(search.value.toLowerCase().trim()))return;const btn=document.createElement('button');btn.textContent=r.querySelector('p').textContent;btn.onclick=()=>{jump(i);more.focus({preventScroll:true})};q('.popup div').append(btn);n++});if(!n)q('.popup div').innerHTML='<p>本卷未找到</p>'}
- function open(focus){if(control)control.hidden=true;if(!pop.hidden&&!focus)return close();pop.hidden=false;more.setAttribute('aria-expanded','true');showList();if(focus)search.focus()}
+ function open(focus){if(!pop.hidden&&!focus)return close();close();if(control)control.hidden=true;pop.hidden=false;more.setAttribute('aria-expanded','true');showList();if(focus)search.focus()}
  search.oninput=showList;more.onclick=()=>open(false);q('.quick').onclick=()=>open(true)
  let scene,control,dial,monitor
  host.switchView=b=>{
-  if(!b){monitor?.disconnect();top.hidden=false;scene?.remove();scene=null;control?.remove();control=null;rail.hidden=false;q('canvas').hidden=false;q('.dock').hidden=false;update();return}
+  close();if(!b){monitor?.disconnect();top.hidden=false;scene?.remove();scene=null;control?.remove();control=null;rail.hidden=false;q('canvas').hidden=false;q('.dock').hidden=false;update();return}
   if(scene)return
   top.hidden=false;rail.hidden=true;q('canvas').hidden=true;q('.dock').hidden=true
   scene=document.createElement('iframe');scene.title='符图志 · 交互星空';scene.style.cssText='position:absolute;inset:0;border:0;width:100%;height:100%;background:#08111a'
@@ -275,8 +366,8 @@ function panel(host,x){
   top.append(control);dial=control.querySelector('input');dial.value=host.atlasDial||'0';dial.oninput=()=>{host.atlasDial=dial.value;update()};update()
  }
  ctx.clean.push(()=>{monitor?.disconnect();delete host.switchView})
- ctx.wrapper.onkeydown=e=>{if(e.key==='Escape'&&!pop.hidden){close();more.focus();e.stopPropagation()}}
- rail.onclick=()=>close();rail.onscroll=update; a('nav button').forEach((b,i)=>b.onclick=()=>jump(i===idx?(i+1)%3:i))
+ ctx.wrapper.onkeydown=e=>{if(e.key==='Escape'&&leaves&&!leaves.hidden){close();folio.focus();e.stopPropagation();return}if(e.key==='Escape'&&!pop.hidden){close();more.focus();e.stopPropagation()}}
+ rail.onclick=()=>close();rail.onscroll=update; a('nav button').forEach((b,i)=>{b.textContent=rows[i].querySelector('p').textContent;b.onclick=()=>jump(i)})
  a('.dock button').forEach((b,i)=>b.onclick=()=>jump(idx+(i?1:-1)))
  ctx.animate(()=>{if(rail.clientWidth!==rail._w){rail._w=rail.clientWidth;update()}});update()
  return ctx.bye
