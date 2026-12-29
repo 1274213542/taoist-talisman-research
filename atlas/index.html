@@ -5986,14 +5986,22 @@ html[data-point76] #earth55App[open] #e55close:focus{outline:none!important}
 (()=>{let pending=null;
 const armed=e=>{const b=e.target.closest?.('#gbar button');if(b){e.preventDefault();e.stopImmediatePropagation();pending?.removeAttribute("data-pending49");pending=b;b.setAttribute('data-pending49','')}};
 document.addEventListener('click',armed,true);
-window.ready49=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+window.ready49=()=>requestAnimationFrame(()=>{
+  const start=performance.now();
+  function launch(){
+    if(window.flight77?.grab&&performance.now()-start<4800){requestAnimationFrame(launch);return}
+    window.flight77?.transfer?.(!!pending);
+    const early=document.querySelector('#boot49 canvas');if(early)early.style.pointerEvents='none';
+    delete window.flight77;
  document.removeEventListener('click',armed,true);
  document.documentElement.removeAttribute('data-arriving49');
  const poster=document.getElementById('boot49');
  setTimeout(()=>poster?.remove(),750);
  if(pending){pending.removeAttribute('data-pending49');pending.click()}
  delete window.ready49
-}))
+  }
+  requestAnimationFrame(launch)
+ })
 })()
 </script><div id="cosmos">
 <div id="boot49" aria-hidden="true"><picture><source media="(orientation:portrait)" srcset="opening-59b48dc1c8113e.jpg"><img alt="" fetchpriority="low" decoding="async" src="opening-477fef00be6fd3.jpg" onload="this.setAttribute('data-loaded','')" onerror="this.removeAttribute('data-loaded')"></picture></div><header id="gbar">
@@ -6020,6 +6028,228 @@ window.ready49=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
 })();
 </script>
 </header>
+<script>// Codex · 2026-12-29. The first paint and the full renderer use the same book IDs and 3D formation.
+(()=>{
+ const root=document.documentElement,post=document.getElementById('boot49');
+ if(!post||location.hash||/[?&](?:wishRoute72|study26|page|study52|trial51)(?:=|&|$)/.test(location.search))return;
+ const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:true});
+ if(!g)return;
+ const sn=Math.sin,cs=Math.cos,clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),vec=(x,y,z)=>({x,y,z,set(a,b,d){this.x=a;this.y=b;this.z=d}});
+ const state=window.flight77={yaw:0,tilt:0,pick:'',focus:'',zoom:1,clock:0,sites:[],grab:false};
+ const akeys=()=>books;
+ const photo=post.querySelector('picture');
+ const soften=()=>{if(photo&&!photo.style.filter)photo.style.filter='blur(2.4px)'};
+ let dao=[
+['c4','靈飛六甲',.528,.438,.245,-.39],
+['z','鎮宅靈符',.238,.373,.168,.48],
+['fa','道法會元',.762,.245,.129,-.44],
+['c7','素靈真符',.799,.645,.185,-.49],
+['c8','五嶽神符',.359,.714,.116,-.24],
+['c0','三洞神符記',.375,.155,.088,.18],
+['c1','石景金陽',.642,.729,.092,-.59],
+['c2','五籍符',.91,.399,.077,.3],
+['c3','白羽黑翮',.201,.694,.086,-.63],
+['c5','洞章符',.571,.148,.068,-.32],
+['c6','靈寶五符',.514,.819,.082,.34],
+['fh','法海遺珠',.893,.172,.064,.22]];
+dao.push(['mix','混元三部符',.198,.14,.114,-.26]);
+dao[1][0]='z1912';dao[1][4]=.122;
+dao.push(['zM','',.17,.34,.121,.31],['z1708','',.63,.34,.108,-.27],['z1925','',.9,.65,.115,.12]);
+const books=dao;
+const short41={c4:'靈飛六甲',zM:'祕法鎮宅',z1708:'鎭宅縁起',z1912:'鎮宅霊符神',z1925:'神術霊妙',fa:'道法會元',fh:'法海遺珠',c0:'三洞神符',c1:'石景金陽',c2:'洞真五籍',c3:'白羽黑翮',c5:'洞章符',c6:'靈寶五符',c7:'素靈真符',c8:'五嶽神符',mix:'混元三部符'};
+const desk39=[[.492,.452],[.285,.395],[.782,.287],[.717,.62],[.339,.668],[.346,.184],[.633,.753],[.905,.455],[.117,.57],[.567,.166],[.48,.759],[.89,.717],[.122,.205],[.129,.371],[.663,.398],[.212,.743]];
+ const phone39=[[.495,.423],[.168,.425],[.828,.154],[.812,.562],[.17,.637],[.476,.021],[.514,.834],[.831,.343],[.155,.863],[.49,.223],[.475,.643],[.823,.988],[.16,.017],[.16,.229],[.827,.783],[.50,1]];
+ const short39=[[.465,.32],[.15,.396],[.84,.013],[.85,.68],[.36,.69],[.40,.07],[.606,.985],[.875,.36],[.17,.897],[.62,.018],[.395,.955],[.864,.936],[.13,.036],[.108,.655],[.68,.34],[.61,.603]];
+ const zList=[.025,.134,-.246,.157,-.098,.125,-.13,-.187,.055,-.18,.168,.077,-.1,.095,-.15,.125];
+ 
+ let wide,tall,mob,unit,dist0,cx,cy,minD,world,lens42=null,orbit42=0,tiny42=0,hold=null,over='',stamp=performance.now(),last=stamp;
+ const fingers=new Map(),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function formation42(){
+  const compact=tall<700||wide<350,land=!mob&&tall<=540;
+  const top=mob?(wide<=370?119:98):land?74:92;
+  const floor=mob?tall-(tall<690?180:199):land?tall-94:tall-130;
+  const mx=wide*.5,my=(top+floor)*.5;
+  const sx=wide*.45,sy=Math.max(55,(floor-top)*.54);
+  const sig=wide+'x'+tall;
+  const a=orbit42*.164,b=orbit42*.112;
+  for(const w of world){
+   if(lens42&&w.pose42===sig)continue;
+   if(!w.seed42){
+    const p=w.p,pers=1-p.z/dist0;
+    const x0=cx+p.x/pers,y0=cy-p.y/pers;
+    w.seed42=[(x0-mx)/sx,(y0-my)/sy,p.z];
+   }
+   const [u,v,z0]=w.seed42,i=w.i,k=i*2.39996;
+   const theta=orbit42*(.187+.035*sn(k)+.019*cs(k*1.32));
+   const depth=.115*(sn(k+theta)-sn(k))+.069*(u*sn(a)+v*sn(b));
+   const z=z0+unit*depth;
+   const plane=.128*sn(a)+.032*sn(b*1.36+k);
+   const perspective=1+depth*.056;
+   const u1=u*cs(plane)-v*sn(plane),v1=v*cs(plane)+u*sn(plane);
+   const dx=(u1-u)*.63+.028*(cs(k+theta)-cs(k))+.017*sn(b);
+   const dy=(v1-v)*.74+.03*(sn(k+theta)-sn(k))-.014*sn(a);
+   const amp=compact?.76:1;
+   const leakX=(1-.59*u*u)*amp,leakY=(1-.71*v*v)*amp;
+   const wave=unit*(compact?.0031:.0044)*(lens42?.05:1);
+   // Inclined ellipses with independent phases. The label uses this exact projected centre.
+   const phase49=k+.52+(.218+.042*cs(1.7*k))*orbit42;
+   const a49=(.064+.022*sn(k+.3))*amp,b49=(.050+.018*cs(k))*amp;
+   const h49=cs(phase49)*a49,v49=sn(phase49)*b49,rot49=.65*sn(k*1.6);
+   const driftX49=(h49*cs(rot49)-v49*sn(rot49))*(1-.53*u*u);
+   const driftY49=(v49*cs(rot49)+h49*sn(rot49))*(1-.61*v*v);
+   const x=mx+sx*(u+leakX*dx+driftX49)*perspective+wave*cs(.39*tiny42+k);
+   const y=my+sy*(v+leakY*dy+driftY49)*perspective+wave*sn(.47*tiny42+3.24*i);
+   const dist=1-z/dist0;
+   w.p.set((x-cx)*dist,(cy-y)*dist,z);
+   w.r=w.rad*dist*(1+.29*depth);
+   w.pose42=sig;
+  }
+ }
+
+ function layout(){
+   wide=innerWidth;tall=innerHeight;unit=Math.min(wide,tall);minD=Math.min(tall,wide/1.58);
+   cx=wide*.5;cy=tall*.47;mob=(wide<850&&tall>wide*.81)||wide/tall<=1.1;
+   dist0=tall*.5/Math.tan(49*Math.PI/360);
+   world=akeys().map((a,i)=>{
+   let cp=desk39[i],posX=cp[0]*wide,posY=cp[1]*tall,z=zList[i]*Math.min(wide,tall*1.2),pers=(dist0-z)/dist0;
+   let s=(mob?Math.min(wide*.93,tall*.54):minD)*a[4];
+   if(i<16){
+    const land=tall<=540&&!mob;
+    cp=mob?phone39[i]:land?short39[i]:desk39[i];
+    let lo=mob?(wide<=370?120:95):land?74:83;
+    let hi=mob?tall-(tall<690?179:201):land?tall-96:tall-116;
+    posX=cp[0]*wide;
+    posY=lo+(hi-lo)*(mob||land?cp[1]:(cp[1]-.16)/.68);
+    if(!land&&!mob)posY+=tall>680?19:6;
+    if(land&&i===5){posX=wide*.335;posY-=5}
+    if(land&&i===0)posY+=3;
+    if(land&&i===11)posY=hi+3;
+    if(land&&i===3)posY-=5;
+    if(land&&i===10)posX=wide*.44;
+    if(land&&i===4){posY-=4;posX=wide*.334}
+    if(land&&i===15)posX=wide*.578;
+    if(mob&&i===0&&tall<700)posY-=4;
+    if(mob&&i===5&&tall>690)posY+=6;
+    if(mob&&tall<700){posY=lo+(hi-lo)*[.415,.412,.014,.585,.61,.013,.823,.4,.807,.208,.625,.96,.005,.209,.773,.997][i]}
+    if(mob&&i===2&&tall>=700)posY=lo+(hi-lo)*.07;
+    if(mob&&tall<700&&i===2)posY=lo+(hi-lo)*.07;
+    if(mob&&i===7)posY=lo+(hi-lo)*.30;
+    if(mob&&i===3)posY=lo+(hi-lo)*.53;
+    if(mob&&i===14)posY=lo+(hi-lo)*.75;
+    if(mob&&tall<700&&i===6)posY=lo+(hi-lo)*.795;
+    if(mob&&i===6)posY=lo+(hi-lo)*.793;
+    if(mob&&i===15)posY=hi;
+    if(mob){
+      const pos42=[[.453,.437],[.216,.312],[.716,.096],[.776,.589],[.246,.711],[.416,.005],[.612,.758],[.885,.316],[.131,.842],[.508,.209],[.378,.592],[.740,.998],[.123,.084],[.117,.535],[.685,.398],[.399,.910]][i];
+      posX=pos42[0]*wide;posY=lo+pos42[1]*(hi-lo);
+    }
+    if(!mob&&!land&&i===9)posY+=12;
+    if(!mob&&!land&&i===12)posY+=14;
+    if(!mob&&!land&&i===1)posY-=16;
+    if(!mob&&!land&&i===14)posY-=16;
+    if(!mob&&!land&&i===3)posX+=wide*.017;
+    if(!mob&&!land&&i===5)posX-=wide*.02;
+   }else if(mob){
+      let header=wide<=370?110:81,lo=header+23,hi=tall-199;
+      posY=lo+(cp[1]-.151)/.587*(hi-lo);
+      if(tall<715&&i===8)posY-=16;
+      if(tall<715&&i===10)posX+=wide*.082;
+      if(tall<715&&i===0)posY-=6;
+     }else if(tall<=540){
+      posY=82+(cp[1]-.161)/.661*(tall-167);
+      if(i===8)posY-=22;
+      if(i===10){posX=wide*.64;posY-=9}
+      if(i===6)posX=wide*.72;
+      if(i===2)posY+=8;
+      if(i===7)posY+=18;
+     }
+     let p=vec((posX-cx)*pers,(cy-posY)*pers,z);
+   return {p,id:a[0],i,rad:s}})
+   const d=Math.max(1,Math.min(2,devicePixelRatio||1));c.width=Math.round(wide*d);c.height=Math.round(tall*d);g.setTransform(d,0,0,d,0,0)
+ }
+ function nearest(x,y,loose=false){
+   let best=null,m=Infinity;
+   for(const w of state.sites){
+    const v=Math.min(Math.hypot(w.x-x,w.y-y),w.text?Math.hypot((w.x-x)*.62,w.ty-y)+1:Infinity);
+    if(v<m&&(loose||v<Math.min(73,Math.max(24,w.r*.6)))){m=v;best=w}
+   }return best
+ }
+ function paint(now){
+   if(!root.hasAttribute('data-arriving49')||window.flight77!==state)return;
+   if(wide!==innerWidth||tall!==innerHeight)layout();
+   if(!reduce&&!state.grab&&!state.pick&&!state.focus)orbit42+=Math.min(.07,(now-last)/1000);
+   last=now;tiny42=state.clock=orbit42;
+   formation42();
+   let a=state.yaw,b=state.tilt;
+   let q=world.map(w=>{
+    let x=w.p.x*cs(a)-w.p.z*sn(a),z=w.p.x*sn(a)+w.p.z*cs(a),y=w.p.y*cs(b)+z*sn(b),t=dist0/Math.max(1,dist0-z*cs(b)+w.p.y*sn(b));
+    return {x:cx+x*t,y:cy-y*t,id:w.id,r:w.r*t,i:w.i}
+   });
+   const target=state.focus&&{...q.find(w=>w.id===state.focus)};
+   const alpha=reduce?1:clamp((now-stamp)/155,0,1);
+   g.clearRect(0,0,wide,tall);g.globalCompositeOperation='lighter';
+   const places=[],size=wide<=370||tall<=460?10:mob?11:13;
+   for(let w of q){
+     if(target){const z=state.zoom;w.x=cx+(target.x-cx)/z+(w.x-target.x)*z;w.y=cy+(target.y-cy)/z+(w.y-target.y)*z;w.r*=z}
+     const {x,y,i,id}=w;
+     const active=(state.pick||over||state.focus)===id,k=i*2.39996,r=Math.max(13,w.r*.59);
+     const sharp=state.pick?(active?1:.29):1;
+     const flare=g.createRadialGradient(x,y,0,x,y,r*1.2);
+     flare.addColorStop(0,i%3===1?'#ffd4a893':'#bddeffa1');flare.addColorStop(.18,i%3===1?'#c99a5830':'#76adff33');flare.addColorStop(1,'#80adff00');
+     g.globalAlpha=alpha*(active?1:.52)*sharp;g.fillStyle=flare;g.fillRect(x-r*1.2,y-r*1.2,r*2.4,r*2.4);
+     g.fillStyle=i%3===1?'#f6d7ae':'#e5f1ff';
+     const angle=books[i][5];
+     for(let j=0;j<64;j++){
+      let u=(j/64)**1.4*r,t=k+j*2.4+orbit42*(.19+.02*i),dx=u*cs(t),dy=u*sn(t)*.46;
+      const dot=(j%19===0?1.58:.7)*(active?1.34:1);
+      g.globalAlpha=alpha*sharp*(active?.94:.68)*(1-j/85);g.fillRect(x+dx*cs(angle)+dy*sn(angle),y-dx*sn(angle)+dy*cs(angle),dot,dot)
+     }
+     w.ty=y+clamp(r*.9,14,mob?32:50);
+     const span=size*2.7,ty=w.ty;
+     if(!active&&(x<span||x>wide-span||ty<71||ty>tall-72||places.some(p=>Math.abs(p[0]-x)<span*2&&Math.abs(p[1]-ty)<size*1.65)))continue;
+     w.text=true;places.push([x,ty]);g.font='300 '+size+'px system-ui,sans-serif';g.textAlign='center';
+     g.fillStyle='#e0e9f4';g.globalAlpha=alpha*sharp*(active?.98:.48);
+     const txt=short41[id];
+     for(let j=0;j<txt.length;j++){
+       const t=j-(txt.length-1)*.5;g.fillText(txt[j],x+t*size*1.19,ty+t*t*.77+size*.36)
+     }
+   }
+   state.sites=q;requestAnimationFrame(paint)
+ }
+ function zoom(scale,x,y){
+  if(!state.focus)state.focus=nearest(x,y,true)?.id||'';
+  soften();state.zoom=clamp(state.zoom*scale,1,2.8);
+  state.pick='';if(state.zoom===1)state.focus=''
+ }
+ function pair(){let [a,b]=[...fingers.values()];return Math.max(5,Math.hypot(a.x-b.x,a.y-b.y))}
+ c.onpointerdown=e=>{
+   if(e.button!==0)return;
+   c.setPointerCapture(e.pointerId);state.grab=true;state.pick='';
+   const x=e.clientX,y=e.clientY;fingers.set(e.pointerId,{x,y});
+   if(fingers.size===1)hold={x,y,a:state.yaw,b:state.tilt,hit:nearest(x,y)?.id};
+   else hold={pair:pair(),moved:true}
+ };
+ c.onpointermove=e=>{
+   let x=e.clientX,y=e.clientY;if(!fingers.has(e.pointerId)){over=nearest(x,y)?.id||'';c.style.cursor=over?'pointer':'grab';return}
+   fingers.set(e.pointerId,{x,y});
+   if(fingers.size>1){let [p,q]=[...fingers.values()];const d=pair();zoom(d/hold.pair,(p.x+q.x)/2,(p.y+q.y)/2);hold.pair=d;return}
+   if(!hold||hold.pair)return;
+   let dx=x-hold.x,dy=y-hold.y;
+   if(!hold.moved&&Math.hypot(dx,dy)<5)return;
+   hold.moved=true;soften();const speed=(mob?2.55:3.2)/unit;
+   state.yaw=hold.a-dx*speed;state.tilt=clamp(hold.b-dy*speed,-1.2,1.2)
+ };
+ c.onpointerleave=()=>{over=''};
+ c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{
+   if(!fingers.delete(e.pointerId))return;
+   if(e.type==='pointerup'&&!hold?.moved&&hold?.hit)state.pick=hold.hit;
+   if(!fingers.size){state.grab=false;hold=null}
+ };
+ c.onwheel=e=>{e.preventDefault();e.stopPropagation();zoom(Math.exp(clamp((e.ctrlKey?-.009:e.deltaMode===1?-.075:-.0023)*e.deltaY,-.39,.39)),e.clientX,e.clientY)};
+ c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;touch-action:none;cursor:grab';
+ post.appendChild(c);layout();paint(stamp)
+})();
+</script>
 <div id="navA" hidden><button class="coverA" aria-label="关闭菜单" data-go="menu" tabindex="-1"></button><nav aria-label="目录"><button data-go="menu" aria-label="关闭菜单">菜单 <span>×</span></button><button data-go="dao">道教符书<span>全景</span></button><button data-go="asia">亚洲对读<span>星图</span></button><button data-go="years">图像年表<span>年代</span></button><button data-go="index">全部图录<span>查找原符</span></button><button data-go="earth56" aria-haspopup="dialog">世界地图</button><button data-go="lab" data-k="menu31">部件研究<span>目录</span></button><div class="routes31"><button data-go="case31" data-k="A79">原书拆解</button><button data-go="case31" data-k="P08">识别实验</button><button data-go="match31" data-k="d41">按图找相似</button><button data-go="lookup" data-k="drawer31">部件检索</button></div><button data-go="path">亚洲 · 八音路径</button><button data-go="brEnter">日辰盘</button><button data-go="newplates">新增馆藏</button><button data-go="drift">星图待机</button><button data-go="read">凡例与出处</button></nav></div>
 
 
@@ -16505,6 +16735,16 @@ CV.onpointerleave=e=>{hot=-1;hot42='';if(micro55)micro55.over=-1;mouse55.st=-1;h
   if(!tab&&!deep){magnify42(clamp(factor*e.deltaY,-.39,.39),id,[e.clientX,e.clientY]);return}
   if(deep&&wheel55(clamp(factor*e.deltaY,-.3,.3),[e.clientX,e.clientY],false,true))return;zoom(clamp(factor*e.deltaY,-.3,.3),id)
  },{passive:false});
+ if(window.flight77)window.flight77.transfer=(cancel)=>{
+   const s=window.flight77;
+   if(cancel||tab||deep||busy||!P.hidden||ui.open||!s)return;
+   yaw=s.yaw;tilt=s.tilt;vx=vy=0;orbit42=tiny42=s.clock;
+   if(s.pick||s.focus)requestAnimationFrame(()=>{
+     if(tab||deep||busy||!P.hidden||ui.open||tide.isOpen())return;
+     if(s.pick)enter(s.pick);
+     else if(s.focus&&s.zoom>1)magnify42(Math.log(s.zoom),s.focus)
+   })
+ };
  CV.sites37=()=>nearby.map(({id,x,y,rw})=>({id,x,y,rw}));
  CV.getPoints=()=>wide49?state49.dots.map(q=>({x:q.x,y:q.y,id:q.r.id,sel:q===state49.pick,i:q.i,unit:q.u?.key,group:q.u?.group})):gTrace.map(({i,x,y,full,sel,r,active,linked})=>({i,x,y,full,sel,id:r.id,active,linked}));
  return {reset,zoom,step,camera,scene49};
