@@ -73,7 +73,7 @@ window.riteStart=function(layer,src,from,mode,label,ja,reduced,reveal){
    handoff=f
   }
   if(transfer)transfer(f-handoff);
-  if(transfer&&f-handoff>5.99&&!done)end();
+  if(transfer&&f-handoff>5.16&&!done)end();
   if(!closing)raf=requestAnimationFrame(frame)
  }
  function pointer(e,what){

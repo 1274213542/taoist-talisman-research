@@ -2,10 +2,10 @@
 (()=>{const el=id=>document.getElementById(id),field=el("haze"),words=el("words"),nav=el("path"),books=window.wishImages;const params=new URLSearchParams(location.search);let ja=params.get('lang')==='ja';
 const origin=history.length;const returnAtlas=true;
 if(returnAtlas){
- const home=document.querySelector('header a');home.href='../';
+ const home=document.querySelector('header a');home.href='../universe.html';
  home.setAttribute('aria-label',ja?'宇宙に戻る':'返回宇宙');
  let via=false;
- try{let link=JSON.parse(sessionStorage.getItem('atlas.wish61.return'));via=!!link?.url&&decodeURIComponent(new URL(link.url).pathname).endsWith('/atlas/')||!!link?.url&&new URL(link.url).pathname.endsWith('/atlas/index.html')}catch{}
+ try{let link=JSON.parse(sessionStorage.getItem('atlas.wish61.return'));via=params.get('from')==='atlas'&&!!link?.url&&/\/atlas\/(?:index\.html|universe\.html)?$/.test(new URL(link.url).pathname)}catch{}
  home.onclick=e=>{if(ja!==(params.get('lang')==='ja')||!via||origin<2||e.metaKey||e.ctrlKey)return;e.preventDefault();history.go(-1-(history.state?.depth||0))}
 }
 const t=(zh,jp)=>ja?jp:zh,tr=pair=>pair[+ja],svg='<svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10H17M11 4L17 10L11 16"/></svg>';
@@ -189,7 +189,7 @@ function caption(){
  siblingButton72();
  const scope=d.id.startsWith('ZZ-')?t('原书中这道符的名称','原典に記された符の名'):tr(({one:['这道符的记载','この符についての記述'],group:['这几道符共用的说明','複数の符に共通する記述'],part:['局部旁的注解','図の一部に添えられた注記'],section:['这组符在书中的名称','これらの符に共通する見出し']})[d.scope]);
  if(st.view==='action')el('how65').append(details);
- details.innerHTML='<summary aria-label="'+t('出处与原文　','出典と原文　')+escape(title)+'"><span>'+escape(title)+'</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.15"/></svg></summary><p><a href="'+escape(d.url)+'" rel="noreferrer" target="_blank">'+escape(title+' '+place)+' ↗</a></p><p class="excerpt">'+scope+'<br>「'+escape(d.excerpt.replaceAll('｜','」「'))+'」</p>'+(d.located?'<p><a href="../?lang='+(ja?'ja':'zh')+'#loc='+d.id+'~0" target="_blank" rel="noreferrer">'+t('原图与部件','原図と構成要素')+' ↗</a></p>':'');
+ details.innerHTML='<summary aria-label="'+t('出处与原文　','出典と原文　')+escape(title)+'"><span>'+escape(title)+'</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.15"/></svg></summary><p><a href="'+escape(d.url)+'" rel="noreferrer" target="_blank">'+escape(title+' '+place)+' ↗</a></p><p class="excerpt">'+scope+'<br>「'+escape(d.excerpt.replaceAll('｜','」「'))+'」</p>'+(d.located?'<p><a href="../universe.html?lang='+(ja?'ja':'zh')+'#loc='+d.id+'~0" target="_blank" rel="noreferrer">'+t('原图与部件','原図と構成要素')+' ↗</a></p>':'');
  {
    const cite=document.createElement('div');cite.className='cite';
    const src=el('source');if(d.snippet72){const p=document.createElement('p');p.textContent=t('原书组题　','原典の見出し　')+d.name;cite.append(p)}
@@ -376,7 +376,7 @@ function finish(reopen=false){
  let skip=layer.querySelector('button');skip.focus({preventScroll:true});let revealed=false;
  const reveal=()=>{if(!layer.isConnected||revealed)return;revealed=true;skip.hidden=true;layer.style.removeProperty('--peak');
  const msg=el('blessing');msg.hidden=false;msg.querySelector('p').textContent=st.via==='write'&&st.typed||tr(row().label);msg.querySelector('h2').textContent=line;msg.querySelector('h2').tabIndex=-1;msg.querySelector('h2').focus({preventScroll:true})};
- if(!reduced())window.warmVolume79?.();
+ if(!reduced())window.warmTrails80?.();
  const scene=window.riteScenes[st.method];
  if(!reopen){history.pushState({...history.state,rite65:true,depth:1+(history.state?.depth||0)},'')}
  const release=scene?window.riteStart(layer,src,r,st.method,tr(methods[st.method]),ja,reduced(),reveal):
@@ -395,7 +395,7 @@ function finish(reopen=false){
 function clear(){if(stopFx){movement65.leave();stopFx();stopFx=null}el('finish')?.remove();document.body.classList.remove('acting');words.closest('main').inert=false;document.querySelector('header').inert=false}
 let cancel70=null;
 function begin70(){
- if(!reduced())window.warmVolume79?.();
+ if(!reduced())window.warmTrails80?.();
  if(cancel70||st.view!=='gallery')return;
  if(!shelf().publicImage){window.open(shelf().url,'_blank','noopener,noreferrer');return}
  const image=words.querySelector('.plate[aria-pressed=true] canvas');

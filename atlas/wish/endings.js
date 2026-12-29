@@ -13,7 +13,7 @@
   ['levitate',1.28,1.29,.38,1.16,.3,.14,.06],['binary',-1.94,-.29,.71,.54,.24,.02,0],
   ['swell',.92,.26,.68,.37,.61,.018,.14],['far',-.18,-.19,1,.66,.36,.026,.03]
  ].map(([id,spin,axis,squash,curl,lag,lift,wind],i)=>({id,i,spin,axis,squash,curl,lag,lift,wind}));
- const key='atlas.sky.motion.72';
+ const key='atlas.sky.motion.80';
  let deck={};try{deck=JSON.parse(localStorage.getItem(key))||{}}catch{}
  window.stellarMotion=(layer,mode)=>{
    let bag=deck.bag;
@@ -35,124 +35,6 @@
 (()=>{
  const {cos,sin,abs,min,max,hypot,sqrt,exp,PI}=Math,T=2*PI;
  const sat=x=>min(1,max(0,x)),smooth=x=>(x=sat(x),x*x*(3-2*x));
-// Codex · 2026-12-29. Cached point spread functions, in linear depth bins.
-function optics79(){
- const rgb=[[162,195,255],[218,231,255],[190,178,238],[250,185,125],[139,171,211]];
- const sprites=[];
- function spot(col,blur,kind=0){
-  const k=col+5*blur+25*kind;if(sprites[k])return sprites[k];
-  const im=document.createElement('canvas'),n=kind?128:64;im.width=im.height=n;
-  const a=im.getContext('2d'),mid=n/2,ring=blur/4;
-  const ink=(c,x)=>'rgba('+c.join(',')+','+x+')';
-  const tone=rgb[col],hot=tone.map(v=>Math.min(255,v+76*(1-ring)));
-  const j=a.createRadialGradient(mid,mid,0,mid,mid,mid);
-  for(const [r,c,b] of [[0,hot,1],[.065+.24*ring,hot,.93-.42*ring],[.123+.28*ring,tone,.5-.17*ring],[.22+.26*ring,tone,.18],[.46+.26*ring,tone,.043],[.76+.13*ring,tone,.013],[1,tone,0]])j.addColorStop(r,ink(c,b));
-  a.fillStyle=j;a.fillRect(0,0,n,n);
-  if(kind){
-    a.translate(mid,mid);a.globalCompositeOperation='lighter';
-    for(let i=0;i<4;i++){
-      a.save();
-      const streak=a.createLinearGradient(-mid,0,mid,0);
-      for(const [x,b]of [[0,0],[.21,.065],[.39,.30],[.5,1],[.61,.30],[.79,.065],[1,0]])streak.addColorStop(x,ink(tone,b));
-      a.fillStyle=streak;a.globalAlpha=i<2?.92:.17;
-      a.fillRect(-mid,-.88,n,1.76);
-      a.fillStyle=j;a.scale(1,.062);a.translate(-mid,-mid);
-      a.globalAlpha=i<2?.89:.16;a.fillRect(0,0,n,n);a.restore();
-      a.rotate(i===0||i===2?Math.PI/2:Math.PI/4)
-    }
-  }
-  return sprites[k]=im
- }
- return spot
-}
-// Codex · Only loaded when a wish is selected. Feather the emitting texture
-// before adding it to a transparent canvas: RGB black is not zero coverage.
-const volume79=(()=>{
- let cache;
- // Each slice is prepared during the existing calligraphy and seal sequence.
- function* atlas({fields,islands,spot}){
-  // Snapshot each finished slice ahead of use, where supported. The canvas
-  // remains a fallback when the platform cannot allocate another bitmap.
-  const publish=(arr,im)=>{
-    const n=arr.push(im)-1;
-    if(typeof createImageBitmap==='function'){
-      try{createImageBitmap(im).then(tex=>{arr[n]=tex}).catch(()=>{})}catch{}
-    }
-  };
-  let seed=737329;
-  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  const dev=()=>random()+random()+random()-1.5;
-  // Clumped knots, inter-arm stars and small oblique, dusty galaxies.
-  for(let layer=0;layer<3;layer++){
-    const K=layer===0?1200:layer===1?1016:896;
-    const im=document.createElement('canvas');im.width=im.height=K;
-    const a=im.getContext('2d');a.globalCompositeOperation='lighter';
-    function spr(px,py,sz,col,alpha,flare=0){
-      a.globalAlpha=sat(alpha);a.drawImage(spot(col,0,flare),px-sz,py-sz,sz*2,sz*2)
-    }
-    for(let i=0;i<(layer===0?6900:2600);i++){
-     if(i>0&&i%1400===0)yield 0;
-     const theta=random()*T,tint=random(),k=random(),r=(.033+random()**.69*.48);
-     const x=.5+cos(theta)*r,y=.5+sin(theta)*r;
-     const op=(1-smooth((r-.32)/.18))*(.20+.72*k**1.8);
-     const rad=(.73+2.27*k**3+3.6*k**24)*(1+.13*layer);
-     if(op>.01)spr(x*K,y*K,rad,tint<.32?3:tint<.56?0:1,op)
-    }
-    const expanse=layer===2?.38:.285;
-    for(let j=0;j<(layer===0?47:layer===1?19:9);j++){
-      const f=random()*T,l=random()**.56*expanse;
-      const ox=(.5+l*cos(f))*K,oy=(.5+sin(f)*l*.81-l*.19*cos(f))*K;
-      const scale=(.008+.057*random()**2)*K,warm=random()<.44,rot=random()*T;
-      spr(ox,oy,scale*3,warm?3:0,.052);
-      for(let i=0;i<93;i++){
-       const dx=dev()*scale,dy=dev()*.56*scale;
-       const k=random(),col=random()<.68?(warm?3:0):1;
-       spr(ox+cos(rot)*dx-sin(rot)*dy,oy+sin(rot)*dx+cos(rot)*dy,.69+k*k*3,col,.22+k*.49)
-      }
-    }
-    publish(fields,im);yield 0
-  }
-  // Fine spiral knots are built from star samples, with dust between the arms.
-  yield 0;
-  for(let j=0;j<6;j++){
-    const im=document.createElement('canvas');im.width=im.height=144;
-    const a=im.getContext('2d');a.globalCompositeOperation='lighter';a.translate(72,72);a.rotate(random()*3.14);a.scale(1,.28+random()*.61);
-    const dir=random()<.5?-1:1,knot=2+(j%3);
-    for(let i=0;i<2340;i++){
-      const r=(random()**1.3)*63,arm=i%knot,theta=T*arm/knot+dir*4.3*Math.log(1+.034*r)+dev()*.78;
-      const k=random(),c=r<23?3:(i%2?0:1),x=cos(theta)*r,y=sin(theta)*r;
-      const size=.67+k*k*4;
-      a.globalAlpha=(.2+.45*k)*(.98-smooth(r/71));
-      a.drawImage(spot(c,0),x-size,y-size,2*size,2*size)
-    }
-    a.globalAlpha=.7;a.drawImage(spot(3,1),-24,-26,48,52);publish(islands,im);yield 0
-  }
-
- }
- function prepare(opt){
-  const it=atlas(opt);
-  function step(){if(!it.next().done)requestAnimationFrame(step)}
-  requestAnimationFrame(step)
- }
- function haze(im){
-   let n=im.naturalWidth,c=document.createElement('canvas');c.width=c.height=n;
-   const a=c.getContext('2d'),m=n*.5,j=a.createRadialGradient(m,m,0,m,m,m);
-   a.drawImage(im,0,0);a.globalCompositeOperation='destination-in';
-   for(let [r,k] of [[0,1],[.32,.99],[.53,.87],[.68,.52],[.84,.115],[.97,0],[1,0]])j.addColorStop(r,'rgba(0,0,0,'+k+')');
-   a.fillStyle=j;a.fillRect(0,0,n,n);return c
- }
- return ()=>{
-   if(!cache){
-     const load=(key,name)=>{const im=new Image();im.decoding='async';im.onload=()=>{
-       cache[key]=key==='far'?haze(im):im;cache[key+'Start']=performance.now()
-     };im.src=name};
-     cache={far:null,dust:null,fields:[],islands:[],spot:optics79()};prepare(cache);
-     load('far','veil-fb92410d3de9d9.jpg');load('dust','column-b7d87e30615078.webp');
-   }
-   return cache
- }
-})();
- window.warmVolume79=volume79;
  const palettes=[
  ['#bcf9ff','#85bbff','#e2c1ff','#ffd4cd'],['#e7ffff','#87c9f4','#b8b6fa','#76f2ff'],
  ['#bfabff','#8fd9ff','#ffd4fa','#aec3ff'],['#fee8cd','#ffa995','#a8ccff','#ffddfc'],
@@ -162,6 +44,35 @@ const volume79=(()=>{
  ['#cbacff','#88d5ff','#faa9ce','#fff5f6'],['#d4faff','#99beff','#76a3fe','#fefafa']
  ];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ // Only filtered luminance of the hand-rendered emission map. No opaque dust.
+ const wakes80=[];
+ function prepare80(){
+  if(reduced.matches||wakes80.started)return;wakes80.started=true;
+  const mist=new Image();mist.decoding='async';
+  mist.onload=()=>{
+   try{
+    const n=272,a=document.createElement('canvas');a.width=a.height=n;
+    let c=a.getContext('2d',{willReadFrequently:true});
+    c.drawImage(mist,0,0,n,n);
+    let data=c.getImageData(0,0,n,n),v=data.data;
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+     const q=(j*n+i)*4,rad=hypot(i/n-.5,j/n-.5),fade=1-smooth((rad-.26)/.235);
+     v[q+3]=min(255,fade*max(0,(v[q]+2*v[q+1]+v[q+2])*.36-16));
+     v[q]=v[q+1]=v[q+2]=255
+    }
+    c.putImageData(data,0,0);
+    for(const color of ['#78caff','#92f8ea','#ffa2cd','#b09aff','#ffc992']){
+      let b=document.createElement('canvas');b.width=b.height=n;let k=b.getContext('2d');
+      k.drawImage(a,0,0);k.globalCompositeOperation='source-in';k.fillStyle=color;k.fillRect(0,0,n,n);wakes80.push(b)
+    }
+    wakes80.start=performance.now()
+   }catch{}
+  };
+  mist.src='veil-fb92410d3de9d9.jpg'
+ }
+ window.warmTrails80=prepare80;
+
+
  window.carryStars67=function({g,W,H,seeds,mode,score,glow}){
   if(!seeds?.length)throw Error('Missing traces '+mode);
   const {i:id,jitter,spin,axis,curl,wind,lag,lift}=score,C=palettes[id],glyph=window.codeSky.glyph;
@@ -208,6 +119,7 @@ const volume79=(()=>{
     case 4: dy=.25*dy+.12*dev();break;
     case 5: dx=.78*dx+sign*.44;dy*=.66;break;
     case 6: dy=dy*.67-.63;dx*=.88;break;
+    case 7: {const u=theta+.18*band;dx=cos(u)*(.65+.19*band);dy=sin(u)*(.65+.19*band);dz*=.61;break}
     case 8: dx=.42*dx+.2*sign;dy=dy*.8-.29;break;
     case 9: dx=dx*.6+sign*.44;dy=dy*.73;break;
     case 10: dx=.57*dx+.43*cos(band*T/3+.57);dy=.57*dy+.43*sin(band*T/3+.57);break;
@@ -265,131 +177,165 @@ const volume79=(()=>{
     out[1]=focusY+(H*.5-focusY)*surge+up*mag;
     out[2]=mag;out[3]=distance;return out
   }
-// Inherit position and direction at the actual moment of release.
-  // Three shells of suspended dust use different focal distances; none is video.
   const head=[0,0,0,0],tail=[0,0,0,0],units=[1,3,4,7,10,11];
-  const edge=Math.max(W,H),unitScale=min(1.28,max(.82,S/595)),v=volume79();
-  const birthAngle=(id%3===2?-1:1)*(.13+.09*spin)+(jitter-.5)*.6;
-  const {fields,islands,spot}=v,embers=[];
-  const qf=(a,b,c)=>a+(b-a)*c;
-  const pass=(ctx,tex,x,y,r,a)=>{
-   if(a<.004||x<-r||y<-r||x>W+r||y>H+r)return;
-   ctx.globalAlpha=sat(a);ctx.drawImage(tex,x-r,y-r,r*2,r*2)
-  };
-  for(let i=0;i<(W<700?900:1450);i++){
-   const r=.024+.59*random()**.72,theta=T*random(),u=random(),pre=ps[(i*137)%count];
-   embers.push({x:r*cos(theta),y:r*sin(theta),c:i%4===0?3:i%4===1?0:1,l:random(),e:random(),u,
-     size:1.5+5.2*u*u+9.1*u**16,theta,island:i%48===0,seed:pre.p})
+  const plume=document.createElement('canvas');plume.width=plume.height=256;
+  const c=plume.getContext('2d'),grad=c.createRadialGradient(128,128,0,128,128,128);
+  for(const [r,a] of [[0,'#ffffff'],[.08,'#f4fdffff'],[.33,'#bddffff2'],[.6,'#a39affb5'],[.84,'#a4acff45'],[1,'#8a94ff00']])grad.addColorStop(r,a);
+  c.fillStyle=grad;c.fillRect(0,0,256,256);
+  function light(x,y,r,op){
+   if(op<.001||r<=0)return;g.globalAlpha=sat(op);g.drawImage(plume,x-r,y-r,r*2,r*2)
   }
-  const flybys=Array.from({length:88},(_,i)=>{
-    const p=ps[(i*157+31)%count],a=i*2.39996+.45*dev();
-    return {root:p,j:random(),col:i%5===0?3:i%3===1?1:0,x:cos(a),y:sin(a),when:.67+random()*3.47,r:.046+.25*random(),i}
-  });
-  const driftHand=(jitter<.5?1:-1);
-  return function draw(t){
-   if(t<0||t>6.23||reduced.matches)return;
-   const coast=t-peak,after=smooth((coast+.08)/2.62),quiet=1-smooth((coast-1.48)/2.73);
-   const surge=smooth((t-.16)/(peak-.18)),plasma=surge*quiet;
-   // Expand out of a cluster, then coast on the far side of the dust.
-   const lift=smooth((t-.38)/1.53);
-   const x=qf(x0,W*.5,lift)+S*.034*sin(t*1.26+birthAngle)*lift;
-   const y=qf(y0,H*.49,lift)+S*.045*sin(t*1.48)*lift;
-   const r0=edge*(.07+1.0*surge+.31*after),drift=(cos(birthAngle)*S*.128)*after;
-   const amp=smooth((t-.27)/1.27)*quiet;
-   const spaceCloud=(im,diameter,op,angle,dx,dy,solid=false)=>{
-     if(op<.004||!im?.width||im.naturalWidth===0)return;
-     g.save();g.globalCompositeOperation=solid?'source-over':'lighter';g.globalAlpha=sat(op);g.translate(x+dx,y+dy);g.rotate(angle);if(solid)g.scale(driftHand,1);
-     g.drawImage(im,-diameter*.5,-diameter*.5,diameter,diameter);g.restore()
-   };
-   g.save();g.globalCompositeOperation='lighter';
-   const liftCloud=(t*.017+birthAngle),tilt=liftCloud+(id===2?.14:0)*t;
-   const ms=performance.now(),farGate=smooth((ms-(v.farStart||ms))/310),dustGate=smooth((ms-(v.dustStart||ms))/330);
-   if(amp>.002){
-     // Existing background recedes, leaving dark gaps in the new field.
-     g.globalCompositeOperation='source-over';g.fillStyle='#030616';g.globalAlpha=.73*amp;g.fillRect(0,0,W,H);
-     g.globalCompositeOperation='lighter';
-     spaceCloud(v.far,r0*1.45,farGate*.70*amp,tilt,-drift*.35,-.11*drift);
-     spaceCloud(fields[0],r0*1.31,amp*.98*smooth((t-.34)/.29),tilt*.46,-drift*.22,-.05*drift);
-     spaceCloud(v.far,r0*(1.14+.17*after),amp*.23*farGate,-.54*tilt+1.24,drift*.34,-.22*drift);
-     spaceCloud(fields[1],r0*(1.02+.34*after),.89*amp*smooth((t-.41)/.27),birthAngle+.062*t*spin+.029*t,drift*.3,-drift*.54);
-     spaceCloud(v.dust,r0*(1.01+.26*after),.64*amp*dustGate*smooth((t-.445)/.27),tilt+.07*after+.28,drift*.32,drift*.18,true);
-     spaceCloud(fields[2],r0*(1.16+.59*after),.93*amp*smooth((t-.49)/.26),tilt+.13*after,drift*.56,-.33*drift);
-     // Stars continue past the eye at different speeds, even after the flash.
-     for(let j=0;j<embers.length;j++){
-       const p=embers[j],d=1.32+p.l*.36-after*(.28+p.e*.61),q=1/d;
-       const rr=(.16+1.35*surge)*edge*q;
-       const h=.05*t*p.l+birthAngle+p.e*.14*after;
-       const px=x+(p.x*cos(h)-p.y*sin(h))*rr+drift*(q-.48)+(p.seed.x-focusX)*(1-surge);
-       const py=y+(p.y*cos(h)+p.x*sin(h))*rr-drift*(q-.64)*.72+(p.seed.y-focusY)*(1-surge);
-       if(px< -62||px>W+62||py< -62||py>H+62)continue;
-       const lum=amp*(.75+.23*sin(t*(1.26+p.l*3.5)+p.theta))*(.76+.34*p.u);
-       if(p.island&&islands.length===6){
-         pass(g,islands[(j/48)%6],px,py,edge*(.009+.025*p.l)*q,lum*.85);continue
-       }
-       const r=unitScale*p.size*q*.95;
-       pass(g,spot(p.c,0),px,py,r,lum);
-       if(p.u>.868){
-        pass(g,spot(p.c,0,1),px,py,r*3.38,lum*.93);
-        pass(g,spot(p.c,1),px,py,r*3.3,lum*.20)
-       }
-     }
-   }
-   // The donor tracks are the physical points sampled from the action canvas.
-   const sceneFade=(1-smooth((t-1.05)/1.26));
-   for(let i=0;i<ps.length;i++){
-     const p=ps[i],age=t-(p.split??p.delay);
-     if((age<0&&!p.main)||t>p.life)continue;
-     const [px,py,zoom,dist]=project(p,t,head);
-     if(px<-90||py<-90||px>W+90||py>H+90||dist<.097)continue;
-     const awake=p.main?1:smooth(age/.32),u=smooth(t/.72),fog=smooth((zoom-1.8)/4.6),F=1-fog;
-     const alpha=awake*(1-smooth((t-p.life+1.46)/1.46))*p.strength*
-       (1-u+u*(.61+.39*min(1.8,zoom)))*(.31+.69*sceneFade)*smooth((dist-.10)/.18);
-     if(alpha<.013)continue;
-     const rad=unitScale*min(14,((p.p.r||.9)*(1-u)+p.size*u)*zoom**.92);
-     const col=p.ramp?p.ramp[Math.round(31*smooth((t-.06-.23*p.j)/.57))]:p.c;
-     const tint=i%9===0?3:i%7===0?2:i%4===0?1:0;
-     const size=rad*(3.78+3.1*fog);
-     if(t>.055&&alpha>.12&&p.long){
-       const len=min(p.root?age:t,.046*(.5+.35*surge));
-       const [tx,ty]=project(p,t-len,tail);
-       const length=hypot(px-tx,py-ty);
-       if(length>2&&length<S*.14)for(let k=3;k>0;k--)pass(g,spot(tint,1),px+(tx-px)*k*.30,py+(ty-py)*k*.30,size*(1-.07*k),alpha*(.3-.061*k))
-     }
-     if(p.digit&&zoom>.71&&zoom<2.2&&i%5===0){
-       glyph(g,p.i&1,px,py,(5.4+2.5*p.j)*zoom,alpha*F,units[p.i%6],.17*sin(p.a+t))
-     }else if(fog<.30){
-       g.fillStyle=col;g.globalAlpha=sat(alpha*F);g.fillRect(px-.43*rad,py-.43*rad,rad*.86,rad*.86)
-     }
-     pass(g,spot(tint,Math.round(fog*4)),px,py,size,alpha*(.85-.41*fog));
-     if(p.star&&rad>1)pass(g,spot(tint,0,1),px,py,size*2.25,alpha*F*.78)
-   }
-   // Near-field transits. Each departure is born on the gesture, never on a screen edge.
-   for(const p of flybys){
-     const a=(t-p.when)*1.36;
-     if(a<=0||a>=1.24)continue;
-     const z=1.27-a,l=smooth(a/.56),k=1/z,w=smooth((k-1.08)/4.1);
-     const sx=p.root.p,px=x+(sx.x-focusX)*(1-l)+S*(p.x*p.r*l*k+.045*a);
-     const py=y+(sx.y-focusY)*(1-l)+S*p.y*p.r*l*k;
-     const opacity=quiet*smooth(a/.35)*smooth(z/.15)*(.55+.44*p.j);
-     const r=unitScale*(3.5+5.5*p.j)*k**.88;
-     if(islands.length===6&&p.i%8===2){pass(g,islands[p.i%6],px,py,r*2.1,opacity*.69);continue}
-     pass(g,spot(p.col,Math.round(w*4)),px,py,r,opacity*(1-.57*w));
-     pass(g,spot(p.col,2),px,py,r*3.68,.13*opacity);
-     if(w<.5)pass(g,spot(p.col,0,1),px,py,r*2,opacity*(.64-1.25*w))
-   }
-   // A single short exposure; the mass of stars remains visible before and after it.
-   const exposure=smooth((coast+.57)/.57)*(1-smooth((coast-.035)/.72));
-   if(exposure>.001){
-    const radius=D*(.20+2.02*exposure);
-    glow(x,y,radius,'#edf5ff',.6*exposure);
-    for(let i=0;i<10;i++){
-     const p=ps[Math.floor(i*count/10)];
-     project(p,t,head);let [u,b]=head;
-     const sx=qf(x,u,min(.5,S*.20/(Math.abs(u-x)+1)));
-     const sy=qf(y,b,min(.5,S*.20/(Math.abs(b-y)+1)));
-     glow(sx,sy,radius*.88,p.c,.12*exposure)
+  // The original sparks remain the only emitters. Sample them in their own
+  // coordinate frame so that a raised or swinging talisman keeps its origin.
+  const facets=[[0,3,2],[1,0,3],[3,2,0],[4,2,0],[0,3,1],[1,0,4],[4,0,2],[2,3,4],[1,4,3],[2,4,0],[3,0,2],[0,1,3]][id];
+  const scoreInk=[[3,7,6],[3,11,2],[8,7,13],[10,6,7],[4,7,8],[9,13,11],[10,6,3],[8,6,10],[9,10,7],[6,10,13],[7,8,11],[11,2,3]][id];
+  const trace=[0,0,0,0];
+  function afterAir(t){
+    if(!wakes80.length||t<.16||t>4.7)return;
+    const warm=smooth((performance.now()-wakes80.start)/320);
+    for(let j=0;j<6;j++){
+     const q=ps[((j*167+73)*(mode+1))%count];
+     const age=t-.16-q.delay*.62-j*.033;
+     const a=.128*smooth(age/.99)*(1-smooth((age-1.68)/1.83))*warm;
+     if(a<.003)continue;
+     project(q,.32*t,trace);if(trace[3]<.26)continue;
+     const zoom=min(1.23,trace[2]),w=S*zoom*(.42+.12*(j%4)+.11*age);
+     g.save();g.translate(trace[0],trace[1]);g.rotate(q.a+q.phase*t*.13);g.globalAlpha=a;
+     g.drawImage(wakes80[facets[j%3]],-.69*w,-.37*w,1.38*w,.74*w);g.restore()
     }
-    g.fillStyle='#ecf6ff';g.globalAlpha=.91*exposure**5;g.fillRect(0,0,W,H)
+  }
+  function numbers(t){
+   if(t<.14||t>4.65)return;
+   let opacity=smooth((t-.14)/.42)*(1-smooth((t-2.88)/1.68));
+   // Different depths and times of flight are inherited from the actual trails.
+   for(let i=0;i<72;i++){
+    const p=ps[(i*107+11)%ps.length],lag=.14+(i%4)*.131;
+    const age=t*(.49+.24*p.k)-lag;
+    if(age<.02)continue;
+    const [x,y,zoom,d]=project(p,age,trace);
+    if(d<.11||x< -33||x>W+33||y< -33||y>H+33)continue;
+    const m=max(abs(x/W-.5),abs(y/H-.5)),lift=smooth((m-.09)/.21);
+    const a=opacity*lift*smooth(age/.29)*smooth((d-.13)/.32)*(.48+.48*p.m);
+    if(a<.025)continue;
+    const size=min(35,(9+5*p.b)*(.76+lift*.33)*zoom**.8)*dpr;
+    glyph(g,(i+id)&1,x,y,size,a,scoreInk[i%3],.25*sin(p.a+age))
+   }
+  }
+  // Shift the ignition along the local flight time for each score. The first
+  // firework deliberately uses its pre-nebula timing, exposure and palette.
+  function rhythm(p,t){
+   const d=t-peak;
+   switch(id){
+    case 0:return 1;
+    case 1:return .39+.21*cos(3*d+2*p.k);
+    case 2:return .35+.21*sin(3*d+p.a);
+    case 3:return .38+.29*p.j;
+    case 4:return .28+.11*cos(p.a+3*d);
+    case 5:return .22+.36*p.m;
+    case 6:return .37+.21*p.b;
+    case 7:return .43+.3*(.5+.5*cos(p.i%3*2.1+6*d));
+    case 8:return .39+.22*p.z;
+    case 9:return .27+.22*smooth(.5+p.sign*d);
+    case 10:return .29+.42*(.5+.5*cos(9*d+3*p.b));
+    default:return .53+.19*p.m
+   }
+  }
+
+  return function draw(t){
+   if(t<0||t>5.8||reduced.matches)return;
+
+   const power=smooth((t-.18)/.97)*(1-smooth((t-peak+.11)/1.62));
+   const width=[1,.73,.74,.66,.59,.72,.61,.82,.77,.68,.92,.65][id];
+   const flash=smooth((t-peak+.46*width)/(.46*width))*(1-smooth((t-peak-.065*width)/(.94*width)));
+   g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
+
+   afterAir(t);
+   const haze=power*(1-.77*flash);
+   for(let i=0;i<ps.length;i++){
+    const p=ps[i],age=t-(p.split??p.delay);
+    if((age<0&&!p.main)||t>p.life)continue;
+    const [px,py,zoom,dist]=project(p,t,head);
+    if(px< -70||py< -70||px>W+70||py>H+70||dist<.075)continue;
+    const u=smooth(t/.69),awake=p.main?1:smooth(age/.31);
+    const focus=smooth((dist-.078)/.23);
+    const flick=.78+.22*sin(p.a+t*(2+6*p.k));
+    const alpha=awake*(1-smooth((t-p.life+1.46)/1.46))*p.strength*
+      ((1-u)+u*(.59+.51*zoom)*flick)*smooth((dist-.08)/.12);
+    if(alpha<.01)continue;
+    const size=dpr*min(11,((p.p.r||1)*(1-u)+p.size*u)*zoom**.89);
+    const near=zoom>1.57;
+    const col=p.ramp?p.ramp[Math.round(31*smooth((t-.06-.23*p.j)/.57))]:p.c;
+    if((near||p.long||p.main)&&t>.02){
+     // Fit a continuous arc to the same fragment at three instants. Limit the
+     // exposure of fast near particles before projection makes a long chord.
+     let span=min(p.root?age:t,p.lag*(.46+.28*power+.19*min(2,zoom)));
+     project(p,t-span,tail);
+     let dx=tail[0]-px,dy=tail[1]-py,L=hypot(dx,dy);
+     const limit=S*(.069+.105*p.j)*(p.long?1.13:.91);
+     if(L>limit){
+      span*=limit/L;project(p,t-span,tail);
+      dx=tail[0]-px;dy=tail[1]-py;L=hypot(dx,dy);
+     }
+     if(L>.75&&tail[3]>.115&&L<limit*1.65){
+      const settle=smooth((L-1)/21)*smooth((t-.08)/.56);
+      const breeze=settle*(.089+.175*p.m)*(p.j>.51?-1:1)*(.78+.22*sin(p.a+1.94*t));
+      const gravity=L*settle*(.029+.091*p.b);
+      project(p,t-span*.5,tail);
+      // The dispersed tip moves in the local crosswind, leaving the head tangent intact.
+      const ux=2*(tail[0]-px)-.5*dx,uy=2*(tail[1]-py)-.5*dy;
+      const ex=dx-breeze*dy,ey=dy+breeze*dx+gravity;
+      const A=ex-2*ux,B=ey-2*uy;
+      const N=L<7?2:near||L>33?7:4;
+      const opacity=sat(alpha)*focus*(.58+.25*power)*smooth(L/4.3);
+      let x=px,y=py;
+      g.strokeStyle=col;
+      for(let k=1;k<=N;k++){
+       const u=k/N,tick=(k-1)/N,lag=(k-.51)/N,fade=(1-lag)*(1-lag)*(1+.69*lag);
+       const tx=px+u*(2*ux+A*u),ty=py+u*(2*uy+B*u);
+       const hx=x+(ux+A*tick)/N,hy=y+(uy+B*tick)/N;
+       const a=opacity*fade;
+       // Haze widens while the core loses contrast. No bright pointed end.
+       const rad=min(5.1,.54+size*.87);
+       g.lineWidth=rad*(1-.38*lag+.71*lag*lag);
+       g.globalAlpha=a*.77;
+       g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(hx,hy,tx,ty);g.stroke();
+       if((near||p.long)&&L>7){
+        g.lineWidth=rad*(2.5+2.71*lag);
+        g.globalAlpha=a*.12;g.stroke();
+        if(near&&k%2===1)glow(tx,ty,size*(4.7+5*lag),col,a*.27);
+       }
+       x=tx;y=ty
+      }
+     }
+    }
+
+    const radius=3.1+size*(near?7.2:4.85);
+    if(p.i%3===0||near||p.star)glow(px,py,radius,col,alpha*.68);
+    if(near)glow(px,py,radius*2.37,col,alpha*(.13+.18*(1-focus)));
+    if(p.i%37===0&&haze>.01)glow(px,py,min(.44*S,11*radius),col,haze*.34);
+    if(p.digit&&zoom>.71&&zoom<3.35){
+     glyph(g,p.i&1,px,py,(5.9+3*p.j)*zoom,alpha*focus,units[p.i%6],.19*sin(p.a+t))
+    }else{
+     g.fillStyle=p.i%4?col:'#f5ffff';g.globalAlpha=sat(alpha*focus);
+     g.fillRect(px-size*.5,py-size*.5,size,size)
+    }
+    if(p.star&&size>.94){
+      g.save();g.translate(px,py);g.rotate(.13*axis);g.scale(1,.052);
+      glow(0,0,13*size,col,alpha*focus*.89);g.scale(.033,19);glow(0,0,10*size,'#ffffff',alpha*focus*.72);g.restore()
+    }
+   }
+   numbers(t);
+   // One continuous exposure expands out of this moving cloud. No separate screen layer.
+   if(power>.001){
+    // Every luminous volume follows one of the ejected fragments. No fixed flare.
+    for(let i=0;i<22;i++){
+      const q=ps[Math.floor(i*count/22)];
+      project(q,t,head);
+      const [px,py,zoom,dist]=head;
+      if(dist<.18||px<-D||px>W+D||py<-D||py>H+D)continue;
+      const coverage=.85+min(1.65,zoom)*.24;
+      light(px,py,D*(.06+.28*power+flash*2.3)*coverage,(.049*power+.245*flash)*min(1.25,zoom)*rhythm(q,t));
+    }
    }
    g.restore()
   }

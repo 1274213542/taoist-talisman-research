@@ -32,7 +32,7 @@
   let n=+jp();
   for(let a of links){
    let id=a.dataset.dest72,v=options[id],name=a.parentNode===choices&&v[2+n]||v[n];
-   let url=new URL('../',location.href);url.searchParams.set('wishRoute72',id);url.searchParams.set('lang72',n?'ja':'zh');a.href=url.href;
+   let url=new URL('../universe.html',location.href);url.searchParams.set('wishRoute72',id);url.searchParams.set('lang72',n?'ja':'zh');a.href=url.href;
    if(a===search)a.setAttribute('aria-label',name);else a.textContent=name
   }
   menu.setAttribute('aria-label',t('打开目录','メニューを開く'));close.setAttribute('aria-label',t('关闭目录','メニューを閉じる'));
