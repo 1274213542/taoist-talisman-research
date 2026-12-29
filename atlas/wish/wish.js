@@ -54,7 +54,7 @@ function navTo(view,data={},replace=false){
 }
 function rewind(){if(st.view==='start')return;history.back()}
 function remember(){history.replaceState({...history.state,alts72:st.alts72,k:st.k,method:st.method},'')}
-function chooseRow(x,via){navTo('gallery',{group:rows[x].group,row:x,k:0,via,hint81:window.wishTone81(x,via==='write'?st.typed:'')})}
+function chooseRow(x,via){navTo('gallery',{group:rows[x].group,row:x,k:0,via,hint81:window.wishTone81(x,via==='write'?st.typed:'',st.view==='clarify')})}
 const cache=new Map();
 async function ink(n){
  if(cache.has(n))return cache.get(n);

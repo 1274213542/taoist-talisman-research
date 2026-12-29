@@ -642,19 +642,61 @@ function scores(W,H,X,Y){
   }
  }))
 })()
+ ,{id:'sakura-fall',name:'樱花瀑',duration:13.4,palette:['#f1bcca','#94b8ed','#ffe7e0','#c6c7f7'],
+ path(p,t,o){
+   // Lanes ride the raised lip of the shell. A droplet breaks into a
+   // short chain of separate petals. The front chain crosses the lens.
+   const lead=p.i<168,col=p.i%29,beam=sin(col*14.79+4.7),wide=cos(col*3.86);
+   const arc=lead?.098:((col+.38+.49*beam)/29-.5)*1.035;
+   const top=.294-.118*arc-.36*arc*arc;
+   const depth=.82+.37*wide+.68*p.d**3;
+   const lag=.36*p.a+.64*p.a**3,batch=p.i%3,canopy=!lead&&p.i%5===0;
+   const when=lead?.373+.087*p.a+.007*p.e: .165+.07*(1+beam)+.072*lag+.145*batch;
+   const age=max(0,t-when),fallTime=lead?.25:.29+.043*wide+.15*batch;
+   const h=age/fallTime,y=h*h*(1.02+.025*p.d);
+   const lift=1-(1-sat((t-.003-.018*p.b)/.22))**1.5;
+   const spread=smooth((t-.018)/.108)*(1-smooth((t-.14)/.165));
+   const radius=spread*(.106+.335*p.j)*(.75+.24*cos(25*arc+4*p.c));
+   const angle=T*p.d+.49*(p.j-.5)+.272*sin(t*8+p.c*13);
+   const bend=lead?-.061*smooth(h/.83):.011*sin(31*arc+4*h);
+   const lens=lead?smooth((t-.426-.016*p.b)/.173):0;
+   const breeze=bend+(p.c-.5)*(.011+.03*p.e**2)*(.38+.72*h)+.003*sin(5*h+p.f*9);
+   const gather=smooth((t-.129)/.156);
+   const dx=arc*W*(.12+.88*gather)+S*radius*cos(angle);
+   const dy=top*H-Y+.93*S*radius*sin(angle)+(p.f-.5)*S*(.008+.015*p.e**2);
+   const tide=sin(4*h+6*arc)*S*.032*h*(lead?.18:1);
+   const near=lead?W*lens**2*(.57+.85*p.e)*(p.f-.5):0;
+   const afloat=canopy?(1-smooth((t-.406)/.30)):0;
+   o.x=X+lift*(W*.5-X+dx+S*breeze)+tide+near
+        +W*(p.a-.5)*.062*(1-smooth(h/.53))*lift;
+   if(canopy)o.x+=S*.21*afloat*(p.b-.5)*lift;
+   o.y=Y+lift*dy+H*y*(1-afloat);
+   o.depth=lead?1.15+4*lens:depth*(1.13+.61*smooth(h));
+   o.s=(.76+.91*p.f**2)*(1+.87*spread+.29*smooth(h));
+   o.c=p.j<.36?0:p.j<.61?1:p.j<.86?2:3;
+   o.a=(.52+.46*p.e)*(.85+.15*sin(t*64+p.c*27))*(1-.67*afloat*lift);
+   o.trail=(.011+.019*p.j)*(lead?1.17:.69)+spread*.039
+ }}
+
+
  ].map((s,i)=>({...s,i}));
 }
 window.scoreList81=scores;
 // Local palette hints only. A new wish still has the full deck.
-window.wishTone81=(row,words='')=>{
+// Codex · 2026-12-30. Use the wish, then the chosen topic. Store only a tone key.
+window.wishTone81=(row,words='',confirmed=false)=>{
  const s=String(words||'').normalize('NFKC').toLowerCase();
  if(/欺凌|霸凌|家暴|骚扰|騷擾|虐待|別れ|分手|失恋|失戀|离婚|離婚|去小人|远离|遠離|いじめ|ハラスメント|abuse|break[ -]?up/.test(s))return 'none';
- if(/和睦|和好|相爱|和谐|和諧|团圆|團圓|仲良|円満|仲直り|和解|親睦|harmony/.test(s))return 'home';
+ if(confirmed)return window.wishTone81(row);
+ const kin=/家宅|家人|宝宝|寶寶|お母さん|お父さん|一家平安|全家|一家人|家族|家庭|家内|亲人|親人|亲情|親情|父母|父亲|父親|母亲|母親|爸|妈|媽|爹娘|双亲|雙親|両親|親子|親孝行|家里人|家裡人|実家|親戚|爷爷|奶奶|外公|外婆|祖父|祖母|姥姥|姥爷|子女|孩子|儿子|兒子|女儿|女兒|子供|子ども|息子|娘|兄弟|姐妹|姉妹|姐姐|哥哥|妹妹|弟弟|夫妇|夫婦|夫妻|丈夫|妻子|老公|老婆|家眷|大切な人|\b(family|parents?|mother|father|mum|mom|dad|grandparents?|siblings?|brother|sister|son|daughter|kids?|children|wife|husband)\b/.test(s);
+ // A family member can be the subject of an exam or a job wish. A job can
+ // just be context for the wish to come home. Specific purposes take priority.
+ if(/和睦|和好|相爱|和谐|和諧|团圆|團圓|团聚|團聚|阖家|闔家|仲良|円満|仲直り|和解|親睦|家族団らん|帰省|harmony|reunion/.test(s)||
+    (kin&&/陪|相聚|回家|相伴|平安|安康|健康|安心|幸福|見守|一緒に過ご|会いたい|元気|無事|time with|see my|healthy|safe\b/.test(s)))return 'home';
  if(/恋爱|戀愛|恋人|爱情|愛情|姻缘|姻緣|良缘|良縁|恋愛|好きな人|両思い|結婚|结婚|脱单|桃花|romance|\blove\b/.test(s))return 'affection';
- if(/工作|面试|面試|求职|求職|事业|事業|就活|転職|就職|面接|仕事|学业|学業|学習|学习|考试|考試|合格|職場|career|\bjob\b/.test(s))return 'cool';
- if(/家宅|家人|全家|一家|家族|家庭|家内|family/.test(s))return 'home';
- if(row===5||row===7)return 'home';
- return [0,1,2,3].includes(row)?'cool':'none'
+ if(/生意|签单|收入|积蓄|積蓄|貯金|商売|工作|面试|面試|求职|求職|就职|入职|职位|職位|事业|事業|加薪|升职|升職|晋升|晉升|项目|項目|业绩|業績|签约|簽約|创业|創業|实习|實習|就活|転職|就職|面接|仕事|昇進|昇給|内定|職場|プロジェクト|学业|学業|学習|学习|學習|考试|考試|考研|考上|升学|升學|录取|錄取|成绩|成績|论文|論文|答辩|答辯|研究発表|合格|受験|試験|入試|勉強|進学|理性|客观|客觀|\b(career|job|work|interview|promotion|project|business|exam|exams|study|studies|graduation|offer)\b/.test(s))return 'cool';
+ if(kin||[5,7,22,23,24].includes(row))return 'home';
+ return [0,1,2,3,9,10].includes(row)?'cool':'none'
 };
 function accents(tone){
  const heart=Math.random()<(tone==='affection'?.34:tone==='home'?.22:0);
@@ -682,14 +724,43 @@ function mote(p,u,o,W,H,phase){
 
 // Codex · 2026-12-30. Cache two optically thin layers for the life of this sky.
 // Turbulence breaks up each lane into knots, with warm pinpoints and blue shadows.
-function cirrus(width,height,seed,near,tint){
+
+// Resolve by score, never by shuffle position. A replay keeps its colour.
+// Each family has an ink, a shadow, a high light, a neighbour and a lens tint.
+const colour89=[
+ ['violet',[2,5,13,19,23,34,38,44],['#c6b2f1','#9d94dd','#e6cff6','#aea6f0'],[194,174,226]],
+ ['moon',[1,6,9,11,18,27,37,42],['#9acaf2','#7f9edb','#cce2ff','#9db8eb'],[150,192,226]],
+ ['jade',[4,8,10,16,25,33,36,41],['#9dded2','#73bfb9','#caeee3','#92cbdb'],[147,207,194]],
+ ['champagne',[3,12,17,21,24,29,31,40],['#f0d395','#deaf79','#faeac4','#e3c68b'],[228,202,149]],
+ ['apricot',[7,14,22,26,28,39,45],['#f1b899','#dd9c87','#ffdec5','#ecc09e'],[232,177,149]],
+ ['sakura',[15,20,30,32,35,43,46],['#edb2c6','#d899b2','#f4cddd','#dfb1c7'],[224,168,191]]
+];
+const lookup89=new Map(colour89.flatMap(row=>row[1].map(n=>[n,row])));
+const rgb89=c=>c.slice(1).match(/../g).map(k=>parseInt(k,16));
+function glaze89(c,d,r){
+ const v=rgb89(d);
+ return '#'+rgb89(c).map((x,i)=>Math.round(mix(x,v[i],r)).toString(16).padStart(2,'0')).join('')
+}
+function theme89(id,i,inks,grade){
+ const row=colour89[grade]||lookup89.get(i+1);
+ // The falling stream has its own rose-and-moon cascade and warm pearl close-up.
+ if(!row||id==='sakura-fall')return null;
+ const [name,,base,lens]=row;
+ const palette=base.map((c,j)=>glaze89(c,inks[j],j===3?.25:.11));
+ const shine=[base[2],base[0],glaze89(base[0],'#a8cefa',.28),base[3],base[2]];
+ return {name,lens,palette,shine}
+}
+
+
+function cirrus(width,height,seed,near,tint,tone){
  const a=document.createElement('canvas'),long=near?728:562;
  const d=long/max(width,height),w=a.width=Math.ceil(width*d),h=a.height=Math.ceil(height*d);
  const g=a.getContext('2d'),m=min(w,h);
  let n=seed>>>0;
  const random=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
  const bell=()=>random()+random()+random()-1.5;
- const c=['#7caafb','#90dfec','#ab90f6','#f6a3c6','#ffc88f','#ffebc0'];
+ const sky=['#7caafb','#90dfec','#ab90f6','#f6a3c6','#ffc88f','#ffebc0'];
+ const c=tone?sky.map((v,i)=>glaze89(v,tone.palette[i%4],.63)):sky;
  const star=c.map(k=>sprite(k,false));
  const phase=T*random(),turn=2.2+random()*2,sign=random()<.5?-1:1;
  const broad=random()*.16+.20;
@@ -725,9 +796,9 @@ function cirrus(width,height,seed,near,tint){
  }
  return a
 }
-function chroma(W,H,score){
+function chroma(W,H,score,tone){
  const phase=score.i*.598+(score.jitter??.47)*T,seed=Math.floor(phase*9757433);
- const far=cirrus(W,H,seed,false,score.tint),near=cirrus(W,H,seed+937771,true,score.tint);
+ const far=cirrus(W,H,seed,false,score.tint,tone),near=cirrus(W,H,seed+937771,true,score.tint,tone);
  return (g,t,light)=>{
   if(light<.003)return;
   g.save();g.globalCompositeOperation='screen';
@@ -754,16 +825,38 @@ window.stellarMotion=(layer,mode)=>{
  let deck=memory;
  try{deck=JSON.parse(localStorage.getItem(key))||memory}catch{}
  let bag=deck.bag;
+ if(Array.isArray(bag)&&bag.length&&deck.size==null&&!bag.includes(45))bag=[...bag,45];
  if(!Array.isArray(bag)||!bag.length||bag.some(i=>!Number.isInteger(i)||!catalog[i])||new Set(bag).size!==bag.length)bag=catalog.map(s=>s.i);
  const first=[0,14,18,9,28,2,33,23,36][mode];
  let pool=bag.filter(i=>Math.floor(i/9)!==Math.floor(deck.last/9));
  if(!pool.length)pool=bag;
  const used=Array.isArray(deck.used)?deck.used:[];
- const i=pool.includes(first)&&!used.includes(mode)?first:pool[Math.floor(Math.random()*pool.length)];
- memory={bag:bag.filter(j=>j!==i),used:[...new Set(used.concat(mode))],last:i};
+ const warm=layer.wishTone81==='home'||layer.wishTone81==='affection';
+ const directed=warm||layer.wishTone81==='cool';
+ let grade89;
+ if(directed){
+  // Keep the full non-repeating deck and each numbered composition intact.
+  // When both temperatures are available, let one in five contrast.
+  const favour=Math.random()<.8?warm:!warm;
+  const preferred=bag.filter(j=>['champagne','apricot','sakura'].includes(lookup89.get(j+1)[0])===favour);
+  if(preferred.length){
+   const varied=preferred.filter(j=>Math.floor(j/9)!==Math.floor(deck.last/9));
+   pool=varied.length?varied:preferred;
+  }else{
+   // This side of the deck is spent. Recolour a remaining trajectory,
+   // keeping the hand-tuned falling petals in their natural palette.
+   const flexible=pool.filter(j=>catalog[j].id!=='sakura-fall');
+   if(flexible.length){
+    pool=flexible;
+    grade89=(favour?3:0)+Math.floor(Math.random()*3);
+   }
+  }
+ }
+ const i=!directed&&pool.includes(first)&&!used.includes(mode)?first:pool[Math.floor(Math.random()*pool.length)];
+ memory={size:catalog.length,bag:bag.filter(j=>j!==i),used:[...new Set(used.concat(mode))],last:i};
  try{localStorage.setItem(key,JSON.stringify(memory))}catch{}
  layer.dataset.coda=catalog[i].id;
- const choice={mode,i,id:catalog[i].id,jitter:Math.random(),...accents(layer.wishTone81)};
+ const choice={mode,i,grade89,id:catalog[i].id,jitter:Math.random(),...accents(layer.wishTone81)};
  if(layer.id==='finish'&&layer.isConnected&&history.state?.rite65){
   try{history.replaceState({...history.state,sky81:choice},'')}catch{}
  }
@@ -796,29 +889,33 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
  if(!sources.length)sources=[{x:W*.5,y:H*.5}];
  const mean=(prop,s)=>min(.8*s,max(.2*s,sources.reduce((u,v)=>u+v[prop],0)/sources.length));
  const X=mean('x',W),Y=mean('y',H);
- const {duration,path,palette,flight}=scores(W,H,X,Y)[score.i];
+ const {duration,path,palette:inks89,flight}=scores(W,H,X,Y)[score.i];
+ const tone89=theme89(score.id,score.i,inks89,score.grade89),palette=tone89?.palette||inks89;
+ const lens89=tone89?.lens||[191,187,199];
  const vapour86=['tide-borealis','tide-caustic','orb-loft','bloom-skygarden','dust-corridor','quiet-arrival'].includes(score.id);
- const dust=chroma(W,H,score);
- const glints=['#ffa9c5','#ffdfb4','#b6efff','#ceabff','#90fde2'].map(c=>sprite(c,false));
+ const dust=chroma(W,H,score,tone89);
+ const glints=(tone89?.shine||['#ffa9c5','#ffdfb4','#b6efff','#ceabff','#90fde2']).map(c=>sprite(c,false));
  const sprites=palette.map(c=>sprite(c,false)),mists=palette.map(c=>sprite(c,true));
  const calm83=palette.map(c=>sprite(c,false,true)),hues83=palette.map(pigment83);
- const gleam83=['#eecdc9','#f0d8b7','#bbe8f1','#cdc5e4','#b6dedf'].map(c=>sprite(c,false,true));
+ const gleam83=(tone89?.shine||['#eecdc9','#f0d8b7','#bbe8f1','#cdc5e4','#b6dedf']).map(c=>sprite(c,false,true));
  const wisps83=palette.map(c=>sprite(c,true,true));
  const points=Array.from({length:count},(_,i)=>{
   const v=sources[i<sources.length?Math.floor(i*sources.length/min(sources.length,count)):Math.floor(rand()*sources.length)];
   return {i,u:i/count,a:rand(),b:rand(),c:rand(),d:rand(),e:rand(),f:rand(),j:rand(),x:v.x,y:v.y,
    vx:max(-S,min(S,v.vx||0)),vy:max(-S,min(S,v.vy||0)),intensity:min(1,v.intensity||.68),bit:v.bit??(i&1),child83:i>=sources.length,warm83:v.shade==="#ffb096"}
  });
- const o={},tail={},color=['#b5dbf6','#eed6ef','#b5e2e6','#f9ddb7'];
+ const o={},tail={},color=tone89?palette:['#b5dbf6','#eed6ef','#b5e2e6','#f9ddb7'];
  // At the fork each daughter inherits a point on the moving plate, including its
  // velocity. Keep the pigment until the star opens. Neither a centre nor a new
  // emitter is introduced at the cut.
  const layer83=g.canvas.closest('#finish')||g.canvas.parentElement;
  const local83=mode===4?'#cbe9f8':mode===2?'#b5e3ec':mode===0?'#acd4f9':'#c1e5f7';
  const young83=[sprite(local83,false),sprite('#efae9c',false)];
+ const trail89=tone89?[palette,hues83].map(set=>[local83,'#efae9c'].map(c=>set.map(k=>
+   Array.from({length:32},(_,step)=>glaze89(c,k,step/31))))):null;
  const hue83=score.i*2.399963;
  const phase83=duration*(.504+.018*cos(hue83));
- const lanes83=[.105,.22,.37,.16,.46];
+ const lanes83=[.105,.22,.37,.16,.46,.09];
  const fan83=lanes83[Math.floor(score.i/9)]*(score.i%2?1:-1);
  let fresh83=true,stamp83=-1;
  // Recompute from the same phase on seeking, resizing, and switching grades.
@@ -841,12 +938,12 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
   .655,.64,.54,.679,.69,.632,.602,.634,.638,
   .666,.567,.612,.665,.651,.565,.635,.62,.511,
   .624,.629,.586,.69,.642,.654,.637,.668,.665,
-  .49,.47,.46,.596,.483,.72,.604,.493,.486
+  .49,.47,.46,.596,.483,.72,.604,.493,.486,.57
  ][score.i];
  const s87=score.i,pass87=phase83+.21;
  const out87=[3,13,21,34].includes(s87);
  const long87=s87===6||s87===7;
- const lane87=[.38,-.26,.61,-.47,.30][Math.floor(s87/9)];
+ const lane87=[.38,-.26,.61,-.47,.30,-.15][Math.floor(s87/9)];
  const lensNow87=(p,x)=>{
    const pr=sat((x+2.31-.49*p.e)/(2.49-.49*p.e));
    const lean=pr*pr*pr*(1+.24*pr);
@@ -967,6 +1064,90 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
    return {w,h,n,k,ctx,pix,sheet,jets,film:new Float32Array(n*4)}
  }
 
+
+ // Compute each grain's near-camera blur in a small buffer. The original
+ // coordinates drive the moving front AND the trailing edge, even on seek.
+ const cascade89=score.id==='sakura-fall';
+ let retina89;
+ function fall89(t){
+   if(t<.409||t>.956)return;
+   const k=176/max(W,H),w=Math.ceil(W*k),h=Math.ceil(H*k),n=w*h;
+   if(!retina89){
+     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+     const c=canvas.getContext('2d'),pix=c.createImageData(w,h);
+     retina89={c,canvas,pix,grain:new Float32Array(n),hue:new Float32Array(n)}
+   }
+   const {c,canvas,pix,grain,hue}=retina89;
+   grain.fill(0);hue.fill(0);
+   let count=0;
+   for(let j=0;j<168;j+=2){
+     const p=points[j];path(p,t,o);
+     const z=smooth((t-.457-.029*p.a-.019*p.f)/.114);
+     const amp=(.26+.74*z*z)*(.55+.78*p.e);
+     if(amp<.003)continue;
+     const ix=k*o.x,iy=k*o.y;
+     const rx=w*(.45+.35*p.c)*(.005+z**3.34);
+     const ry=h*(1.22+.36*p.j)*(.004+z**4.1);
+     const x0=max(0,Math.floor(ix-rx)),x1=min(w,Math.ceil(ix+rx));
+     const y0=max(0,Math.floor(iy-ry)),y1=min(h,Math.ceil(iy+ry));
+     if(x0>=x1||y0>=y1)continue;
+     const x2=1/(rx*rx),y2=1/(ry*ry),pigment=(p.j-.5)*2;
+     count++;
+     for(let y=y0;y<y1;y++){
+       const v=1-(y+.5-iy)**2*y2;
+       let pos=y*w+x0;
+       for(let x=x0;x<x1;x++,pos++){
+         const m=v-(x+.5-ix)**2*x2;
+         if(m<=0)continue;
+         const glow=amp*m*m*m;
+         grain[pos]+=glow;hue[pos]+=glow*pigment
+       }
+     }
+   }
+   if(!count)return;
+   const data=pix.data;
+   let lo=255,avg=0;
+   for(let i=0;i<n;i++){
+     const q=grain[i],l=q/(4.5+q),a=Math.round(255*smooth((q-.013)/.99));
+     const tint=114+98*l,d=hue[i]/(.01+q)*22;
+     data[4*i]=tint+3-d;
+     data[4*i+1]=tint-5;
+     data[4*i+2]=tint+8+d;
+     data[4*i+3]=a;
+     lo=min(lo,a);avg+=a
+   }
+   c.putImageData(pix,0,0);
+   g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';
+   g.drawImage(canvas,0,0,W,H);
+   g.canvas.lens85=[lo,avg/n,count,t];
+   for(let i=1;i<168;i+=2){
+     const p=points[i];path(p,t,o);
+     const r=scale*(.9+4.55*p.b)*o.depth,light=smooth((t-.424)/.064)*(1-smooth((t-.683)/.105));
+     if(o.y<0||o.y>H+r||o.x< -r||o.x>W+r)continue;
+     g.globalCompositeOperation='screen';
+     g.globalAlpha=light*.22;g.drawImage(calm83[o.c],o.x-r*3,o.y-r*3,6*r,6*r);
+     petal89(p,r*.63,o.x,o.y,o.c,light*(.56+.38*p.j),t)
+   }
+   g.restore()
+ }
+ // A folding petal has a notched tip. Its projected minor axis turns over
+ // under drag while the centroid continues on its trajectory.
+ function petal89(p,r,x,y,i,alpha,t){
+   const turn=T*p.d+t*(7+16*p.j),tilt=turn*.59+.62*sin(8*t+p.c*17);
+   const aspect=.19+.81*abs(cos(turn)),dx=sin(tilt),dy=cos(tilt);
+   const a=r*aspect;
+   g.globalAlpha=alpha;
+   g.fillStyle=hues83[i];g.beginPath();
+   g.moveTo(x+r*dy,y+r*dx);
+   g.quadraticCurveTo(x+1.36*a*dx+.14*r*dy,y-1.36*a*dy+.14*r*dx,
+                      x+.26*a*dx-.92*r*dy,y-.26*a*dy-.92*r*dx);
+   g.lineTo(x-.64*r*dy,y-.64*r*dx);
+   g.lineTo(x-.26*a*dx-.92*r*dy,y+.26*a*dy-.92*r*dx);
+   g.quadraticCurveTo(x-1.36*a*dx+.14*r*dy,y+1.36*a*dy+.14*r*dx,x+r*dy,y+r*dx);
+   g.fill()
+ }
+
+
  function close85(sec,t){
     const x=sec-phase83;
     if(!fresh83||x< -1.12||x>2.55)return;
@@ -1018,12 +1199,11 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
          data[s+3]=alpha;
          lo=min(lo,alpha);avg+=alpha;
          if(q<=.001)continue;
-         const f=q/(2.74+q),contrast=.79-.53*f;
-         const lum=(film[s+1]*.26+film[s+2]*.62+film[s+3]*.12)/q;
-         const tint=138+f*79+min(9,q*5);
-         data[s]=tint-4+contrast*(film[s+1]/q-lum);
-         data[s+1]=tint+1+contrast*(film[s+2]/q-lum);
-         data[s+2]=tint+6+contrast*(film[s+3]/q-lum)
+         // A lens is lit by these grains. Keep their colour, including at maximum exposure.
+         const f=q/(2.74+q),weight=.34-.18*f,light=.729+f*.42;
+         data[s]=min(235,light*mix(lens89[0],film[s+1]/q,weight));
+         data[s+1]=min(235,light*mix(lens89[1],film[s+2]/q,weight));
+         data[s+2]=min(235,light*mix(lens89[2],film[s+3]/q,weight))
       }
       ctx.putImageData(pix,0,0);
       g.globalAlpha=1;g.imageSmoothingEnabled=true;
@@ -1065,6 +1245,11 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
 
  const sample=(p,t,r)=>{
   r.a=r.s=r.depth=1;r.trail=0;r.c=p.i%4;
+  if(cascade89){
+    path(p,t,r);
+    if(t<.218)branch83(p,t*1.4,r);
+    return
+  }
   if(fresh83){drift83(p,t,r);return}
   path(p,t,r);
   if(t<.29){
@@ -1079,7 +1264,7 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
   if(elapsed<0||elapsed>=duration)return;
   stamp83=elapsed;fresh83=!layer83?.original83;
   g.canvas.lens85=null;
-  const u=sat(elapsed/duration),t=fresh83?u:u+.119*sin(T*u);
+  const u=sat(elapsed/duration),t=(fresh83||cascade89)?u:u+.119*sin(T*u);
   const fog83=fresh83?wisps83:mists,stars83=fresh83?calm83:sprites;
   const glint83=fresh83?gleam83:glints;
   const core83=fresh83?smooth((u-.21)/.23)*(1-smooth((u-.56)/.26)):0;
@@ -1096,7 +1281,7 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
   dust(g,t,(fresh83?(vapour86?.47:.165):1)*fade*smooth((u-.02)/.27)*(.45+.55*crest));
   // A trail of coloured air stays near the original mark as the leading
   // lights travel away. Its direction follows the first moving points.
-  if(!fresh83||vapour86){
+  if((!fresh83&&!cascade89)||vapour86){
   for(let j=0;j<14;j++){
    sample(points[(j*127+5)%count],t,o);
    const r=S*(.27+.19*points[j].e);
@@ -1124,19 +1309,20 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
   }
   for(let n=0;n<points.length;n++){
    const p=points[n];sample(p,t,o);
-   const secret=score.heart&&n>=9&&n<27&&u>.34&&u<(fresh83?.481:.679)&&mote(p,u,o,W,H,k);
+   const secret=!cascade89&&score.heart&&n>=9&&n<27&&u>.34&&u<(fresh83?.481:.679)&&mote(p,u,o,W,H,k);
    const x=o.x,y=o.y,i=o.c&3,depth=o.depth;
    const tw=.91+.089*sin(4.2*elapsed+p.j*11+p.b*elapsed);
    const far86=fresh83?sat((1.53-depth)*(.78+.21*p.e))*(1-smooth((elapsed-phase83+2.3)/2.01)):0;
    const a=(fresh83?1:lift)*fade*sat(o.a*1.15)*tw*(1-far86*(vapour86?.44:.20));
    if(a<.012||x<-46||y<-46||x>W+46||y>H+46)continue;
-   const size=scale*o.s*depth*(.81+p.d*.41)*(1+.32*core83);
+   const size=scale*o.s*depth*(cascade89?1+.72*sin(sat(t/.142)*PI):1)*(.81+p.d*.41)*(1+.32*core83);
    const r=max(1.18,size*(fresh83?2.87+2.7*p.e**5:2.96+4.22*p.e**5));
-   if((!flight||p.j>.61||size>1.56)&&o.trail>.0005&&t>.026&&a>.073){
+   if((!flight||p.j>.61||size>1.56)&&(!cascade89||p.j>.66)&&o.trail>.0005&&t>.026&&a>.073){
     const count=o.trail>.027?9:5;
     const length=min(t,o.trail)*smooth(t/.12);
     let bx=x,by=y;
-    g.strokeStyle=fresh83?hues83[i]:palette[i];g.lineCap='round';
+    const warm=tone89?smooth((t-.04-.028*p.d)/.24):1;
+    g.strokeStyle=warm<1?trail89[+fresh83][+p.warm83][i][Math.round(warm*31)]:(fresh83?hues83[i]:palette[i]);g.lineCap='round';
     for(let j=1;j<=count;j++){
      const l=j/count;sample(p,t-l*length,tail);
      if(abs(bx-tail.x)+abs(by-tail.y)>D*.069)break;
@@ -1165,20 +1351,24 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
    const gem=secret?glint83[n%2]:p.j<.17?glint83[n%5]:
     p.j<.31&&score.tint==='ice'?glint83[2+(n%2)*2]:
     p.j<.31&&score.tint==='pearl'?glint83[n%2]:stars83[i];
-   const dye83=fresh83?smooth((t-.04-.028*p.d)/.24):1;
+   const dye83=cascade89?smooth((t-.012)/.108):smooth((t-.04-.028*p.d)/.24);
    if(dye83<1){
      g.globalAlpha=a*(1-dye83);
      g.drawImage(young83[+p.warm83],x-r,y-r,2*r,2*r);
      g.globalAlpha=a*dye83
    }
    g.drawImage(gem,x-r,y-r,2*r,2*r);
+   if(cascade89&&p.b>.31&&t>.075){
+    const radius=scale*o.depth*(1.12+2.65*p.f+.54*p.b)*smooth((t-.067)/.069);
+    petal89(p,radius,x,y,i,a,t)
+   }
    if(fresh83&&r>1.5&&a>.18&&dye83>.05){
      const h=min(2.1,max(.52,r*.115));
      g.globalAlpha=a*.70*dye83;
      g.fillStyle=hues83[i];g.beginPath();g.arc(x,y,h,0,T);g.fill()
    }
   }
-  g.restore();close85(elapsed,t)
+  g.restore();if(cascade89)fall89(t);else close85(elapsed,t)
  }
  draw.duration=duration;
  return draw

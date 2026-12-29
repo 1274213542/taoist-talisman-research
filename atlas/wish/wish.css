@@ -392,3 +392,14 @@ body[data-mode=gallery] #pager:not(.solo72) #siblings72{position:absolute;left:c
   #rail .plate:has(.source73){cursor:pointer}
 
 #words h1[tabindex="-1"]:focus{outline:none}
+
+/* Codex · 2026-12-30 */
+@font-face{font-family:"Atlas Reading Light";src:local("PingFangSC-Light"),local("PingFang SC Light");font-style:normal;font-weight:300;font-display:swap}
+html:lang(zh) body,
+html:lang(zh) body :where(button,a,p,input,select,option,textarea,label,legend,h1,h2,h3,h4,h5,small,span,b,em,strong,summary,dd,dt,div,li,time):lang(zh):not(:where(.source73,svg *,[aria-hidden=true],[class*=icon i])) {
+ font-family:"PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei Light","Microsoft YaHei",sans-serif!important;
+ font-weight:300!important;font-synthesis-weight:none!important;-webkit-font-smoothing:antialiased!important;
+}
+html:lang(zh) body :is(p,small,label,input,textarea,dd,dt):lang(zh){
+ font-family:"Atlas Reading Light","PingFang SC","Noto Sans CJK SC","Microsoft YaHei Light",sans-serif!important;
+}

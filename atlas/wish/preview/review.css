@@ -185,3 +185,14 @@ body:has(dialog[open]) #stage{filter:blur(12px);transition:filter .22s}
 #notes textarea{flex-shrink:0}
 #notes:has(#otherNotes:not(:empty)) textarea{height:min(22dvh,128px);min-height:68px}
 @media(max-height:520px){#notes textarea{height:100px}#otherNotes{flex-shrink:0}}
+
+/* Codex · 2026-12-30 */
+@font-face{font-family:"Atlas Reading Light";src:local("PingFangSC-Light"),local("PingFang SC Light");font-style:normal;font-weight:300;font-display:swap}
+html:lang(zh) body,
+html:lang(zh) body :where(button,a,p,input,select,option,textarea,label,legend,h1,h2,h3,h4,h5,small,span,b,em,strong,summary,dd,dt,div,li,time):lang(zh):not(:where(.source73,svg *,[aria-hidden=true],[class*=icon i])) {
+ font-family:"PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei Light","Microsoft YaHei",sans-serif!important;
+ font-weight:300!important;font-synthesis-weight:none!important;-webkit-font-smoothing:antialiased!important;
+}
+html:lang(zh) body :is(p,small,label,input,textarea,dd,dt):lang(zh){
+ font-family:"Atlas Reading Light","PingFang SC","Noto Sans CJK SC","Microsoft YaHei Light",sans-serif!important;
+}

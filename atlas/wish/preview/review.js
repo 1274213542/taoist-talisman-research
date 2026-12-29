@@ -17,7 +17,7 @@ const text={
  grade:['柔光与原版对比','ソフトとオリジナルの比較'],ended:['本轮播放结束','連続再生が終わりました']
 };
 const modes=new Map([[0,['焚化','焚く']],[2,['佩带','身につける']],[3,['张贴','貼る']],[4,['悬挂','掛ける']],[5,['投水','水に投じる']],[7,['入囊','袋に入れる']],[8,['服符','符水']]]);
-const names='星の降る夜|星の橋で|ペルセウス座流星群|入り江の星|光のしずく|天の川の滝|夕空のつばめ|湖を渡る星|雪の静寂|揺れるオーロラ|星の波しぶき|光の幕が晴れて|遠い山なみ|水平線の光|光を織る|水底のきらめき|蛍の原|海に注ぐ天の川|渦の芽吹き|双星の潮|銀河を横切る|星をかすめて|昇る星雲|漂う星団|潮が戻る湾|島めぐり|星の渦を抜けて|綿毛の旅立ち|金のしだれ柳|雲の上の花便り|遠くのこだま|絹の牡丹|風に舞う羽|星くずの息吹|散りゆく花|真珠のゆらめき|星を追う夜|潮のトンネル|星雲の航路|星の幕が昇る|光の海へ|銀河に沿って|双星の導き|光のうねり|遠い岸の夜明け'.split('|');
+const names='星の降る夜|星の橋で|ペルセウス座流星群|入り江の星|光のしずく|天の川の滝|夕空のつばめ|湖を渡る星|雪の静寂|揺れるオーロラ|星の波しぶき|光の幕が晴れて|遠い山なみ|水平線の光|光を織る|水底のきらめき|蛍の原|海に注ぐ天の川|渦の芽吹き|双星の潮|銀河を横切る|星をかすめて|昇る星雲|漂う星団|潮が戻る湾|島めぐり|星の渦を抜けて|綿毛の旅立ち|金のしだれ柳|雲の上の花便り|遠くのこだま|絹の牡丹|風に舞う羽|星くずの息吹|散りゆく花|真珠のゆらめき|星を追う夜|潮のトンネル|星雲の航路|星の幕が昇る|光の海へ|銀河に沿って|双星の導き|光のうねり|遠い岸の夜明け|桜の滝'.split('|');
 const icons={
  index:'<path d="M8 6h12M8 12h12M8 18h12M3.6 6h.15M3.6 12h.15M3.6 18h.15"/>',down:'<path d="m5 9 7 7 7-7"/>',
  replay:'<path d="M3 10a9 9 0 1 1 1 7m-1-7V4m0 6h6"/>',
@@ -169,6 +169,7 @@ function catalog(follow){
   const b=document.createElement('button'),m=mark(i);
   b.dataset.score=i;b.setAttribute('aria-current',String(i===choice));
   const pic=row('poster','');pic.style.setProperty('--px',i%5*25+'%');pic.style.setProperty('--py',Math.floor(i/5)*12.5+'%');
+  if(items[i].id==='sakura-fall')pic.style.background="url('sakura89.jpg') center/cover";
   b.append(row('num',no(i)),pic,row('nm',title(i)));
   if(Object.keys(m.notes||{}).length)b.append(icon('note'));
   if(m.vote)b.append(icon(m.vote,m.vote==='keep'?'yes':'mod'));
