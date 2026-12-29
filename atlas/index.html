@@ -1,4 +1,51 @@
-<!DOCTYPE html><html lang="zh-CN" data-look="a" data-glass47="milk" data-dock47="milk" data-layout47="full" data-arriving49><head><style>@layer frost56,day55;</style><style id="ice56">@layer frost56{/* A single fixed sheet above the original scene and below the native modal.
+<!DOCTYPE html><html lang="zh-CN" data-look="a" data-glass47="milk" data-dock47="milk" data-layout47="full" data-arriving49><head><style id="type60">/* Codex 2026-12-29 | 循愿选符 · 字族、字重与浅色菜单字色。保留图像、字号、行高和字距。 */
+@layer reading60 {
+  :root {
+    --reading60:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Hiragino Kaku Gothic ProN","Noto Sans CJK SC",sans-serif;
+  }
+  :root:lang(ja),[lang|=ja] {
+    --reading60:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans CJK JP","PingFang SC",sans-serif;
+  }
+  body,body :where(*):not(:where(svg,svg *,canvas,img,video,code,code *,pre,pre *,kbd,samp,math,math *,[role=img],[role=img] *,[aria-hidden=true],[aria-hidden=true] *,[class*=icon i],[class*=glyph i])) {
+    font-family:var(--reading60)!important;
+    font-synthesis-weight:none!important;
+    -webkit-font-smoothing:antialiased!important;
+    font-weight:400!important;
+  }
+  body :is(h1,h2,h3,h4,h5,h6,[role=heading],#glogo span,#navA nav button,#navA nav a,#zoomBook42,#readSky55 b,.gpoint[data-script43] b,.unitStudy strong,.evCards article>strong,.island45 header button) {
+    font-weight:365!important;
+  }
+  body :is(h1,h2,h3,h4,h5,h6,[role=heading]) :where(span,b,em,a),
+  #navA nav :is(button,a) :where(span,b,em,strong) {
+    font-weight:365!important;
+  }
+  #navA :is(.lang46,[data-lang45]) button,#navA nav button[data-lang45],
+  body :is(small,sub,sup,input,textarea,select,option,td,th) {
+    font-weight:400!important;
+  }
+  #glabels .gpoint[data-script43] :is(text,textPath) {
+    font-family:var(--reading60)!important;
+    font-weight:365!important;
+    -webkit-font-smoothing:antialiased!important;
+  }
+
+  /* 仅浅色星空。图录、深色菜单与无透明效果的替代面板沿用原配色。 */
+  @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))) {
+    @media not (prefers-reduced-transparency:reduce) {
+      html[data-sky55=light] #cosmos:not(.reading):has(#gpaper[hidden]) #navA .cap46>span::after,
+      html[data-sky55=light] #cosmos:not(.reading):has(#gpaper[hidden]) #navA nav :is(button,a,span) {
+        color:#101c2a!important;
+        text-shadow:0 1px 4px #ffffff70!important;
+      }
+      html[data-sky55=light] #cosmos:not(.reading):has(#gpaper[hidden]) #navA nav :is(button,a):is([aria-current=page],[aria-pressed=true],:hover,:focus-visible),
+      html[data-sky55=light] #cosmos:not(.reading):has(#gpaper[hidden]) #navA nav :is(button,a):is([aria-current=page],[aria-pressed=true],:hover,:focus-visible) span {
+        color:#00175c!important;
+        font-weight:400!important;
+      }
+    }
+  }
+}
+</style><style>@layer frost56,day55;</style><style id="ice56">@layer frost56{/* A single fixed sheet above the original scene and below the native modal.
    There is no captured or substitute sky. Changes are confined to the reading surface. */
 #frost56{
  position:fixed;inset:0;z-index:2147482950;pointer-events:none;opacity:0;
@@ -16209,7 +16256,7 @@ function erasX(same=false){
  for(let s of visible){
   let x=xof(s.x),w=s.w*S.z,l=clamp(x+w/2,Math.max(23,x+17),Math.min(W-23,x+w-17)),hit=selected?.group===s;
   cx.fillStyle=hit?'#ffb28b':s.found?'#8295af':'#3c485d';cx.fillRect(x,axis,w,1);
-  cx.fillStyle=hit?'#ffbb99':s.found?'#efefef':'#646c7b';cx.font='500 '+(w>68?14:12)+font;
+  cx.fillStyle=hit?'#ffbb99':s.found?'#efefef':'#646c7b';cx.font='400 '+(w>68?14:12)+font;
   let short=s.title.replace('素靈真符','素靈').replace('混元三部符','混元');
   let tag=s.k===1445?(w>=101?s.title:short):fam(s.k);
   cx.fillText(tag,l,axis+15,Math.max(26,w-1));cx.fillStyle='#94a6bd';cx.font='11px'+font;
@@ -17720,7 +17767,7 @@ void main(){
    if(close){close.stack.push(p);continue}
    const t={x,y,z,p,stack:[p]};bins.push(t);
   }
-  ctx.font='500 '+(w<500?11.5:13)+'px system-ui,sans-serif';
+  ctx.font='400 '+(w<500?11.5:13)+'px system-ui,sans-serif';
   let boxes=[];let n=0;
   for(const k of bins){
    let {x,y,p,stack}=k;
@@ -17995,7 +18042,7 @@ void main(){
   ctx.clearRect(0,0,w,h);
   const line=draft56();
   dust57();compass56(t,line);
-  ctx.font='500 '+(w<500?11.5:13)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='400 '+(w<500?11.5:13)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   const blue=line?'#172b32':light?'#06487c':'#a1eee2',gold=line?'#a9311d':light?'#9f420e':'#ffcb87';
   for(const k of markers){
    if(selected&&batch57.length&&k.p!==selected)continue;
@@ -18013,7 +18060,7 @@ void main(){
    }
    ctx.beginPath();ctx.arc(x,y,s*.68,0,pi*2);ctx.fill();
    if(k.text){
-    const l=k.text;ctx.font=(line?(active?'520 ':'400 '):(active?'620 ':'500 '))+(w<500?11.5:13)+'px system-ui,sans-serif';
+    const l=k.text;ctx.font=(line?(active?'450 ':'400 '):(active?'450 ':'400 '))+(w<500?11.5:13)+'px system-ui,sans-serif';
     const bg=line?'#fffefb':light?'rgba(240,248,252,.98)':'rgba(7,22,39,.95)';
     ctx.fillStyle=active?gold:light?'#132e43':'#e4f4ff';ctx.shadowColor=bg;ctx.shadowBlur=5;ctx.lineWidth=2.3;ctx.lineJoin='round';ctx.strokeStyle=bg;
     l.lines.forEach((line,i)=>{const y=l.y+(i-(l.lines.length-1)*.5)*17;ctx.strokeText(line,l.x,y);ctx.fillText(line,l.x,y)})
