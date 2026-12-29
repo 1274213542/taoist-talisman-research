@@ -6320,6 +6320,100 @@ html body #earth55App #e55modes button[aria-pressed=true]:before{content:"";posi
 }
 
 
+</style><style id="paper87">/* Codex · 2026-12-30 JST. Daylight for the existing library, sources and search.
+   Paint the paper, not the scans. Keep the globe, the night sky and the wish player intact. */
+@layer reading60 {
+ html[data-draft55="line"] body :is(#evBox[open],#tidal[open] #proof:not([hidden]),#quickX[open],
+  #cosmos #gpaper:is([data-view="index"],[data-view="asia45"],[data-view="guide31"],[data-view="report31"],[data-view="case31"]):not([hidden])) {
+  --page87:#fafafa; --ink87:#202224; --note87:#51555a; --rule87:#23272d26; --link87:#294d6b;
+  --ink51:var(--ink87); --mid51:#42474e; --dim51:var(--note87); --edge51:var(--rule87);
+  --key51:#eff1f3; --ink53:var(--ink87); --sub53:var(--note87); --low53:var(--note87); --hi53:var(--ink87);
+  --rule53:var(--rule87); --field53:#efefef; --ice:var(--link87); --inkX:var(--page87);
+  --cl:var(--link87); --glowX:var(--link87); --blueX:var(--note87); --sheet:var(--page87);
+  --ink31:var(--ink87); --quiet31:var(--note87); --rule31:var(--rule87);
+  --body:var(--ink87); --fg:var(--ink87); --dim:var(--note87); --ln:var(--rule87);
+  color-scheme:light!important;
+  background:var(--page87)!important; color:var(--ink87)!important;
+  scrollbar-color:#9a9da1 transparent!important;
+  text-shadow:none!important;
+  & :is(button,select,option,optgroup,input,a,p,article,span,em,i,b,small,dd,dt,code,q,summary,figcaption,
+       strong,h1,h2,h3,h4,h5,th,td,label,div,header,footer,details,section,nav,aside,figure,blockquote) {
+    color:var(--ink87)!important; -webkit-text-fill-color:currentColor!important;
+    border-color:var(--rule87)!important; text-shadow:none!important;
+  }
+  & :is(button,select,input,option,optgroup) {background-color:transparent!important;box-shadow:none!important}
+  & :is(select,option,optgroup) {background:#f2f3f4!important;color-scheme:light!important}
+  & :is(.evTop,.tfline,.section45,.queryX,.freeFoot47,.plateTools,.head31,#return11,
+         .booksA article,.entryA,.searchA,.bar46,#filter45,.pic31,.atlas31 .journal31 :is(td,th):first-child) {
+    background:var(--page87)!important;box-shadow:none!important;
+  }
+  & :is(.evImage,.psurf,.proofFit,.evBody,.evCards,.motif span,.gphoto,.gphoto .cut,.pr47crop,.srcLinks button,
+         .snapFull,.foot31,.pick49,.pick49 .freeResult47,.nobook,.motifGrid,.numA,.rowX) {
+    background:transparent!important;box-shadow:none!important;
+  }
+  & :is(.groupA,.sig37,.limits,.minorX,.matchTop,.numA,.numA span,.pagesA,.rowX small,small,small span,
+        figcaption,.evInfo p,.evCards p,.meta31,.source31) {color:var(--note87)!important}
+  & :is(a,a span,.spot16,.peekA,.evCards .stepsX button[aria-pressed=true],.evBody button[data-e],.read10) {
+    color:var(--link87)!important
+  }
+  & button:is(:hover,:focus-visible):not(:disabled) {background-color:#1424300a!important}
+  & :is(a,button,summary,select,input):focus-visible {outline:2px solid #415e78!important;outline-offset:2px}
+  & :is(.filtersA,.pick49,.plateTools,.srcTabs,.stepsX) button[aria-pressed=true],
+  & button.motif[aria-pressed=true] span,& #tune45[aria-expanded=true],& #return11 button:last-child{
+    background:#e3ebf2!important;color:#1c3950!important;box-shadow:none!important
+  }
+  & :is(.section45,.queryX,.evTop,.tfline,.head31,#return11) :is(button,a,span,h2,svg) {
+    color:var(--ink87)!important;-webkit-text-fill-color:currentColor!important
+  }
+  & :is(.queryX,.bar46):focus-within {border-bottom-color:#46637e!important}
+  & input {caret-color:var(--ink87)!important;color-scheme:light!important}
+  & input::placeholder {color:#61666c!important;-webkit-text-fill-color:#61666c!important;opacity:1!important}
+  & :is(.booksA article,.evBody,.psurf,.pr47crop,.rowX,.motif,.witness9,.extract10 summary,.pick49) :is(img,canvas){
+     mix-blend-mode:normal!important;filter:none!important
+  }
+  & .witness9 {mix-blend-mode:normal!important}
+  & .gmark,& .proofFit i {box-shadow:none!important;outline:1px solid #3d6386!important;background:#7fa1bd12!important}
+ }
+ /* 7,264 of this release's cuts48 files (DZ and ZZ) are pale alpha masks.
+    The other 315 thumbnails are source-colour crops and must stay positive. */
+ html[data-draft55="line"] body :is(#quickX[open],#cosmos #gpaper[data-view],#evBox[open],#tidal[open] #proof,
+   #tidal[open][data-phase="0"][data-proof="0"] #evidence)
+   img:is([src*="cuts48/DZ"],[src*="cuts48/ZZ"]) {
+    filter:brightness(.106) grayscale(1)!important;mix-blend-mode:normal!important
+ }
+ html[data-draft55="line"] body #tidal[open][data-phase="0"][data-proof="0"] #evidence :is(.witness9,.witness9 img) {
+    mix-blend-mode:normal!important;filter:none!important
+ }
+ html[data-draft55="line"] body #quickX[open]::backdrop {background:rgb(20 29 37 / .12)!important}
+ /* Existing day controls belong to the library until it closes. */
+ html[data-draft55="line"] body #cosmos#cosmos:has(#gpaper:is([data-view="index"],[data-view="asia45"],[data-view="guide31"],[data-view="report31"],[data-view="case31"]):not([hidden])) header#gbar#gbar {
+   color:#202224!important;background:#fafafa!important;box-shadow:none!important;
+   &::before,&::after {background:transparent!important;box-shadow:none!important}
+   & :is(button,span,svg,nav,a,.rightA,#head81,#entry81,#step83) {
+     color:#202224!important; -webkit-text-fill-color:currentColor!important;
+     border-color:#23272d26!important;text-shadow:none!important;
+     background:transparent!important;box-shadow:none!important
+   }
+   & .rightA {background-color:transparent!important}
+   & :is(button,a):focus-visible {outline-color:#415e78!important}
+ }
+}
+
+@layer reading60 {
+ html[data-draft55=line] body #cosmos#cosmos:has(#gpaper:is([data-view="index"],[data-view="asia45"],[data-view="guide31"],[data-view="report31"],[data-view="case31"]):not([hidden])) {
+   background:#fafafa!important;
+   & #gbar#gbar {background:#fafafa!important;isolation:isolate}
+   & #gbar#gbar::before {
+     content:"";position:fixed!important;inset:0 0 auto!important;
+     height:var(--top)!important;background:#fafafa!important;
+     pointer-events:none!important;opacity:1!important;z-index:-1!important
+   }
+ }
+ html[data-draft55=line] body #evBox[open] .evImage img {filter:grayscale(1)!important}
+ html[data-draft55=line] body #tidal[open] #proof button:focus:not(:focus-visible),
+ html[data-draft55=line] body #evBox[open] button:focus:not(:focus-visible){outline:0!important}
+}
+
 </style></head>
 <body><style>#translation75{position:fixed;top:0;left:0;width:100%;height:2px;pointer-events:none;background:#bfdaee80;z-index:2147483600}
 #translation75.failed{top:calc(72px + env(safe-area-inset-top));height:auto;left:50%;translate:-50%;width:fit-content;padding:10px 17px;background:#101721;color:#ecf4ff;font-size:14px;border-radius:24px}</style>

@@ -11,7 +11,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language;
+  if(e.dataset.target)e.href='universe.html?v=87&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language;
   else if(e.tagName==='A')e.href='universe.html?lang='+language;
   else e.lang=jp?'zh':'ja'
  }
@@ -22,7 +22,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=85';
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=87';
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -64,7 +64,6 @@ function digitLayer80(){
 }
 
 const digits=digitLayer80();
-const fields=[0,1].map(i=>{let im=new Image();im.decoding='async';if(i)im.src='portal/p1.jpg';return im});
 let render,flat,stream=0,tick=0,phase=0,aim=0,lean=0,x=0,y=0,px=0,py=0,part=.5,slope=0,chosen=-1,progress=0,launched=0,liveAt=0,revealed=false,gesture=null,blockClick=0,portal=null;
 let positions=[{},{}],railMin=0;
 const topBar=$('nav80');
@@ -126,9 +125,9 @@ function compile(){
  shader(gl.FRAGMENT_SHADER,`
  precision highp float;
  varying vec2 v;
- uniform sampler2D dark,light;
+ uniform vec2 arrival87;
  uniform vec4 leftView,rightView,params,motion,fog;
- uniform vec2 size,loaded;uniform float bridge81;
+ uniform vec2 size;uniform float bridge81;
  float hash(vec2 p){
   vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
   q+=dot(q,q.yzx+33.33);
@@ -174,10 +173,8 @@ function compile(){
    l=mat2(cos(a),sin(a),-sin(a),cos(a))*l;
    r=mat2(cos(b),sin(b),-sin(b),cos(b))*r;
    r.y+=motion.w*.012*sin(t*.54+7.*r.x)+.022*motion.y*r.x;
-   vec2 Q=(l+refraction)/1.36+.5,R=(r+refraction)/1.36+.5;
+   vec2 Q=(l+refraction)/1.36+.5;
    vec3 night=vec3(.015,.027,.059);
-   float blur=mix(3.96,5.32,breath)+step(560.,span)*.68;
-   float bias=mix(-.38,blur,smoothstep(.0,1.,mist));
    // An inclined, flowing dust band. Behind it the full atlas is already moving.
    vec2 U=mat2(.96,.28,-.28,.96)*(l+refraction);
    float grain=clouds(U*11.+vec2(.04*t,h*.47),.32*t);
@@ -188,11 +185,26 @@ function compile(){
    vec3 L=night+vec3(.26,.50,.78)*arc*(.22+.69*grain)+vec3(.27,.24,.4)*arm*(.25+h);
    L+=vec3(.46,.7,.94)*seed*(.32+.5*grain);
    L*=1.-.41*smoothstep(.02,.36,closing);
-   vec3 Rg=texture2D(light,R,bias).rgb;
-   float ld=loaded.x*(1.-smoothstep(.39,.50,max(abs(Q.x-.5),abs(Q.y-.5))));
-   float rd=loaded.y*(1.-smoothstep(.39,.50,max(abs(R.x-.5),abs(R.y-.5))));
-   L=mix(night,L,ld);
-   Rg=mix(night,Rg,rd);
+   L=mix(night,L,1.-smoothstep(.39,.50,max(abs(Q.x-.5),abs(Q.y-.5))));
+   // Different depths have different velocities. The near dust moves off the
+   // lens while the far plane yields to the live page through the centre.
+   float flight=arrival87.x;
+   float reveal=arrival87.y;
+   vec2 eye=r+refraction;
+   vec2 ray=eye+vec2(.044*sin(flight*2.9),.036*cos(flight*3.+.73))*closing;
+   float farPlane=clouds(ray*4.8+vec2(.24*flight+2.3,.91-.48*flight),t*.23);
+   float cloud=clouds(mat2(.84,.54,-.54,.84)*ray*(7.2-3.9*closing)+vec2(.92*flight,.58*flight+farPlane),t*.24);
+   float stream=ray.y+.075*sin(ray.x*6.+.72*t)+.24*ray.x+.1*(farPlane-.5);
+   float ribbon=exp(-abs(stream)*10.4-6.5*ray.x*ray.x);
+   float dust=exp(-abs(stream+.08*cloud)*18.0-8.*ray.x*ray.x);
+   vec3 Rg=night+vec3(.034,.048,.088)*farPlane;
+   vec3 fold=mix(vec3(.27,.47,.76),vec3(.62,.34,.54),smoothstep(.23,.71,cloud+ray.x*.76));
+   Rg+=fold*(ribbon*(.24+cloud*.68)+dust*farPlane*.63)*(1.-.83*closing);
+   Rg+=vec3(.62,.76,.82)*pow(max(0.,farPlane-.46)*2.45,2.0)*ribbon*.52;
+   float depth=length(ray*vec2(.92,1.06));
+   float veil=exp(-abs(depth-.08-.83*flight+.31*(cloud-.52))*7.);
+   float sheets=veil*(.2+.8*cloud)*smoothstep(.01,.47,closing);
+   Rg+=mix(vec3(.32,.54,.72),vec3(.8,.67,.9),farPlane)*sheets*.69;
    vec3 col=mix(L,Rg,side);
    vec3 glow=mix(vec3(.315,.563,.793),vec3(.616,.492,.844),smoothstep(.14,.88,portrait?v.y:v.x));
    float shade=.5*leftView.w*(1.-side)+.5*rightView.w*side;
@@ -221,7 +233,10 @@ function compile(){
    col+=.037*(hash(gl_FragCoord.xy)-.5)*(.32+.68*mist);
    float z=length(w);
    col=mix(col,glow+.24,params.z*(.135+.27*exp(-z*3.)));
-   gl_FragColor=vec4(mix(col,vec3(.028,.045,.076),params.w),1.-bridge81*(dist<=0.?1.:0.));
+   float opening=.72*depth+.33*(cloud-.48);
+   float openSky=mix(smoothstep(.0,.55,reveal*1.76-opening-.27),1.,smoothstep(.84,1.,reveal));
+   float arrive=dist<=0.?bridge81:openSky*smoothstep(.0,.22,reveal);
+   gl_FragColor=vec4(mix(col,vec3(.028,.045,.076),params.w),1.-arrive);
  }
 
 `);
@@ -229,27 +244,14 @@ function compile(){
  gl.useProgram(program);
  let a=gl.getAttribLocation(program,'p');
  const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(a);
- let loc={};for(let key of ['dark','light','leftView','rightView','params','motion','size','loaded','fog','bridge81'])loc[key]=gl.getUniformLocation(program,key);
- let sent=[false,false],units=fields.map((im,i)=>{
-  const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
-  gl.uniform1i(i?loc.light:loc.dark,i);return tex
- });
-
+ let loc={};for(let key of ['arrival87','leftView','rightView','params','motion','size','fog','bridge81'])loc[key]=gl.getUniformLocation(program,key);
  return f=>{
   gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
   gl.viewport(0,0,sky.width,sky.height);
   for(let i=0;i<2;i++){
-   if(!sent[i]&&fields[i].naturalWidth){
-    gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,units[i]);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,fields[i]);
-    gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);sent[i]=true
-   }
    const h=positions[i];gl.uniform4f(i?loc.rightView:loc.leftView,h.x,h.y,h.size,h.dim)
   }
-  gl.uniform2f(loc.loaded,1,sent[1]?1:0);gl.uniform1f(loc.bridge81,f.bridge);
+  gl.uniform2f(loc.arrival87,f.fly87,f.open87);gl.uniform1f(loc.bridge81,f.bridge);
   gl.uniform2f(loc.size,W,H);
   gl.uniform4f(loc.fog,soft[0],soft[1],px*.5+.5,py*.5+.5);
   gl.uniform4f(loc.params,part,slope,f.flare,f.iris);
@@ -275,15 +277,20 @@ function useFlat(){
    const h=positions[i],r=h.size*.68;
    g.save();clip(g,i);
    g.fillStyle='#060d1a';g.fillRect(0,0,W,H);
-   if(fields[i].naturalWidth){
-    g.globalAlpha=.53+.47*soft[i];
-    if('filter' in g&&soft[i]<.993)g.filter='blur('+((1-soft[i])*(thin?15:34)*ratio)+'px)';
-    g.translate(h.x,h.y);g.rotate(i?.012*px:.008*py+.12*f.turn);g.drawImage(fields[i],-r,-r,2*r,2*r);
-    if(h.y+r<H){g.fillStyle='#060d1a';g.fillRect(-r,r-.4,r*2,H)}
+   if(i){
+     for(let u=0;u<4;u++){
+       const a=.67*u+phase*.16,reach=(.108+.054*u+.24*f.fly87)*r;
+       const cx=h.x+reach*cos(a),cy=h.y+.52*reach*sin(1.58*a);
+       const l=r*(.33+.24*sin(a)**2);
+       const paint=g.createRadialGradient(cx,cy,0,cx,cy,l);
+       paint.addColorStop(0,['#5692cb69','#8f67aa77','#77adc369','#5b88ca59'][u]);
+       paint.addColorStop(1,'#0a162200');g.fillStyle=paint;g.fillRect(cx-l,cy-l,2*l,2*l)
+     }
    }
    g.restore();g.save();clip(g,i);g.globalAlpha=h.dim*.33;
    g.fillStyle='#131421';g.fillRect(0,0,W,H);g.restore()
   }
+  if(f.open87){g.save();clip(g,1);g.globalCompositeOperation='destination-out';g.globalAlpha=f.open87;g.fillRect(0,0,W,H);g.restore()}
   if(f.bridge){g.save();clip(g,0);g.globalCompositeOperation='destination-out';g.globalAlpha=f.bridge;g.fillRect(0,0,W,H);g.restore()}
   if(f.iris){g.globalAlpha=f.iris;g.fillStyle='#080e19';g.fillRect(0,0,W,H);g.globalAlpha=1}
  }
@@ -331,8 +338,9 @@ function foreground(frame){
     const b=grains[j],a=b.t+now*.11+v.lit*.22;
     const u=(b.b-.5)*.83+.02*sin(a+.2*now);
     const h=.147*sin(6.36*u+.068*sin(.9*now))+(.026+.113*abs(u))*sin(a+9*u)+.045*(b.z-.5);
-    const bx=v.x+v.size*u,by=v.y+v.size*h;
-    const strength=power*(1-sm(abs(u),.115,.43))*(.53+.45*sin(a+now*(.57+b.z)));
+    const lens87=1/max(.06,1.0-frame.fly87*(.44+.76*b.z));
+    const bx=v.x+v.size*u*lens87,by=v.y+v.size*h*lens87+base*.048*frame.fly87*sin(b.a);
+    const strength=power*(1-sm(frame.fly87,.12,.67))*(1-sm(abs(u),.115,.43))*(.53+.45*sin(a+now*(.57+b.z)));
     if(j%23===0&&strength>.06){
      c.globalAlpha=.88*strength;c.fillStyle=j%3?'#f1cde9':'#fff4ce';
      c.font=(8+4*b.b)*min(2.7,v.scale**.8)+'px Menlo,Consolas,monospace';c.fillText(j%2?'1':'0',bx,by)
@@ -362,12 +370,12 @@ function foreground(frame){
    let px=v.x+dx,py=v.y+dy;
    if(px<-66||px>W+66||py<-66||py>H+66)continue;
    let bright=power*sm(z,.06,.18)*(1-sm(z,1.84,2.36))*(.21+.75*b.p**3)*(.86+.14*sin(b.t+phase*1.5))*(.58+.48*v.lit+fly*1.36);
-   if(i)bright*=mix(dy<0?.18:.88,1,sm(focus,.04,.25))*(b.z>.39?sm(focus,.02,.28):1);
+   if(i)bright*=(1-.78*frame.open87)*mix(dy<0?.18:.88,1,sm(focus,.04,.25))*(b.z>.39?sm(focus,.02,.28):1);
    if(bright<.008)continue;
    const size=scale*(1.6+5.12*b.p**4)*min(5.8,.51+inv*.51)*(1+near*.79);
    const hue=i?(b.h<.73?0:3):(b.h<.1?2:b.h<.52?3:0);
    if(fly>.065){
-    const k=min(.36,fly*.049*inv);
+    const k=min(.36,fly*(i?.086:.049)*inv);
     for(let j=1;j<=7;j++){
      point(c,px-dx*(k*j/7),py-dy*(k*j/7),size*(1-j/18),bright*(.52-.066*j),hue,near>.46)
     }
@@ -438,9 +446,9 @@ function intention(f){
  const g=pen,V=positions[1],u=soft[1],m=sm(u,.21,.81);
  if(part>.987||f.iris>.95)return;
  const n=thin?560:985,S=thin?min(W*1.17,H*(1-part)*1.08):min(H,W*(1-part)*1.23);
- const right=plates[9],scale=1+f.voyage*1.46;
+ const right=plates[9],scale=1+f.voyage*.18;
  const time=phase,blur=1-m,ink=right.ink;
- const power=sm(u,.195,.54)*(1-sm(f.iris,.24,.97));
+ const power=sm(u,.195,.54)*(1-sm(f.iris,.24,.97))*(1-sm(f.fly87,.04,.46));
  const x=V.x,y=V.y;
  g.save();clip(g,1);g.globalCompositeOperation='lighter';
  const onset=sm(u,.64,.98),rest=1-sm(u,.715,.955);
@@ -554,6 +562,15 @@ function pose(now){
  const drift=.238*(1-exp(-elapsed/574));
  const t=journey&&!smooth?1360*mix(drift,1,liveAt?sm(now-liveAt,0,1640):0):elapsed;
  const voyage=smooth?0:sm(t,20,1360);
+ const wishing=chosen===1&&!smooth;
+ const fly87=wishing?sm(t,0,1610):0;
+ const open87=wishing&&liveAt?sm(now-liveAt,0,999):0;
+ if(wishing&&portal&&liveAt){
+   try{
+     const ui=portal.contentDocument.documentElement;
+     ui.style.setProperty('--land87',String(sm(open87,.31,.96)));
+   }catch{}
+ }
  const exit=chosen<0?0:smooth?1:sm(t,0,854);
  const lift=chosen<0?0:smooth?0:sm(t,40,490);
  const time=phase,speed=sm(t,80,872)*(1-sm(t,1020,1660));
@@ -565,12 +582,13 @@ function pose(now){
  if(!front.hasAttribute('data-painted'))front.setAttribute('data-painted','');
  nav.style.setProperty('--s',part*100+'%');nav.style.setProperty('--k',slope*100+'%');
  const turn=voyage*(chosen===0?1:-1);
- const zoom=1+voyage**2*(journey?2.73:5.7);
+ const zoom=1+voyage**2*(journey?2.73:.092);
  const centerY=.432;
  let screenFade=liveAt?sm(now-liveAt,0,smooth?1:570):0;
  if(journey&&liveAt&&!smooth)screenFade=sm(now-liveAt,940,1640);
- const f={voyage,turn,speed,travel:3.06*sm(t,70,1780)+max(0,t-1600)*.00029,
-  iris:smooth||journey?0:sm(t,795,1520)*.965,flare:journey?0:speed};
+ if(wishing)screenFade=sm(open87,.59,1);
+ const f={fly87,open87,voyage,turn,speed,travel:3.06*sm(t,70,1780)+max(0,t-1600)*.00029,
+  iris:0,flare:0};
  for(let i=0;i<2;i++){
   const side=i?1:-1;
   let lit=cl(lean*side),dim=cl(-lean*side);
@@ -623,7 +641,7 @@ function step(now){
  lean=mix(lean,aim,easeIn);if(abs(aim-lean)<.00015)lean=aim;
  px=mix(px,x,calm?1:1-exp(-dt*4.5));py=mix(py,y,calm?1:1-exp(-dt*4.5));
  if(!calm)phase+=dt;
- if(ready&&!liveAt&&now-launched>(calm?0:(chosen===0?0:962)+waitForMist))liveAt=now;
+ if(ready&&!liveAt&&now-launched>(calm?0:(chosen===0?0:768)+waitForMist))liveAt=now;
  pose(now);
  if(!revealed&&(!calm||(ready&&chosen>=0)))refresh()
 }
@@ -813,6 +831,7 @@ function enter(i,write){
  function loaded(){
   if(token!==swap||ready||!frame.isConnected)return;
   if(!i&&!isLive81(frame))return;
+  if(i&&!reduced.matches)try{frame.contentDocument.documentElement.style.setProperty('--land87','0')}catch{}
   ready=true;clearInterval(waiter);clearTimeout(brokenTimer);refresh()
  }
  frame.addEventListener('load',()=>{
@@ -844,6 +863,7 @@ function enter(i,write){
 }
 function finish(){
  if(!portal||chosen<0)return;
+ if(chosen===1)try{portal.contentDocument.documentElement.style.removeProperty('--land87')}catch{}
  releaseCamera81();revealed=true;front.hidden=true;
  portal.inert=false;portal.removeAttribute('aria-hidden');portal.focus({preventScroll:true});
  clearInterval(waiter);clearTimeout(brokenTimer);
@@ -881,7 +901,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.repeat){
 addEventListener('resize',resize,{passive:true});
 reduced.addEventListener('change',refresh);
 sky.addEventListener('webglcontextlost',()=>{useFlat();refresh()});
-for(const im of fields)im.addEventListener('load',refresh);
+
 try{render=compile()}catch{useFlat()}
 resize();resume();
 })();
