@@ -6498,7 +6498,48 @@ html body #earth55App #e55modes button[aria-pressed=true]:before{content:"";posi
 }
 
 </style>
-</head>
+<style id="plateIndexLink">
+a.plateLink,.listX a.plateLink,#quickX a.plateLink{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;max-width:100%;padding:10px 12px;margin:0 0 9px;line-height:1.6;font-size:14px;font-weight:350;letter-spacing:.025em;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;border-color:color-mix(in srgb,currentColor 17%,transparent);cursor:pointer;grid-column:1/-1}
+a.plateLink span{font-size:12px;font-weight:350;opacity:.75}
+a.plateLink:focus-visible{outline:1px solid currentColor;outline-offset:-2px}
+a.plateLink:hover span{opacity:1}
+a.plateResult{display:flex;align-items:center;padding:9px 12px;gap:14px;font-size:15px;font-weight:350;letter-spacing:.025em;line-height:1.6;text-decoration:none;color:inherit}
+a.plateResult:hover{background:#8297b217}a.plateResult img{width:48px;height:58px;object-fit:contain;background:#fafafa;border-radius:3px}
+a.plateResult small{display:block;font-size:12px;opacity:.77}
+</style><script>(function(){
+let loading;
+function material(){
+ return loading||=new Promise(ok=>{let q=document.createElement('script');q.src='./scatter/lookup.js';q.onload=()=>ok(window.fuScanLookup);q.onerror=()=>ok(null);document.head.appendChild(q)})
+}
+window.addPlateIndex=function(box,input){
+ if(!box)return;
+ const a=document.createElement('a');a.className='plateLink';a.setAttribute('data-fixed9','');
+ const set=()=>{const w=input?.value?.trim()||'',ja=document.documentElement.dataset.lang9==='ja'||document.documentElement.lang==='ja';
+ a.href='./scatter/index.html?via=1&lang='+(ja?'ja':'zh')+(w?'&q='+encodeURIComponent(w):'');
+ a.replaceChildren(ja?'聚形と散形':'聚形与散形');
+ const sub=document.createElement('span');
+ sub.textContent=w?(ja?'原典を検索':'检索原典'):(ja?'符名・分図・傍注':'符名、分图、附文');a.append(sub);
+ if(w)material().then(data=>{
+  if(!data||!a.isConnected||input.value.trim()!==w)return;
+  let found=data(w);
+  sub.textContent=found.length?(ja?found.length+' 組の資料':found.length+' 组图目'):sub.textContent;
+  if(!found.length||input.id==='gq')return;
+  let empty=box.querySelector(':scope > p');if(empty){empty.hidden=true;const count=box.querySelector('.matchTop span');if(count)count.hidden=true}
+  let holder=box.querySelector('.plateDirect');if(!holder){holder=document.createElement('div');holder.className='plateDirect';a.after(holder)}else holder.replaceChildren();
+  for(let x of found.slice(0,3)){
+   const row=document.createElement('a');row.className='plateResult';row.setAttribute('data-fixed9','');
+   row.href=a.href+'#plate='+x[0]+'&part='+x[1];
+   row.addEventListener('click',e=>e.stopPropagation());
+   if(x[4]){const im=document.createElement('img');im.src='./scatter/images/'+x[4];im.alt='';row.append(im)}
+   const copy=document.createElement('span');copy.textContent=x[2];const note=document.createElement('small');note.textContent=x[3];copy.append(note);row.append(copy);holder.append(row)
+  }
+ })};
+ set();a.addEventListener('click',e=>e.stopPropagation());
+
+ if(input?.id==='gq')input.addEventListener('input',set);
+ box.prepend(a)
+}
+})()</script></head>
 <body><style>#translation75{position:fixed;top:0;left:0;width:100%;height:2px;pointer-events:none;background:#bfdaee80;z-index:2147483600}
 #translation75.failed{top:calc(72px + env(safe-area-inset-top));height:auto;left:50%;translate:-50%;width:fit-content;padding:10px 17px;background:#101721;color:#ecf4ff;font-size:14px;border-radius:24px}</style>
 <script>
@@ -12388,7 +12429,7 @@ function index(){
  <select id="gadd" aria-label="题印与其他"><option value="">题印与其他</option>${opts.filter(t=>!f.tags.includes(t)&&!setTags.has(t)&&!unitSets.has(t)).map(t=>`<option value="${clip(t)}">${clip(t)}</option>`).join('')}</select>
  ${btn('hasimg','',f.img?'✓ 只看有图':'只看有图',f.img)}${btn('clear','','重置')}</div>
  ${selectHolds(f)}<details class="filterPlate"><summary>部件索引</summary>${unitGrid(true,true)}</details><details class="filterPlate" ><summary>图形索引</summary>${plateFilter()}</details><div class="tagA">${f.tags.map(t=>btn('remove',t,(setTags.has(t)||unitSets.has(t)?'<img alt="" src="'+(unitPictures[t]||motifs.find(v=>v.name===t)?.pic)+'">':'')+clip(t)+' ×',true)).join('')}</div>
- </div><div id="gfound"></div>`); index45(f);
+ </div><div id="scatterRoute"></div><div id="gfound"></div>`);window.addPlateIndex(document.getElementById('scatterRoute'),document.getElementById('gq')); index45(f);
  for(let [id,k]of [['accessX','access'],['batchX','batch'],['partX','tib']])$('#'+id).onchange=e=>{f[k]=e.target.value;f.p=0;hits();P.querySelector('.holdFilters summary').textContent='馆藏图版'+(f.access&&f.access!=='*'?'　·　'+f.access:'')};
  $('#gq').oninput=e=>{f.q=e.target.value;f.p=0;hits()};
  $('#gbk').onchange=e=>{f.g=e.target.value;f.sec='';f.p=0;index()};
@@ -18257,7 +18298,7 @@ function findX(){
  let matches=!exact&&!word?[]:rec.filter(r=>!withheldA.has(r.id)&&(!group||unitLabels(r.id).includes(group))&&(!exact||placements[r.id]?.some(p=>p[0]===exact))&&(group||q.every(w=>word75(r).includes(w)))).sort((a,b)=>Number(pic(b)||!!b.fullOnly)-Number(pic(a)||!!a.fullOnly)||Number(!!(folio[b.id]?.plate))-Number(!!(folio[a.id]?.plate)));
  if(!selected&&!word){
  box.innerHTML=`<div class="minorX uHead">部件索引<button data-q="expand">${expanded?'收起 −':'全部 ＋'}</button></div>${unitGrid(false,expanded)}
-<div class="minorX srcTabs" data-fixed9><span>${cn45('刊本图例','刊本の図例')}</span><button class="read10" data-q="sources">${cn45('图源与授权','画像出典・利用条件')}</button></div><div class="srcLinks">${['ZZ-26-M','ZZ-26-1708','ZZ-26-1912','DZ16-04-p15-2','2010.003.0348','spbbawjf'].map((id,i)=>`<button data-q="source" data-v="${id}"><canvas class="fragment snapFull" data-id="${id}" data-seg="0,0,1,1"></canvas>${['明刊本','1708','1912','辟土氣符',cn45('台湾印版','台湾の版木'),cn45('龟背九宫','亀背九宮')][i]}</button>`).join('')}</div>`;expose(box);return}
+<div class="minorX srcTabs" data-fixed9><span>${cn45('刊本图例','刊本の図例')}</span><button class="read10" data-q="sources">${cn45('图源与授权','画像出典・利用条件')}</button></div><div class="srcLinks">${['ZZ-26-M','ZZ-26-1708','ZZ-26-1912','DZ16-04-p15-2','2010.003.0348','spbbawjf'].map((id,i)=>`<button data-q="source" data-v="${id}"><canvas class="fragment snapFull" data-id="${id}" data-seg="0,0,1,1"></canvas>${['明刊本','1708','1912','辟土氣符',cn45('台湾印版','台湾の版木'),cn45('龟背九宫','亀背九宮')][i]}</button>`).join('')}</div>`;window.addPlateIndex(box,input);expose(box);return}
  let families=group||exact?[]:[...unitSets.keys()].filter(t=>q.every(s=>normal(t).includes(s)||normal(group16(t)).includes(s)));
  let locations=group?unitSets.get(group):[];
  let supplements=sourceIndex10(word);const titles16=new Map,ids16=new Map;
@@ -18287,7 +18328,7 @@ function findX(){
  }
  let unitRows=locations.map(u=>`<button class="rowX" data-q="occ" data-v="${clip(u.key)}"><div><canvas class="fragment snapFull" data-id="${clip(u.id)}" data-seg="0,0,1,1"></canvas></div><b>${clip(lookup[u.id].title.split(' · ')[0])}<small>${place16(u)}${lookup[u.id].g==='z'?clip(lookup[u.id].date)+'　':''}${clip(u.name)}　·　${clip(u.kind)}</small></b><img class="uThumb" alt="" src="${unitThumbnails[u.key]}"></button>`).join('');
  box.innerHTML=`<div class="matchTop"><button data-q="reset">清除</button><span>${exact?clip(exact)+'　':''}${locations.length?fmt(locations.length)+' 处　/　':''}${matches.length||!supplements?fmt(matches.length)+' 件':''}</span></div>`+(families.length?unitGrid(false,true,families):'')+unitRows+supplements+(group?[]:matches.slice(0,48)).map(r=>`<button class="rowX" data-q="open" data-v="${r.ix}"><div>${pic(r)||r.fullOnly?'<canvas class="fragment snapFull" data-id="'+clip(r.id)+'" data-seg="0,0,1,1"></canvas>':glyphX('M4 5h16v14H4zM7 9h10m-10 4h6')}</div><b>${clip(r.title)}<small>${clip(named[book39(r)])}　${clip(r.id)}</small></b>${exact?swatch(r,exact):''}</button>`).join('')+(!matches.length&&!families.length&&!locations.length&&!supplements?'<p>无匹配记录</p>':'')+(matches.length?`<button class="allX" data-q="all">图录　${fmt(matches.length)} 件</button>`:'');
- expose(box)
+ window.addPlateIndex(box,input);expose(box)
  }
  input.oninput=event16=>{
    selected='';selectedKey16='';shown16='';delete input.dataset.key16;
