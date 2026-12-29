@@ -9,7 +9,7 @@
  function deep(){
   const hash=location.hash,query=new URLSearchParams(location.search);
   if(/^#section-(dao|asia|years|index|lab|map|menu|lookup)$/.test(hash)||hash==='#enter-atlas'||hash==='#enter-wish')return;
-  if(!hash&&[...query.keys()].every(k=>['v','lang','preview','fbclid','gclid'].includes(k)||k.startsWith('utm_')))return;
+  if(!hash&&[...query.keys()].every(k=>['v','lang','sky','preview','fbclid','gclid'].includes(k)||k.startsWith('utm_')))return;
   location.replace('./universe.html'+location.search+hash)
  }
  deep();addEventListener('hashchange',deep)
@@ -305,5 +305,5 @@ html body #earth55App .e55header{grid-template-columns:89px minmax(0,1fr) auto 1
 </header>
 
 </main>
-<script src="portal/door80.js?v=101"></script>
+<script src="portal/door80.js?v=102"></script>
 </body></html>

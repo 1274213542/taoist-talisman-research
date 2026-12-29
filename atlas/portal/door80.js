@@ -6,13 +6,22 @@ const {min,max,abs,exp,hypot,cos,sin,PI,sqrt,log}=Math,cl=x=>max(0,min(1,x)),mix
 let sky=$('space'),stars=$('sparks'),pen=stars.getContext('2d'),W=1,H=1,ratio=1,thin=false;
 const lang=()=>{let value=new URLSearchParams(location.search).get('lang');if(!value)try{value=localStorage.getItem('folio_lang9')}catch{}return value==='ja'?'ja':'zh'};
 const origin=['universe.html','wish/index.html'];
+let paper98=new URL(location.href).searchParams.get('sky');
+if(!['night','line','color'].includes(paper98))paper98='';
+if(paper98==='color')paper98='line';
+window.syncPaper98=mode=>{
+ if(!['night','line'].includes(mode))return;
+ paper98=mode;
+ const url=new URL(location.href);url.searchParams.set('sky',mode);
+ history.replaceState(history.state,'',url);localise()
+};
 function localise(){
- const language=lang(),jp=language==='ja';
+ const language=lang(),jp=language==='ja',tone=paper98?'&sky='+paper98:'';
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=101&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language;
-  else if(e.tagName==='A')e.href='universe.html?lang='+language;
+  if(e.dataset.target)e.href='universe.html?v=102&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
  document.documentElement.lang=jp?'ja':'zh-Hans';
@@ -22,7 +31,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=101';
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=102'+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -547,7 +556,7 @@ function releaseCamera81(){
 }
 window.chooseEntry81=language=>{
  if(!revealed||chosen<0)return;
- const next=new URL(location.href);next.hash='';next.searchParams.set('lang',language==='ja'?'ja':'zh');
+ const next=new URL(location.href);next.hash='';next.searchParams.set('lang',language==='ja'?'ja':'zh');if(paper98)next.searchParams.set('sky',paper98);
  history.pushState({entry81:true},'',next);
  restore(false);
  front.focus({preventScroll:true});

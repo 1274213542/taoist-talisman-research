@@ -27,7 +27,7 @@ const crossLabel=k=>({homonym:t('同题异图','同題の別図'),order:t('按�
 const measureLabel=k=>({'题名与次序':'題名と配列順','按卷及次序对读':'巻と順序による対照','异题线索':'異なる題名による参照','同卷同题线索':'同巻・同題による参照'})[k]||k;
 const names=[...new Set(books.map(x=>x[0]))];
 const typ=r=>[t('整图','全体図'),t('整图与分图','全体図と分図'),t('分图与列式','分図・書式'),t('跨栏续刻','続き図')][r.kind];
-function nav(){document.documentElement.lang=ja?'ja':'zh';$('#lang').textContent=t('日本語','中文');$('#home').textContent=t('图录','図録');$('#home').href=local?'../index.html':'../universe.html?lang='+t('zh','ja');$('#prev span').textContent=t('返回','戻る')}
+function nav(){document.documentElement.lang=ja?'ja':'zh';$('#lang').textContent=t('日本語','中文');$('#home').textContent=t('图录','図録');$('#home').href=local?'../index.html':'../universe.html?sky='+document.documentElement.dataset.draft55+'&lang='+t('zh','ja');$('#prev span').textContent=t('返回','戻る')}
 const here=()=>({depth:history.state?.depth||0,y:scrollY,url:location.hash});
 function keep(){const pane=$('.panpaper');history.replaceState({...history.state,pan:pane&&[pane.classList.contains('zoom'),pane.scrollLeft,pane.scrollTop,$('.marked')!==null],...here(),focus:document.activeElement?.getAttribute('href')||'',left:$('.tray')?.scrollLeft||0},'')}
 function go(h,replace=false){if(location.hash===h)return;keep();history[replace?'replaceState':'pushState']({depth:here().depth+Number(!replace)},'',h);render()}

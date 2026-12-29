@@ -1,5 +1,18 @@
 <!DOCTYPE html>
-<html lang="zh-Hans"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#0a0e16"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="zh-Hans" data-page98="wish"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#0a0e16"><script>(()=>{
+ const root=document.documentElement,p=new URL(location.href),key=p.searchParams.get('sky');
+ let value=key;
+ if(!['line','night','color'].includes(key)){
+   try{value=localStorage.draft55;if(value==='color')localStorage.draft55='line'}catch{}
+ }
+ const white=value==='line'||value==='color';
+ root.dataset.draft55=white?'line':'night';root.dataset.sky55=white?'light':'dark';
+ if(white){
+   document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#f7f9fc');
+   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content','light')
+ }
+ if(key==='color'){p.searchParams.set('sky','line');try{history.replaceState(history.state,'',p)}catch{}}
+})();</script><link rel="stylesheet" href="../paper98.css?v=102"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="Codex"><meta name="date" content="2026-12-29"><style>html{background:#18212d;color-scheme:dark}*{scrollbar-color:#aab9cc66 transparent}html[data-loading74] body>header,html[data-loading74] main{visibility:hidden}
   @media(prefers-reduced-motion:no-preference){html[data-in74] body>header,html[data-in74] main{animation:arrive74 .36s ease-out} @keyframes arrive74{from{opacity:0}}}</style>
   <script>document.documentElement.dataset.loading74='';addEventListener('DOMContentLoaded',()=>{const d=document.documentElement;delete d.dataset.loading74;d.dataset.in74='';setTimeout(()=>delete d.dataset.in74,450)},{once:true})</script>
@@ -2046,7 +2059,7 @@ function routes71(src){
   cv.setAttribute('aria-hidden','true');wrap.append(cv,caption,skip);document.body.append(wrap);
   const words=document.getElementById('words');
   document.body.dataset.inking='yes';words.inert=true;skip.focus({preventScroll:true});
-  const impression=face(current),scribe=describe();const red=dye(src,'#e95c46'),path=routes71(src);wrap.dataset.routes=path.count;wrap.dataset.lanes=path.tracks;
+  const paper98=document.documentElement.dataset.draft55==='line',under98=paper98?dye(src,'#344457'):src;const impression=face(current),scribe=describe();const red=dye(src,'#e95c46'),path=routes71(src);wrap.dataset.routes=path.count;wrap.dataset.lanes=path.tracks;
   const glow=window.riteGlow(g),reduced=matchMedia('(prefers-reduced-motion:reduce)');
   let request=0,closing=false,base=performance.now(),W,H,D,changed=false,stage=-1,noteX,noteY,dock;
   const fit=c=>{const r=c.getBoundingClientRect();return{x:r.left+r.width*.5,y:r.top+r.height*.5,w:r.width,h:r.height}};
@@ -2116,14 +2129,14 @@ function routes71(src){
     const air=phase(t,.0,.68)*(1-phase(t,7.52,8.86));
     g.clearRect(0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=1;
     // A single exposure pull leaves the surrounding starfield in the same place.
-    g.fillStyle='#060910';g.globalAlpha=(.54+.24*close)*air;g.fillRect(0,0,W,H);
+    if(!paper98){g.fillStyle='#060910';g.globalAlpha=(.54+.24*close)*air;g.fillRect(0,0,W,H);
     g.save();g.globalCompositeOperation='lighter';
     glow(big.x,big.y,max(210,.72*r.h),'#832630',.195*air);
     glow(ax,ay,focus*1.08,'#94362c',close*(.052+.072*impact));
-    g.restore();g.globalAlpha=1;
+    g.restore();}g.globalAlpha=1;
     if(elapsed<1){
       g.globalAlpha=(1-.88*phase(t,.02,.6))*(1-phase(t,3.81,4.46));
-      g.drawImage(src,l,top,r.w,r.h);
+      g.drawImage(under98,l,top,r.w,r.h);
       path.draw(g,elapsed,l,top,r,t)
     }else{
       const cx=ax+(l-a.x)*zoom,cy=ay+(top-a.y)*zoom;
@@ -2131,17 +2144,18 @@ function routes71(src){
       g.drawImage(red,cx,cy,r.w*zoom,r.h*zoom);
       if(close>.001){
        // Keep magnified ink off the caption and fade the edges of the close-up.
-       g.globalAlpha=close*.84;
+       g.globalAlpha=close*.84;if(paper98)g.globalCompositeOperation='destination-out';
        const fog=g.createRadialGradient(ax,ay,focus*.50,ax,ay,focus*.91);
        fog.addColorStop(0,'#0b0b1500');fog.addColorStop(1,'#070a11');g.fillStyle=fog;g.fillRect(0,0,W,H)
       }
     }
     // The close-up strokes fall away before the caption column.
     if(close>0){
-      const edge=noteY?g.createLinearGradient(0,noteY-min(46,.115*H),0,noteY+4):g.createLinearGradient(noteX-min(46,.115*W),0,noteX+4,0);
+      if(paper98)g.globalCompositeOperation='destination-out';const edge=noteY?g.createLinearGradient(0,noteY-min(46,.115*H),0,noteY+4):g.createLinearGradient(noteX-min(46,.115*W),0,noteX+4,0);
       edge.addColorStop(0,'#06091000');edge.addColorStop(1,'#060910');
       g.globalAlpha=.88*close;g.fillStyle=edge;g.fillRect(0,0,W,H);g.globalAlpha=1
     }
+    if(paper98)g.globalCompositeOperation='source-over';
     if(t>=4.78){
      const mark={x:ax,y:ay,side:a.side*zoom,h:a.h*zoom};
      setSeal73(g,t,mark,impression,noteX);
@@ -5128,7 +5142,7 @@ window.semantic75=(()=>{
 (()=>{const el=id=>document.getElementById(id),field=el("haze"),words=el("words"),nav=el("path"),books=window.wishImages;const params=new URLSearchParams(location.search);let ja=params.get('lang')==='ja';
 const origin=history.length;const returnAtlas=true;
 if(returnAtlas){
- const home=document.querySelector('header a');home.href='../universe.html';
+ const home=document.querySelector('header a');home.href='../universe.html?sky='+document.documentElement.dataset.draft55;
  home.setAttribute('aria-label',ja?'宇宙に戻る':'返回宇宙');
  let via=false;
  try{let link=JSON.parse(sessionStorage.getItem('atlas.wish61.return'));via=params.get('from')==='atlas'&&!!link?.url&&/\/atlas\/(?:index\.html|universe\.html)?$/.test(new URL(link.url).pathname)}catch{}
@@ -5330,7 +5344,7 @@ function caption(){
  siblingButton72();
  const scope=d.id.startsWith('ZZ-')?t('原书中这道符的名称','原典に記された符の名'):tr(({one:['这道符的记载','この符についての記述'],group:['这几道符共用的说明','複数の符に共通する記述'],part:['局部旁的注解','図の一部に添えられた注記'],section:['这组符在书中的名称','これらの符に共通する見出し']})[d.scope]);
  if(st.view==='action')el('how65').append(details);
- details.innerHTML='<summary aria-label="'+t('出处与原文　','出典と原文　')+escape(title)+'"><span>'+escape(title)+'</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.15"/></svg></summary><p><a href="'+escape(d.url)+'" rel="noreferrer" target="_blank">'+escape(title+' '+place)+' ↗</a></p><p class="excerpt">'+scope+'<br>「'+escape(d.excerpt.replaceAll('｜','」「'))+'」</p>'+(d.located?'<p><a href="../universe.html?lang='+(ja?'ja':'zh')+'#loc='+d.id+'~0" target="_blank" rel="noreferrer">'+t('原图与部件','原図と構成要素')+' ↗</a></p>':'');
+ details.innerHTML='<summary aria-label="'+t('出处与原文　','出典と原文　')+escape(title)+'"><span>'+escape(title)+'</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.15"/></svg></summary><p><a href="'+escape(d.url)+'" rel="noreferrer" target="_blank">'+escape(title+' '+place)+' ↗</a></p><p class="excerpt">'+scope+'<br>「'+escape(d.excerpt.replaceAll('｜','」「'))+'」</p>'+(d.located?'<p><a href="../universe.html?sky='+document.documentElement.dataset.draft55+'&lang='+(ja?'ja':'zh')+'#loc='+d.id+'~0" target="_blank" rel="noreferrer">'+t('原图与部件','原図と構成要素')+' ↗</a></p>':'');
  {
    const cite=document.createElement('div');cite.className='cite';
    const src=el('source');if(d.snippet72){const p=document.createElement('p');p.textContent=t('原书组题　','原典の見出し　')+d.name;cite.append(p)}
@@ -5661,7 +5675,7 @@ if(history.state?.w61&&!history.state.rite65&&history.state.jp72!==undefined){
   let n=+jp();
   for(let a of links){
    let id=a.dataset.dest72,v=options[id],name=a.parentNode===choices&&v[2+n]||v[n];
-   let url=new URL('../universe.html',location.href);url.searchParams.set('wishRoute72',id);url.searchParams.set('lang72',n?'ja':'zh');a.href=url.href;
+   let url=new URL('../universe.html',location.href);url.searchParams.set('sky',document.documentElement.dataset.draft55);url.searchParams.set('wishRoute72',id);url.searchParams.set('lang72',n?'ja':'zh');a.href=url.href;
    if(a===search)a.setAttribute('aria-label',name);else a.textContent=name
   }
   menu.setAttribute('aria-label',t('打开目录','メニューを開く'));close.setAttribute('aria-label',t('关闭目录','メニューを閉じる'));
@@ -5773,7 +5787,7 @@ if(history.state?.w61&&!history.state.rite65&&history.state.jp72!==undefined){
    if(!e.isTrusted||e.button!==0||b.disabled||!b.getClientRects().length||b.closest('[hidden],[inert]'))return;
    const k=lang();
    try{if(parent!==window&&typeof parent.chooseEntry81==='function'){parent.chooseEntry81(k);return}}catch{}
-   location.assign((db?'./index.html':'../index.html')+'?lang='+k)
+   location.assign((db?'./index.html':'../index.html')+'?lang='+k+'&sky='+document.documentElement.dataset.draft55)
  },true)
 })();
 </script>
