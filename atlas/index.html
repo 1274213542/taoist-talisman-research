@@ -19794,11 +19794,11 @@ schedule()
  }
  sync();new MutationObserver(sync).observe(html,{attributes:true,attributeFilter:['data-lang9','lang']});
  for(const q of [compact,tight])q.addEventListener('change',sync);
- const key='atlas.wish61.return';
+ const key='atlas.wish61.return';let leaving74=false;
  function open(e){
   const sky=e.currentTarget===quick;
   if(sky&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0))return;
-  e.preventDefault();const target=sync();
+  e.preventDefault();leaving74=true;const target=sync();
   try{sessionStorage.setItem(key,JSON.stringify({url:location.href,top:nav.scrollTop,sky}))}catch{}
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return location.assign(target.href);
   if($('#returnMist65'))return;
@@ -19808,9 +19808,14 @@ schedule()
  }
  menu.addEventListener('click',open);quick.addEventListener('click',open);
  addEventListener('pageshow',e=>{
+  // An initial pageshow can arrive during the exit animation on slow connections.
+  if(leaving74&&!e.persisted)return;
+  leaving74=false;
   $('#returnMist65')?.remove();
-  let state;try{state=JSON.parse(sessionStorage.getItem(key));sessionStorage.removeItem(key)}catch{}
-  if(!state||state.url!==location.href||(!e.persisted&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'))return;
+  if(!e.persisted&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return;
+  let state;try{state=JSON.parse(sessionStorage.getItem(key))}catch{}
+  if(!state||state.url!==location.href)return;
+  try{sessionStorage.removeItem(key)}catch{}
   const resume=()=>{
    if(document.querySelector('dialog[open]'))return;
    if(!state.sky&&drawer.hidden)$('#gbar [data-go=menu]')?.click();
