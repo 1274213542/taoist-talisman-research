@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN" data-look="a" data-glass47="milk" data-dock47="milk" data-layout47="full" data-arriving49><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style id="surface74">html{background:#090e16;color-scheme:dark}*{scrollbar-color:rgba(188,208,233,.35) transparent}#cosmos #gpaper[tabindex="-1"]:focus{outline:none!important}
+<!DOCTYPE html><html lang="zh-CN" data-look="a" data-glass47="milk" data-dock47="milk" data-layout47="full" data-arriving49><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#0a0e16"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style id="surface74">html{background:#090e16;color-scheme:dark}*{scrollbar-color:rgba(188,208,233,.35) transparent}#cosmos #gpaper[tabindex="-1"]:focus{outline:none!important}
 #cosmos #gpaper[tabindex="-1"]:focus-visible>.entryA>.navL:focus-visible{outline:2px solid #b9e3ff!important}
 html[data-arriving49] #cosmos #gbar{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
 @media(prefers-reduced-motion:no-preference){html:not([data-arriving49]) #gbar{transition:opacity .32s ease}}
@@ -19907,11 +19907,11 @@ schedule()
     let done=false;
     function warm(){
      if(done)return;done=true;
-     for(const file of ['index.html?from=atlas&lang='+(/ja/.test(document.documentElement.lang)?'ja':'zh'),'sky.jpg','wish.css','nav72.css','maker70.js','wish.js','ritual.js']){
-      const l=document.createElement('link');l.rel='prefetch';l.href='wish/'+file+(['wish.css','maker70.js','wish.js','ritual.js'].includes(file)?'?v=29p74':'');l.fetchPriority='low';document.head.append(l);
+     for(const file of ['index.html?from=atlas&lang='+(/ja/.test(document.documentElement.lang)?'ja':'zh'),'sky.jpg']){
+      const l=document.createElement('link');l.rel='prefetch';l.href='wish/'+file;l.fetchPriority='low';document.head.append(l);
      }
     }
     for(const e of ['pointerenter','focus','touchstart'])btn?.addEventListener(e,warm,{once:true,passive:true});
-    addEventListener('load',()=>{setTimeout(()=>{if(!document.hidden)warm()},1550)},{once:true})
+    addEventListener('load',()=>{setTimeout(()=>{if(!document.hidden)warm()},420)},{once:true})
   })()
   </script></body></html>
