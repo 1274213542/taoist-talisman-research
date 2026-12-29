@@ -5657,7 +5657,7 @@ html[data-draft55=line] body #cosmos#cosmos #gstage#gstage #glabels .gpoint[data
 html[data-draft55=line] body #cosmos#cosmos #gstage#gstage #glabels .gpoint[data-script43]:is(:hover,:focus-visible) textPath{fill:#142a47!important}
 html[data-draft55=line] body #cosmos #gstage :is(#zoomBook42,#readSky55 b,#unitSky55 em){font-weight:400!important;-webkit-font-smoothing:antialiased}
 
-html[data-draft55=night] body #cosmos #gstage:not([data-wide49]) #construction55 {display:block;mix-blend-mode:screen}
+html[data-draft55=night] body #cosmos #construction55{display:none!important}
 html[data-draft55=night] body #cosmos#cosmos #gstage#gstage #glabels .gpoint[data-script43] :is(text,textPath,b){font-weight:350!important;-webkit-font-smoothing:antialiased;font-synthesis:none!important}
 html[data-draft55=night] body #cosmos #gstage :is(#zoomBook42,#readSky55 b,#unitSky55 em){font-weight:400!important;-webkit-font-smoothing:antialiased}
 
@@ -5769,6 +5769,43 @@ body:has(#tidal[open][data-glass56]) #earth55App[open] .e55main aside{
 }
 
 
+</style><style id="orderPW59">
+#earth55App .order59{margin:0;padding:12px 0 14px;color:var(--txt);border-bottom:1px solid var(--line)}
+#earth55App .order59 figcaption,#earth55App .order59 footer{display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.45}
+#earth55App .order59 figcaption{font-size:13px;font-weight:450;letter-spacing:.015em}
+#earth55App .order59 footer{align-items:baseline;font-size:12px;line-height:1.55;color:var(--muted);flex-wrap:wrap;gap:0 10px}
+#earth55App .order59 figcaption small{font-size:12px;color:var(--muted);font-weight:400}
+#earth55App .order59 a{font-size:12px;white-space:nowrap;color:var(--tone);display:inline-flex;align-items:center;min-height:40px}
+#earth55App .order59 .marks59{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(44px,1fr)) repeat(2,minmax(0,1fr));padding:6px 0 2px;min-width:0}
+#earth55App .order59 .marks59>*{display:grid;position:relative;justify-items:center;place-content:center;justify-content:stretch;align-items:center;gap:7px;min-width:0;color:var(--muted);font:400 13px/1.3 ui-monospace,monospace;letter-spacing:.06em}
+#earth55App .order59 .marks59 i{font-style:normal;line-height:1.25}
+#earth55App .order59 .marks59>*:before{content:'';display:block;width:11px;height:29px;background:transparent;border:1px solid currentColor;opacity:.42}
+#earth55App .order59 .marks59 button{border:0;background:radial-gradient(ellipse closest-side,var(--soft),transparent);color:var(--tone);min-height:66px;padding:0;touch-action:manipulation}
+#earth55App .order59 .marks59 button:before{opacity:.94;background:linear-gradient(90deg,transparent 0,var(--soft) 50%,transparent 100%);box-shadow:0 0 13px var(--soft)}
+#earth55App .order59 .marks59 button[aria-expanded=true]{color:var(--txt);font-weight:700}#earth55App .order59 .marks59 button[aria-expanded=true]:before{background:var(--tone)}
+#earth55App .order59 .marks59 button:hover,#earth55App .order59 .marks59 button:focus-visible{background:var(--soft)}
+#earth55App .order59 .marks59 button:focus-visible{outline:1px solid var(--tone);outline-offset:1px}
+#earth55App .order59 .marks59 button:hover:before{box-shadow:0 0 11px var(--soft)}
+@media(max-width:700px),(max-height:520px){#earth55App .order59{padding:2px 0 8px}#earth55App .order59 .marks59{padding:0}#earth55App .order59 .marks59>*:before{height:20px}#earth55App .order59 .marks59 button{min-height:57px}}
+</style><style id="navGlass59">/* A native blur over the final composition also covers DOM titles, numbers and the second canvas. */
+html[data-look][data-glass47] body #cosmos#cosmos #navA#navA nav.folio46{
+  -webkit-backdrop-filter:blur(25px) saturate(127%) brightness(.85)!important;
+  backdrop-filter:blur(25px) saturate(127%) brightness(.85)!important;
+  background:linear-gradient(139deg,#aacde60b,transparent 57%,#7399a607),rgba(5,10,20,.42)!important
+}
+@media (max-width:760px),(max-height:540px) and (pointer:coarse){
+ html[data-look][data-glass47] body #cosmos#cosmos #navA#navA nav.folio46{
+  -webkit-backdrop-filter:blur(32px) saturate(132%) brightness(.87)!important;
+  backdrop-filter:blur(32px) saturate(132%) brightness(.87)!important;
+  background:linear-gradient(157deg,#9bc3d40c,transparent 57%,#34587e0e),rgba(5,10,20,.40)!important
+ }
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ html[data-look][data-glass47] body #cosmos#cosmos #navA#navA nav.folio46{background:#0b111cee!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ html[data-look][data-glass47] body #cosmos#cosmos #navA#navA nav.folio46{background:#0b111c!important}
+}
 </style></head>
 <body><script>
 (()=>{let pending=null;
@@ -6430,11 +6467,6 @@ const table56=(()=>{
  // hit boxes. The front and rear layers use the same projection as the rim.
  let seed=75385;
  const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
- const dust=Array.from({length:2050},(_,i)=>{
-    let n=i%9,angle=rand()*full,z=rand(),side=n===1?-1:1;
-    return {angle,r:1.087+(n===0?.11:.027)*(rand()+rand()+rand()-1.28)+(n===1?.16:0),
-     h:(rand()+rand()+rand()-1.5)*(n===1?.29:.074),v:side*(.13+.12*rand()),weight:rand()**4,phase:rand()*full,b:rand(),z}
- });
  const back=Array.from({length:794},()=>({x:rand()*1.12-.06,y:rand()*1.12-.06,ph:rand()*full,k:rand()**3}));
 
 // A faint sloping stellar field behind the book. The sharpest particles
@@ -6473,13 +6505,110 @@ function void56(c,W,H,X,Y,t,v,p){
 }
 
 
- function base(c,W,H,X,Y,R,v,ambient){
+
+// The dial and the constellation are drawn on #world (or #nebula in Asia).
+// Neither surface goes through the panorama's postprocessing pass.
+const weather59=(()=>{
+ let seed=7113757,cloud=null,t0=-1,px=0,py=0,last=-1000,vec=[],fx=0,fy=0,trail=[],held=new Set();
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const sat=n=>Math.max(0,Math.min(1,n));
+ const gas=()=>{
+   let c=document.createElement('canvas'),w=c.width=620,h=c.height=416,g=c.getContext('2d'),img=g.createImageData(w,h),out=img.data;
+   let f=Float32Array.from({length:65536},random);
+   const S=a=>a*a*(3-2*a);
+   function n(x,y){let i=Math.floor(x),j=Math.floor(y),a=S(x-i),b=S(y-j);
+     const q=256*(j&255),r=(q+256)&65535,k=i&255,m=(k+1)&255;
+     return (f[q+k]*(1-a)+f[q+m]*a)*(1-b)+(f[r+k]*(1-a)+f[r+m]*a)*b}
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     let i=4*(y*w+x),u=x/w,v=y/h,s=6*u,j=5*v;
+     const t=n(s*1.8,j*1.8),a=s+1.09*n(s,j)+.21*t,b=j+1.21*n(s+23.41,j+.33)+.23*n(s*6.5,j*6.5);
+     let k=n(a*2,b*2)*.41+n(a*4,b*4)*.227+n(a*9,b*9)*.157+n(a*21,b*21)*.121+n(a*50,b*50)*.064+random()*.067;
+     let z=(v-.49+.104*Math.sin(8*u)-.24*(t-.55)),e=.1+.67*n(a+78,b+31),d=Math.exp(-z*z*(9+15*t))*sat(7*u)*sat(7-7*u)*sat(v*10)*sat(10-10*v);
+     const bright=Math.pow(sat((k-.326)*2.14),2.1)*d*(.47+.61*e),warm=sat((n(s*1.08+5.7,j+8.1)-.38)*2.4);
+     let I=(.45+.55*random())*bright;
+     out[i]=I*(62+139*warm);out[i+1]=I*(126+30*warm);out[i+2]=I*(192-64*warm);out[i+3]=255
+   }
+   g.putImageData(img,0,0);return c
+ };
+ const pts=Array.from({length:1450},(_,i)=>({a:random(),b:random()+random()+random()-1.5,z:random()**1.8,p:random()*full,v:random(),dx:0,dy:0}));
+ function move(e){
+   if(!['world','nebula'].includes(e.target.id)||held.size>1||!e.isPrimary)return;
+   if(e.target.id==='nebula'&&!e.target.closest('[data-wide49]'))return;
+   let now=performance.now(),x=e.clientX,y=e.clientY,dx=x-px,dy=y-py,d=Math.hypot(dx,dy);
+   if(d<2&&now-last<57)return;
+   if(now-last<230&&d>1&&d<420){
+     let amp=sat(d/Math.max(8,now-last)),nn=Math.min(9,Math.ceil(d/16));
+     for(let j=1;j<=nn;j++){
+       let xx=px+dx*j/nn,yy=py+dy*j/nn;
+       vec.push({x:xx,y:yy,b:now,s:amp,u:dx/d,v:dy/d});
+       for(let k=0;k<3;k++){
+         let o=(random()-.5)*21,v=(random()-.5)*15;
+         trail.push({x:xx+o,y:yy+v,u:dx/d*8+o*2,v:dy/d*8+v*3,b:now,p:random()*full,a:random()})
+       }
+     }
+     if(vec.length>15)vec.splice(0,vec.length-15);if(trail.length>160)trail.splice(0,trail.length-160)
+   }
+   px=x;py=y;last=now
+ }
+ function clear(){last=-1000;trail=[];vec=[];held.clear()}
+ window.addEventListener('pointermove',move,{passive:true,capture:true});
+ window.addEventListener('pointerdown',e=>{held.add(e.pointerId);last=-1000},{passive:true,capture:true});
+ for(let ev of ['pointerup','pointercancel'])window.addEventListener(ev,e=>held.delete(e.pointerId),true);
+ window.addEventListener('blur',clear);
+ function veil(c,W,H,t,v,dial){
+   window.study47?.used(false);
+   const now=performance.now(),dt=Math.min(.08,Math.max(0,t-t0));t0=t;
+   if(motion.matches||!dt){clear()}
+   while(vec.length&&now-vec[0].b>620)vec.shift();while(trail.length&&now-trail[0].b>1100)trail.shift();
+   if(theme()!==pal.night)return;
+   let near=now-last<1600?1:0,ww=Math.hypot(W,H),q=Math.min(W,H);
+   fx+=(near*(px/W-.5)-fx)*Math.min(1,dt*3);fy+=(near*(py/H-.5)-fy)*Math.min(1,dt*3);
+   if(!cloud)cloud=gas();
+   c.save();c.globalCompositeOperation='lighter';
+   c.translate(W*.5,H*.5);c.rotate(-Math.atan2(H,W)+.055*sin(.061*t)+.15*(v.a+.35)+(dial?.03:-.21));
+   for(let k=0;k<2;k++){
+     c.save();c.translate(ww*.047*sin(.064*t+2*k)-fx*18,(k?-.26:.195)*q+q*.115*cos(t*.084+k*3)-fy*13);
+     c.scale(k?-1:1,k?-1:1);c.globalAlpha=k?.36:.59;
+     c.drawImage(cloud,-ww*.666,-q*.798,ww*1.332,q*1.596);c.restore()
+   }
+   c.restore();
+   // Starlight crosses the plate at oblique depths. No particle is attached to the rim.
+   c.save();c.globalCompositeOperation='lighter';let w=W<740?880:pts.length,range=q*.12+45;
+   for(let i=0;i<w;i++){
+     const z=pts[i],speed=.004+.015*z.z,U=(z.a+speed*t)%1*1.38-.19;
+     let x=W*U+q*(z.z*.048*sin(z.p+.48*t)-.041*fx*z.z),y=H*(i%4===0?z.v:(1.05-U+.07*sin(U*7+t*.12)+z.b*(.24+z.v*.29)))+q*z.z*(.063*cos(z.p+.35*t)-.043*fy);
+     if(x<-80||x>W+80||y<-80||y>H+80)continue;
+     let ux=0,uy=0;
+     for(let j=vec.length-1;j>=0;j-=3){
+       let a=vec[j],dx=x-a.x,dy=y-a.y,f=dx*dx+dy*dy;if(f>=range*range)continue;
+       let m=(1-f/(range*range))**2*(1-(now-a.b)/620)**2*(.64+a.s);
+       ux+=m*(dx*.7-dy*.33+a.u*9);uy+=m*(dy*.7+dx*.33+a.v*9)
+     }
+     z.dx+=(ux-z.dx)*Math.min(1,dt*9);z.dy+=(uy-z.dy)*Math.min(1,dt*9);
+     x+=z.dx*(.32+z.z);y+=z.dy*(.32+z.z);
+     let r=.37+z.z*(.74+.44*z.v),a=(.38+.33*sin(z.p+t*(.43+z.v)))+.17*z.z;
+     c.fillStyle=i%11===0?'#ffe2bf':i%3?'#b4d8ff':'#ebfaff';
+     c.globalAlpha=a*.82;c.fillRect(x,y,r,r);
+     if(z.z>.88&&z.v>.38){c.globalAlpha=a*.066;c.beginPath();c.arc(x,y,r*2.77,0,full);c.fill()}
+   }
+   for(let z of trail){
+     let u=(now-z.b)/1100,d=(1-u)**2;
+     let x=z.x+(z.u+29*sin(z.p+u*4))*u,y=z.y+(z.v-26*cos(z.p+u*4))*u;
+     c.fillStyle=z.a<.15?'#f5d4aa':'#adf1ff';let r=.52+z.a*1.48;
+     c.globalAlpha=d*.98;c.fillRect(x,y,r,r);c.globalAlpha=d*.14;c.beginPath();c.arc(x,y,r*2.1,0,full);c.fill()
+   }
+   c.restore()
+ }
+ return veil
+})();
+
+ function base(c,W,H,X,Y,R,v,ambient,dial59){
     const t=ambient,p=theme(),night=p===pal.night;
     const radius=Math.max(1,Math.min(R,Math.min(W,H)*.52));
     c.save();c.globalAlpha=1;
     const field=c.createRadialGradient(W*.5,H*.46,0,W*.5,H*.46,Math.max(W,H)*.69);
     field.addColorStop(0,p.well);field.addColorStop(.88,p.paper);
-    c.fillStyle=field;c.fillRect(0,0,W,H);void56(c,W,H,X,Y,t,v,p);
+    c.fillStyle=field;c.fillRect(0,0,W,H);weather59(c,W,H,t,v,dial59);void56(c,W,H,X,Y,t,v,p);
     const n=W<=620?340:back.length;
     c.fillStyle=p.ink;
     for(let i=0;i<n;i++){
@@ -6487,31 +6616,6 @@ function void56(c,W,H,X,Y,t,v,p){
        const x=q.x*W+(.5+q.k)*13*cos(q.ph+.162*t),y=q.y*H+q.k*15*sin(q.ph+.214*t);
        c.globalAlpha=(night?.72:.35)*(.19+.66*q.k+.15*cos(q.ph+t*.84));
        c.fillRect(x,y,s,s)
-    }
-    c.translate(X,Y);c.rotate(v.a);
-    for(let i=0;i<9;i++){
-       let a=i*full/9+.108*t,rad=radius*(.89+.52*(i%3));
-       c.save();c.translate(cos(a)*R*1.09,sin(a)*v.cs*R*1.09);
-       c.rotate(a+1.57);c.scale(1,.184+.06*(i%4));
-       let mist=c.createRadialGradient(0,0,0,0,0,rad*.74);
-       mist.addColorStop(0,p.haze[i%3]);mist.addColorStop(1,p.haze[i%3]+'00');
-       c.fillStyle=mist;c.globalAlpha=(night?.29:p===pal.color?.34:.174)*(.85+.15*cos(t*.25+i));
-       c.fillRect(-rad,-rad,rad*2,rad*2);c.restore();
-    }
-    const m=W<700?1160:dust.length;
-    for(let i=0;i<m;i++){
-       const q=dust[i],a=q.angle+t*q.v+.1*v.spin;
-       const s=sin(a),co=cos(a),z=q.r*s*v.sn+q.h*v.cs;
-       let x=R*q.r*co,y=R*(q.r*s*v.cs-q.h*v.sn);
-       const l=x*v.co-y*v.si+X,d=x*v.si+y*v.co+Y;
-       if(l<-6||l>W+6||d<-6||d>H+6)continue;
-       const size=(.42+1.03*q.weight+.21*z)*Math.min(1.3,.93+R*.00025);
-       c.fillStyle=p.cloud[q.z<.59?0:q.z<.84?1:2];c.globalAlpha=clamp((night?.98:.86)*(.25+.56*q.weight+.21*z+.12*sin(q.phase+1.17*t)),.05,.94);
-       c.fillRect(x-size*.5,y-size*.5,size,size);
-       if(q.weight>.974&&z>0){
-         let len=Math.min(8,.021*R);c.lineWidth=.63;c.strokeStyle=c.fillStyle;
-         c.beginPath();c.moveTo(x,y);c.lineTo(x+len*s,y-len*co*v.cs);c.stroke();
-       }
     }
     c.restore()
  }
@@ -6806,7 +6910,7 @@ let air56=0,chosenPrint56=false;
    if(Math.abs(glideX-goalX)+Math.abs(glideY-goalY)>.5)paint=true;
    r*=1+reveal*.77;ox+=(glideX-dx*.76)*reveal;oy+=(glideY-dy*.76)*reveal;
  }else{glideX=glideY=0}
- if(window.atlasScene?.nowLive()&&(layout===8||layout===9))table56.base(c,W,H,ox,oy,r,table56.camera(elapsed,theta,pitch,layout===8),air56);
+ if(window.atlasScene?.nowLive()&&(layout===8||layout===9))table56.base(c,W,H,ox,oy,r,table56.camera(elapsed,theta,pitch,layout===8),air56,layout===8);
  c.save();c.translate(ox,oy);
  let a=transition?clamp((now-transition.t)/1080,0,1):1,ease=a*a*(3-2*a);if(a===1)transition=null;
  if(!layout)guide(r,ease);
@@ -6832,7 +6936,8 @@ let air56=0,chosenPrint56=false;
  }
  for(let q of marks){let x=q.x*r,y=q.y*r;circ(c,x,y,small?2.3:3.6,'#ff5434',1,true)}
  c.restore();
- if(layout>=8&&show56)reChart(c,r,ease,sel);if(!layout&&ease>.6){let h=r*.435,w=h*(sel.ratio||.5);if(w>.29*r){h*=.29*r/w;w=.29*r}
+ if(layout>=8&&show56)reChart(c,r,ease,sel);
+  else if(layout===8&&sel){let h=r*.318;glyph(sel,0,0,h*Math.min(.74,sel.ratio||.53),h,0,ease,false,true);center={x:X+dx,y:Y+dy,w:h*.78,h,k:sel.k}}if(!layout&&ease>.6){let h=r*.435,w=h*(sel.ratio||.5);if(w>.29*r){h*=.29*r/w;w=.29*r}
  imageAt(sel,0,0,w,h,0,(ease-.6)/.4,false,true);center={x:ox,y:oy,w,h,k:sel.k}}
  c.restore()
 }
@@ -13795,7 +13900,7 @@ function contours56(n){
  return result
 }
 function orbitInk56(n,h,a,t,main,entry){
-  if(document.documentElement.dataset.draft55==='color'||t>=.999||motion.matches||n==null||a<.048||h<8)return null;
+  if(document.documentElement.dataset.draft55!=='line'||t>=.999||motion.matches||n==null||a<.048||h<8)return null;
   const data=contours56(n);
   if(!data?.paths.length)return null;
   const {paths,weight}=data;
@@ -14124,7 +14229,7 @@ const guides56=new Map();
 function drawForm55(f,id){
  guides56.clear();
  const night=document.documentElement.dataset.draft55==='night';
- if(!night&&document.documentElement.dataset.draft55!=='line')return;
+ if(document.documentElement.dataset.draft55!=='line'){if(forms55.width)forms55.width=0;return}
  const q=pen55,D=Math.min(2,devicePixelRatio||1),mini=wide<735||tall<=520;
  const ww=Math.round(wide*D),hh=Math.round(tall*D);
  if(forms55.width!==ww||forms55.height!==hh){forms55.width=ww;forms55.height=hh}
@@ -15632,7 +15737,7 @@ if(anchor<.5 && gl_Position.w>.001 && wakes56[0].x>-1000.){
    lastSize='';gTrace=[];
   }
   ST.dataset.layer37=wide49||'home';
-  tag49.hidden=!wide49||!g.pick;g.preview=null;CV.removeAttribute('aria-description');
+  tag49.hidden=!wide49||!g.pick;g.preview=null;g.start58=null;CV.removeAttribute('aria-description');
   g.over=false;g.last=null;
   if(!motion.matches)CV.animate([{opacity:.25},{opacity:1}],{duration:290,easing:'ease-out'});
   suite.refreshDock()
@@ -15646,10 +15751,10 @@ if(anchor<.5 && gl_Position.w>.001 && wakes56[0].x>-1000.){
   const x0=wide/2+g.px,y0=g.mid+g.py;
   if(!paused&&(!motion.matches||play49)&&!g.down.size)g.clock+=dt*(g.over?.25:1);if(!paused&&!motion.matches)g.air56+=dt;
   const layout49=star?9:dial?8:g.route;
-  const view=table56.camera(g.clock,g.a,g.b,dial),style=table56.theme(),current56=g.preview||g.pick;
+  const view=table56.camera(g.clock,g.a,g.b,dial),style=table56.theme(),current56=g.preview||g.pick;g.start58=dial&&!current56?g.dots.find(v=>pic(v.r)):null;
   const geom=optics49(g.clock,g.a+(layout49===1?g.clock*.17:0),g.b,layout49,wide<860||wide/tall<=1.1);
   cc.save();cc.clearRect(0,0,wide,tall);
-  table56.base(cc,wide,tall,x0,y0,rad,view,g.air56);
+  table56.base(cc,wide,tall,x0,y0,rad,view,g.air56,dial);
   cc.translate(x0,y0);if(spiral)geom.pathLayer(cc,rad,.88,g.pick);
   if(!spiral){
    const names=g.sets.map(a=>label47(a[0].country));
@@ -15700,7 +15805,7 @@ if(anchor<.5 && gl_Position.w>.001 && wakes56[0].x>-1000.){
    else circ(cc,0,0,1.4,'#dbd9d3',1,true);
    cc.restore();
   }
-  if(!spiral&&current56){
+  if(g.start58)printRegion56(g.start58,rad*.302);if(!spiral&&current56){
    let r=rad*(dial?.233:.197);
    circ(cc,0,0,r,style.dark,1,true);for(const z of [1,.97,.77])arc(cc,r*z,'#c9c1acb3',.7);
    printRegion56(current56,r*1.23)
@@ -15729,7 +15834,7 @@ if(anchor<.5 && gl_Position.w>.001 && wakes56[0].x>-1000.){
  }
  function hit49(x,y){
   const g=state49;
-  if(g.pick&&Math.hypot(x-g.cx,y-g.cy)<g.radius*.17)return g.pick;
+  if((g.pick||g.start58||g.preview)&&Math.hypot(x-g.cx,y-g.cy)<g.radius*.17)return g.preview||g.pick||g.start58;
   let d=Infinity,res=null;
   for(const q of g.front||[]){if(q.light52<.21||q.p.alpha<.05)continue;
    const pin=Math.hypot(q.x-x,q.y-y);
@@ -15784,7 +15889,7 @@ if(anchor<.5 && gl_Position.w>.001 && wakes56[0].x>-1000.){
   if(!on49()||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select'))return;
   const g=state49;
   if(e.key==='Escape'){scene49('universe');ST.querySelector('[data-scene=universe]')?.focus({preventScroll:true})}
-  else if(e.target===CV&&e.key==='Enter')read49(g.pick||g.preview||g.dots[0]);
+  else if(e.target===CV&&e.key==='Enter')read49(g.preview||g.pick||g.start58||g.dots[0]);
   else if(e.target===CV&&e.key.startsWith('Arrow')){
    g.preview=null;g.over=false;const j=g.pick?g.dots.indexOf(g.pick):({ArrowLeft:0,ArrowRight:-1,ArrowUp:0,ArrowDown:-4}[e.key]||0);
    g.pick=g.dots[(j+g.dots.length+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key]||0))%g.dots.length];
@@ -17146,13 +17251,51 @@ city57('pw','平武','平武',104.53,32.4,[
 findings57.sort((a,b)=>a.entries[0].y-b.entries[0].y);
 const isBook57=r=>['刊本图','符图','玉篇合图','星点合图'].includes(r.unit);
 let books57=false;
+
+let pwLast59='';
+function orderPW59(){
+ if(selected?.id!=='exc-pw')return;
+ const head=E('head'),top=head.querySelector('p');
+ if(top)top.textContent=I('古城小坪山 · 王玺家族墓','古城小坪山・王璽一族墓');
+ const keys=['PW-JIA','PW-WANG'],blocks=keys.map(id=>list.querySelector('details[data-item55="'+id+'"]'));
+ if(blocks.some(b=>!b))return;
+
+ const title=I('墓位顺序 · 西至东','墓の並び・西から東へ');
+ const chart=document.createElement('figure');chart.className='order59';
+ chart.innerHTML='<figcaption><span>'+title+'</span>'+link('https://www.sckg.com/uploads/soft/20240730/2-240I01516001V.pdf#page=5',I('报告 · 图九','報告・図9'))+'</figcaption><div class="marks59"><span>M1</span><button aria-expanded="false" type="button" aria-label="'+I('M2 贾氏墓，贾氏买地券','M2 賈氏墓、賈氏買地券')+'">M2</button><button aria-expanded="false" type="button" aria-label="'+I('M3 王玺墓，石诰命符','M3 王璽墓、石誥命符')+'">M3</button><span>M4</span><span>M5</span></div>';
+ list.prepend(chart);
+ const buttons=chart.querySelectorAll('button');
+ blocks.forEach((d,i)=>{
+   const k=keys[i],button=buttons[i];d.id='pw59'+i;button.setAttribute('aria-controls',d.id);
+   const loc=d.querySelector('summary small');if(loc)loc.textContent=(i?'M3　':'M2　')+I(i?'王玺墓':'贾氏墓',i?'王璽墓':'賈氏墓');
+   const lead=d.querySelector('div p');
+   if(lead&&i===1)lead.textContent+=I('报告记石诰命符置于棺室南部，未标单件位置。','報告書では棺室南部とされ、個々の位置は記されていない。');
+   if(lead&&i===0)lead.textContent+=I('墓内位置未详。','墓室内の位置は不明。');
+   if(pwLast59===k){d.open=true;button.setAttribute('aria-expanded','true')}
+   d.addEventListener('toggle',()=>{
+     if(!d.isConnected)return;
+     if(d.open)pwLast59=k;else if(pwLast59===k)pwLast59='';
+     button.setAttribute('aria-expanded',String(d.open));
+   });
+   button.onclick=()=>{
+    const open=!d.open;
+    if(open)blocks[1-i].open=false;
+    d.open=open;
+    if(open)requestAnimationFrame(()=>{
+      const summary=d.querySelector('summary');summary.focus({preventScroll:true});
+      const range=list.getBoundingClientRect(),box=d.getBoundingClientRect();
+      if(box.bottom>range.bottom||box.top<range.top)list.scrollTop+=box.top-range.top;
+    });
+   };
+ });
+}
 function objects57(){
  const a=selected.entries;
  count=a.length;subset=[];
  E('head').innerHTML='<div class="e55cap">'+button('return',chevron+I('出土地点','出土地一覧'))+'<span>'+a.length+I(' 件',' 点')+'</span></div><h2 tabindex="-1">'+safe(pickName(selected))+'</h2><p>'+safe(pickName(selected.desc))+'</p>';
  E('return').onclick=()=>overview55(true);
  list.innerHTML=a.map(v=>'<details class="e55entry vessel57" data-item55="'+v.id+'"><summary><time>'+v.y+'</time><span>'+safe(pickName(v))+'<small>'+safe(pickName(v.place))+'</small></span>'+chevron+'</summary><div><p>'+safe(pickName(v.note))+'</p><cite>'+safe(v.ref)+'</cite>'+link(v.url,I('查看出处','出典を開く'))+'</div></details>').join('');
- list.scrollTop=0;
+ orderPW59();list.scrollTop=0;
 }
 function china57(){
  const filter=Q('#e55head .e55filter');
@@ -17676,7 +17819,7 @@ void main(){
  const archive57=new Map(),positions57=new Map();
  let batch57=[],seen57='',origin57='',pointer57='',glow57='',pressed57='',view57=[],batchStart57=0,offset57=0,source57=null;
  function sync57(){
-   source57=selected;batch57=selected?rows.filter(r=>pic(r)&&(!books57||selected.id!=='cn'||cross56||isBook57(r))):[];
+   source57=selected;batch57=selected&&(selected.id!=="cn"||cross56)?rows.filter(r=>pic(r)&&(!books57||selected.id!=='cn'||cross56||isBook57(r))):[];
    const saved=positions57.get(selected?.id);offset57=cross56?0:(saved?.pos||0);glow57=cross56?cross56.item.id:(saved?.chosen||'');
    pointer57='';tag57.hidden=true;seen57='';dirty=true;tick55()
  }
@@ -17866,7 +18009,7 @@ void main(){
    if(line){ctx.globalAlpha=.93;ctx.fillStyle='#fdfdf9';ctx.lineWidth=active?.97:.72}
    ctx.beginPath();ctx.arc(x,y,s+2.5+v*1.42,0,pi*2);if(line){ctx.fill();ctx.fillStyle=color}ctx.stroke();ctx.globalAlpha=1;
    if(active&&!frozen57()){
-      let u=(t*.00063+p.lon)%1;ctx.beginPath();ctx.arc(x,y,s+6.5+u*17,0,pi*2);ctx.globalAlpha=.72*(1-u);ctx.stroke();ctx.globalAlpha=1;
+      let u=((t*.00063+p.lon)%1+1)%1;ctx.beginPath();ctx.arc(x,y,s+6.5+u*17,0,pi*2);ctx.globalAlpha=.72*(1-u);ctx.stroke();ctx.globalAlpha=1;
    }
    ctx.beginPath();ctx.arc(x,y,s*.68,0,pi*2);ctx.fill();
    if(k.text){
