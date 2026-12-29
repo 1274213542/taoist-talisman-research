@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Codex · 2026-12-30. Standalone review, backed by the live Atlas motion library. -->
+<html lang="zh-Hans"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080f1c"><meta name="robots" content="noindex,nofollow">
+<title>许愿终章 · 试看</title>
+<link rel="icon" href="data:,"><link rel="preload" href="../sky.jpg" as="image">
+<link rel="stylesheet" href="review.css?v=82">
+<script defer src="review.js?v=82"></script>
+</head><body>
+<main id="player" aria-label="许愿终章">
+ <iframe id="stage" src="screen.html?v=82" title="用符与星空" aria-hidden="true" inert tabindex="-1"></iframe>
+ <button class="cover" id="view" tabindex="-1" aria-label="隐藏控制栏" aria-pressed="false"></button>
+ <header class="top">
+  <button id="catalog" aria-haspopup="dialog" class="selector"><i data-icon="index"></i><span data-t="catalog">目录</span></button>
+  <div class="tools">
+   <button id="grade" aria-pressed="true"><i data-icon="grade"></i><span>柔光</span></button><button id="lang">日本語</button>
+   <button id="action" class="selector" aria-haspopup="dialog"><span id="modeLabel">焚化</span><i data-icon="down"></i></button>
+  </div>
+ </header>
+ <section id="transport">
+  <div id="track" aria-live="polite" aria-atomic="true">
+   <span class="index"><b id="pos">01</b><span class="slash">/</span><span id="total">45</span></span>
+   <h1 id="name"></h1>
+  </div>
+  <div class="play">
+   <button id="replay" data-aria="replay"><i data-icon="replay"></i></button>
+   <button id="prev" data-aria="prev"><i data-icon="prev"></i></button>
+   <button id="pause"><i data-icon="play"></i></button>
+   <button id="next" data-aria="next"><i data-icon="next"></i></button>
+   <button id="auto" aria-pressed="false"><span data-t="auto">连播</span><span class="toggle"></span></button>
+  </div>
+  <div class="marks">
+   <button id="keep" aria-pressed="false"><i data-icon="keep"></i><span data-t="keep">保留</span></button>
+   <button id="edit" aria-pressed="false"><i data-icon="edit"></i><span data-t="edit">要改</span></button>
+   <button id="memo" aria-haspopup="dialog"><i data-icon="note"></i><span data-t="memo">备注</span></button>
+  </div>
+ </section>
+ <div id="feedback" role="status" aria-live="polite"></div>
+ <div id="loading"><span>· · ·</span><button id="retry" hidden data-t="retry">重新加载</button></div>
+</main>
+<dialog id="drawer" aria-labelledby="heading">
+ <div class="panel">
+  <div class="sheetHead"><h2 id="heading"></h2><button id="close" data-aria="close"><i data-icon="close"></i></button></div>
+  <section id="library" hidden>
+   <div id="filters"></div>
+   <div id="list"></div>
+   <footer><span id="progress"></span><button id="copy"><i data-icon="copy"></i><span data-t="copy">复制清单</span></button></footer>
+  </section>
+  <section id="modes" hidden></section>
+  <section id="notes" hidden>
+   <p id="noteFor"></p>
+   <textarea rows="5" id="text" maxlength="600"></textarea>
+   <div id="otherNotes"></div><footer><span id="local"></span><button id="save" data-t="save">保存</button></footer>
+  </section>
+  <section id="export" hidden><textarea rows="8" id="report" readonly></textarea><footer><button id="select" data-t="select">全选</button></footer></section>
+  <div id="status" role="status"></div>
+ </div>
+</dialog>
+<noscript>请启用 JavaScript 以播放动效。</noscript>
+</body></html>

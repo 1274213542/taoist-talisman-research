@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Codex • 2026-12-30 · Isolated original wish renderer -->
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星空</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../wish.css?v=cc5c98e">
+<style>
+html,body{height:100%;min-height:0;overflow:hidden}
+#finish>button, .riteTitle,.riteHint{display:none!important}
+#finish #blessing{animation:none;pointer-events:none;overflow:visible}
+#finish #blessing h2{animation:none;margin:0 auto;max-width:94vw;text-wrap:balance;line-break:strict;font-weight:300;font-size:clamp(19px,5.5vw,37px);color:#f0f5ff}
+#finish #blessing p{margin-bottom:12px;font-size:clamp(12px,3.5vw,15px);font-weight:300}
+#finish.worn #blessing{padding-top:17vh}
+.nebula::before{animation:none}
+#haze{z-index:0}
+@media(max-height:470px){#finish #blessing h2{font-size:22px}}
+.afterglow{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:screen}
+#finish .afterglow canvas{position:absolute;inset:0;display:block;width:100%;height:100%;transform-origin:50% 49%}
+#finish{isolation:isolate}
+</style></head>
+<body class="acting" inert>
+<div class="nebula"></div><canvas id="haze"></canvas>
+<script src="../binary.js?v=cc5c98e"></script>
+<script src="../ritual.js?v=cc5c98e"></script>
+<script src="../fire65.js?v=cc5c98e"></script>
+<script src="../endings.js?v=cc5c98e"></script>
+<script src="../effects.js?v=cc5c98e"></script>
+<script src="../gate.js?v=cc5c98e"></script>
+<script src="../chime.js?v=cc5c98e"></script>
+<script src="../water65.js?v=cc5c98e"></script>
+<script src="../bag65.js?v=cc5c98e"></script>
+<script src="../drink69.js?v=cc5c98e"></script>
+<script src="../maker70.js?v=cc5c98e"></script>
+<script src="grade.js?v=82"></script><script src="screen.js?v=82"></script></body></html>
