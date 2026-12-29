@@ -72,8 +72,8 @@ window.wishShow=function(canvas,src,rect,mode,reveal,reduced){
     transfer=window.carryStars67({g,W,H,mode,score,glow,seeds})
   }
   if(transfer)transfer(elapsed);
-  if((elapsed>=4.53||u>10.8)&&!started){started=true;reveal()}
-  if(elapsed<5.25&&u<11.1)req=requestAnimationFrame(frame);
+  if((elapsed>=5.81||u>11.82)&&!started){started=true;reveal()}
+  if(elapsed<6.18&&u<12.25)req=requestAnimationFrame(frame);
   else removeEventListener('resize',size)
  }
  addEventListener('resize',size);req=requestAnimationFrame(frame);
