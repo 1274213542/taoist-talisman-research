@@ -11667,7 +11667,7 @@ function start46(){
  function sync(render){
   for(let b of foot.children)b.setAttribute('aria-pressed',String(b.dataset.lang45===edition45.dataset.lang9))
   foot.lastElementChild.textContent=cn45('中日对读','日中対照')
-  for(let b of main.children)b.lastChild.textContent=cn45(...keys[b.dataset.go])
+  for(let b of main.children)if(Object.hasOwn(keys,b.dataset.go))b.lastChild.textContent=cn45(...keys[b.dataset.go])
   more.firstChild.textContent=cn45('专题与文献','特集と資料')
   head.firstChild.textContent=cn45('符图志','符図誌')
   close.setAttribute('aria-label',cn45('关闭菜单','メニューを閉じる'))
