@@ -1,4 +1,4 @@
-/* Codex 2026-12-29 · 星盏 · frontal pour · digital interpretation */
+/* Codex 2026-12-30 · 星盏 · free surface, curved lip and depth-resolved jet · digital interpretation */
 (()=>{
  window.riteScenes[8]=env=>{
   const {W,H,src,ctx:g,glow,reduced}=env,{glyph}=window.codeSky;
@@ -12,7 +12,7 @@
   const buf=tx.getImageData(0,0,88,138).data,ink=[];
   for(let i=0;i<88*138;i++)if(buf[i*4+3]>60)ink.push([(i%88+.5)/88-.5,((i/88|0)+.5)/138]);
   if(!ink.length)ink.push([0,.5]);
-  const pts=Array.from({length:960},(_,i)=>{
+  const pts=Array.from({length:1860},(_,i)=>{
    const [x,y]=ink[(rnd()*ink.length)|0],s=rnd(),v=rnd(),a=T*rnd();
    return {x,y,s,v,a,u:sqrt(rnd()),b:rnd(),phase:rnd()*T,delay:.55+Math.acos(2*y-1)/PI*1.31+.09*rnd(),id:i}
   });
@@ -33,7 +33,9 @@
    if(alpha<.012)return;
    if(digit){glyph(g,p.id&1,x,y,(5.1+3.8*p.s)*size,alpha,p.id%4?2:4);return}
    const d=(.5+1.24*p.s)*size;
-   g.globalAlpha=alpha;g.fillStyle=colors[p.id%5];g.fillRect(x-d*.5,y-d*.5,d,d)
+   g.globalAlpha=alpha;g.fillStyle=colors[p.id%5];
+   if(d<1.75)g.fillRect(x-d*.5,y-d*.5,d,d);
+   else{g.beginPath();g.arc(x,y,d*.48,0,T);g.fill()}
   }
   function draw(t,dt,f){
    if(transfer&&f>1.15)return;
@@ -45,14 +47,14 @@
    // Keep the rim under the pointer. Nothing crosses it before release.
    const L=lift*(.18+.82*ready),post=transfer?max(0,f):min(.52,max(0,f));
    if(chosen&&ready===1&&!done&&lift>.88){
-    advance=min(.9,advance+dt);
-    if(advance>=.9){done=true;env.complete()}
+    advance=min(1.88,advance+dt);
+    if(advance>=1.88){done=true;env.complete()}
    }
-   const clock=advance+post,tip=ease(clock/1.14),approach=ease(clock/1.42);
-   const pitch=.148*ease((L-.35)/.65)+.618*tip;
+   const clock=advance+post,tip=ease(clock/2.16),approach=ease(clock/2.27);
+   const pitch=.148*ease((L-.35)/.65)+.85*tip;
    const angle=.203+pitch,A=cos(angle),B=sin(angle);
-   const cy=H*(.61-.258*L-.114*approach),zoom=1+.32*L+.535*approach;
-   const D=6.3/zoom,fade=1-ease((post-.03)/1.02),water=1-ease(post/.8);
+   const cy=H*(.61-.24*L-.12*approach),zoom=1+.34*L+.24*approach;
+   const D=6.3/zoom,fade=1-ease((post-.03)/1.02),water=1-ease((post-.1)/.85);
    // In local cup coordinates +z points towards the eye. Project everything
    // with one camera, pitching around x only, including the forward lip.
    function project(x,y,z){
@@ -71,11 +73,50 @@
    }
    // The level liquid plane cuts x²+z²=1-K*y in a shifted disk.
    // Once the level reaches the front rim the surplus goes over its edge.
-   const slope=Math.tan(pitch),fill=max(.415-.208*ease((age-.89)/1.68),slope);
-   const center=K*slope*.5,radius=sqrt(1-K*fill+center*center);
+   // Gravity is fixed in world space. When inclined, the plane through the
+   // water intersects the paraboloid; clip the shifted disk at base and lip.
+   const slope=Math.tan(pitch),free=.415-.208*ease((age-.89)/1.68);
+   const head=max(0,slope-free),angleWet=min(.38,sqrt(head)*.84)*(.93+.07*sin(7*clock));
+   const flowing=ease(head/.083);
+   const fill=max(free,slope*cos(angleWet));
+   const center=K*slope*.5,radius=sqrt(max(.0001,1-K*fill+center*center));
+   const far=max(center-radius,slope>.00001?(fill-1)/slope:-1),near=min(center+radius,slope>.00001?fill/slope:1);
+   const mix=(a,b,k)=>a+(b-a)*k;
+   function surface(x,z,wake=0){
+    const bed=sqrt(max(0,radius*radius-(z-center)*(z-center)));
+    const ripple=.018*sin(age*6-18*Math.hypot(x,z))+wake;
+    return project(x,min(1,max(0,fill-z*slope+ripple*ease((bed-Math.abs(x))*5)*ease((near-z)*8))),z)
+   }
    function wave(u,a){
-    const r=radius*u,z=center+r*sin(a);
-    return project(r*cos(a),fill-z*slope+.028*sin(23*u-age*7+a)*(1-u),z)
+    const z=mix(far,near,.5+.5*u*sin(a));
+    const x=sqrt(max(0,radius*radius-(z-center)*(z-center)))*u*cos(a)/sqrt(max(.00001,1-u*u*sin(a)**2));
+    return surface(x,z)
+   }
+   // Clip the fluid volume in the local bowl, then turn both it and the rim
+   // into the same world axes. +z points at the observer, +y down.
+   const A0=cos(.203),B0=sin(.203),Cp=cos(pitch),Sp=sin(pitch);
+   function world(x,y,z){
+    const m=6.3*R/max(.07,D-z*A0+y*B0);
+    return [X+m*x,cy+m*(y*A0+z*B0),m/R]
+   }
+   function lip(u){
+    const a=angleWet*u;
+    return [sin(a),Sp*cos(a),Cp*cos(a)]
+   }
+   // A continuous volume over the circular lip. Each transverse section
+   // starts as a curved segment and rounds out under gravity. Separate
+   // velocities for the surface, core and drops produce real depth.
+   function jet(q,u,v,scatter=0){
+    const [x0,y0,z0]=lip(u),dt=max(0,q),rise=ease(dt*4);
+    const noise=sin(9*dt-5.4*clock+1.5*v)+.47*sin(12*dt-8*clock+u*3);
+    const width=(1-.43*rise+.59*dt*dt)*(1+.071*noise*rise);
+    const thick=(.025+.168*rise)*flowing;
+    const ax=.034*sin(6.4*dt+age*1.95)*dt+.021*sin(12*dt-age*4)*dt;
+    const speed=2.09+.22*noise*dt+.164*v-.13*u*u;
+    const x=x0*width+ax+scatter*dt*dt*u*1.8;
+    const y=y0+(.066+.071*tip)*dt+.413*dt*dt+thick*v*rise+scatter*dt*dt*(.66+v);
+    const z=z0+speed*dt-.24*dt*dt-.41*v*thick*rise+scatter*dt*(1-v);
+    return world(x,y,z)
    }
    g.save();g.lineJoin=g.lineCap='round';
    if(age<2.24){
@@ -93,85 +134,161 @@
     point(px,py+(y-py)*q*q-.115*R*sin(PI*q),p,alpha,.85,p.id%3===0)
    }
    for(let j=0;j<44;j++)trace(u=>wall(u,j*T/44),.048+.035*cos(j*1.74),.56,'#b6e8ff',23);
-   for(const u of [0,.036,1])trace(v=>wall(u,v*T),u===0?.75:.31,u===0?.98:.62,'#c0e5ff',108);
+   const wet=angleWet*flowing;
+   for(const u of [0,.036,1])trace(v=>wall(u,u===1?v*T:PI/2+wet+(T-2*wet)*v),u===0?.75:.31,u===0?.98:.62,'#c0e5ff',108);
    for(const a of [0,PI])trace(u=>wall(u,a),.61,.85);
    // Stronger edge reflection on the near half as the cup rises.
-   trace(u=>wall(.008,.23+(PI-.46)*u),.25+.36*L,1.4);
+   for(let s of [-1,1])trace(u=>wall(.008,PI/2+s*(wet+u*(PI/2-wet-.23))),.25+.30*L,1.3);
    for(let i=0;i<525;i++){
     const p=pts[i],q=p.v,r=p.a+age*.058;
     const z=wall(q,r);
     point(z[0],z[1],p,(.16+.45*p.b)*fade*(.77+.23*cos(age*2+p.phase)),.91+.18*tip,i%6===1)
    }
-   if(water>0){
-    const [wx,wy]=wave(0,0);
-    glow(wx,wy,R*zoom*1.4,'#66d4e8',water*.19);
-    g.beginPath();for(let j=0;j<=100;j++)g.lineTo(...wave(1,T*j/100));
-    g.closePath();g.fillStyle='#90d7f9';g.globalAlpha=(.055+.08*tip)*water;g.fill();
-    for(let j=0;j<7;j++){
-     let r=(j/7+age*.33)%1;
-     trace(u=>wave(r,T*u),water*.33*sin(PI*r),.62)
-    }
-    trace(u=>wave(1,T*u),.59*water,.84)
-   }
-   // From the centre of the near rim, track a translucent sheet travelling
-   // in +z. Its width and droplet sizes increase towards the viewer.
-   function spill(u,s){
-    const v=.85*ease(u),a=.164*s;
-    const m=6.3*R/(D-A*cos(a)-v);
-    const spread=1+1.19*u*u;
-    const cx=X+m*(sin(a)*spread+.009*sin(11*s+5*u)*u);
-    const py=B*cos(a)+v*(.123+.033*cos(5*s))+.043*v*v;
-    return [cx,cy+m*py]
-   }
-   const front=cl((clock-.36)/1.03),film=ease((clock-.36)/.44)*(1-ease((post-.24)/.54));
-   if(film>.003){
-    const lip=spill(0,0);
-    glow(...lip,R*1.4,'#94ddff',film*.28);
+   if(water>.001){
+    const wc=wave(.01,0);
+    glow(wc[0],wc[1],R*zoom*1.17,'#64c7f8',water*.124);
+    // The two sides of the wet section use the actual contact curve, including
+    // the flat intersection with the bottom of the cup on the final tilt.
+    const edge=(u,sign)=>{
+     const z=mix(far,near,u);
+     return surface(sign*sqrt(max(0,radius*radius-(z-center)*(z-center))),z)
+    };
+    g.save();g.globalCompositeOperation='source-over';
     g.beginPath();
-    for(let i=0;i<=64;i++)g.lineTo(...spill(front*i/64,-1));
-    for(let i=0;i<=32;i++)g.lineTo(...spill(front,i/16-1));
-    for(let i=64;i>=0;i--)g.lineTo(...spill(front*i/64,1));
-    g.closePath();
-    const z=g.createLinearGradient(X,lip[1],X,spill(front,0)[1]);
-    z.addColorStop(0,'#8eccf7');z.addColorStop(.56,'#8eccf786');z.addColorStop(1,'#8eccf700');
-    g.globalAlpha=.165*film;g.fillStyle=z;g.fill();
-    for(let j=0;j<12;j++){
-     const s=2*j/11-1;
-     trace(v=>spill(front*v,s),film*(j===0||j===11?.32:.064),.8,'#a6e8ff',16)
+    for(let j=0;j<=50;j++)g.lineTo(...edge(j/50,1));
+    for(let j=50;j>=0;j--)g.lineTo(...edge(j/50,-1));
+    const back=edge(0,1),lipPoint=edge(1,1);
+    const ink=g.createLinearGradient(...back,...lipPoint);
+    ink.addColorStop(0,'#48769c');ink.addColorStop(.37,'#235a8a');ink.addColorStop(.88,'#3c90ae');ink.addColorStop(1,'#90d6e9');
+    g.closePath();g.fillStyle=ink;g.globalAlpha=water*(.33+.10*tip);g.fill();
+    g.restore();
+    for(let j=0;j<6;j++){
+     const r=(j/6+age*.28)%1;
+     trace(u=>wave(r,T*u),water*.175*sin(PI*r),.62)
+    }
+    for(let side of [-1,1])trace(u=>edge(u,side),water*.54,.75);
+    // Iridescent flecks sweep over the interior and reconverge at the lowest arc.
+    for(let i=1012;i<1490;i++){
+     const p=pts[i],q=p.s+.49*age;
+     const m=q-Math.floor(q),u=p.b*2-1;
+     const z=mix(far,near,m);
+     const span=sqrt(max(.00001,radius*radius-(z-center)*(z-center)));
+     const pos=surface(u*span,z,.012*cos(m*21+p.a+age*2));
+     point(pos[0],pos[1],p,water*(.24+.52*p.v)*sin(PI*m),.85+.4*m,i%11===0)
     }
    }
-   // Reflections follow the liquid from the tilted surface past the lip
-   // until the water has fully crossed into the star field.
-   if(film>.003)for(let i=545;i<874;i++){
-    const p=pts[i],a=(clock-.36)*1.76-p.s,amount=a-Math.floor(a);
-    const q=amount*front,side=(p.v-.5)*1.94;
-    const [x,y]=spill(q,side),glint=.75+.25*sin(p.phase+age*9);
-    point(x,y,p,glint*film*fade*.78*(1-q),.74+q*.43,i%14===0)
-   }
-   if(!transfer){
-    last=[];
-    for(let i=0;i<329;i++){
-     const p=pts[i],phi=p.a+age*(.26+.32*p.v),edge=.39+.64*p.b;
-     const q=(clock-edge)/(1.43-edge+.13*p.v);
-     const br=.14+.79*ease((age-.93-p.y*.91)/.39);
-     const [x,y]=wave(p.u,phi),a=p.s*2-1;
-     if(q<=0){
-      const e=ease(1+(clock-edge)/.42),lip=spill(0,a);
-      point(x+(lip[0]-x)*e,y+(lip[1]-y)*e,p,br*(.47+.49*p.s),.93,i%7===0);continue
+   const front=min(1.36,max(0,(clock-.279)*1.42));
+   const strength=flowing*water*fade;
+   if(strength>.0001&&front>0){
+    // Cross-sections of a curved spout. Under each glint is a dark, transparent
+    // interior, allowing stars and moving filaments behind it to remain visible.
+    const steps=40,lanes=21;
+    // Bridge the straight contact chord to the curved spillway. Specular
+    // particles continue through both, occupying a moving cross-section.
+    g.beginPath();
+    for(let k=0;k<=48;k++){
+     const v=k/24-1;
+     g.lineTo(...surface(sin(v*angleWet),near))
+    }
+    for(let k=48;k>=0;k--){
+     let a=lip(k/24-1);g.lineTo(...world(...a))
+    }
+    g.closePath();g.fillStyle='#90d6e9';g.globalAlpha=strength*.48;g.fill();
+    for(let i=0;i<230;i++){
+     let p=pts[1200+i],u=p.s*2-1,q=(age*(.54+p.v*.31)+p.b)%1;
+     const a=angleWet*u,b=sin(a),z=mix(far,cos(a),min(1,q/.63));
+     let pt;
+     if(q<.63){
+      let limit=sqrt(max(0,radius*radius-(z-center)*(z-center)));
+      pt=surface(max(-limit,min(limit,b)),z)
+     }else pt=jet((q-.63)*2,u,cos(p.phase)*.51);
+     const r=pt[2]||1.6;
+     glow(pt[0],pt[1],r*(2+p.b*2.4),'#81d8fe',strength*(.13+.23*p.v)*sin(PI*q));
+     point(pt[0],pt[1],p,strength*(.45+.47*p.s)*sin(PI*q),r*.53)
+    }
+    g.save();g.globalCompositeOperation='source-over';
+    let prev;
+    for(let j=0;j<=steps;j++){
+     const q=front*j/steps,m=ease((front-q)/.18)*strength;
+     const row=[];
+     for(let s=0;s<=lanes;s++){
+      const a=PI*(s/lanes-.5);
+      row.push(jet(q,sin(a),-cos(a)))
      }
-     // Same positions and instantaneous velocities pass into carryStars67.
-     const towardEye=u=>{
-      const [px,py]=spill(u,a),z=u*u*u*R*.82*p.u;
-      return [px+z*cos(p.phase),py+.79*z*sin(p.phase)]
-     };
-     const [px,py]=towardEye(q),size=.88+.84*q*q;
-     if(f>=.5){
-      const [x1,y1]=towardEye(q+.001/(1.43-edge+.13*p.v));
-      last.push({x:px,y:py,vx:(x1-px)*1e3,vy:(y1-py)*1e3,r:(.32+.68*p.s)*size})
+     if(prev&&m>.002){
+      for(let s=1;s<=lanes;s++){
+       const u=s/lanes;
+       const spec=cos((u*1.15+q*.27+.08*sin(q*7-age*3))*T);
+       const sheen=exp(-((spec-.63)**2)*45);
+       g.beginPath();g.moveTo(prev[s-1][0],prev[s-1][1]);g.lineTo(prev[s][0],prev[s][1]);
+       g.lineTo(row[s][0],row[s][1]);g.lineTo(row[s-1][0],row[s-1][1]);g.closePath();
+       g.globalAlpha=m*(.15+.09*sheen+.055*spec*spec);
+       g.fillStyle=sheen>.46?'#9cd7ed':spec>0?'#4792b7':'#163959';g.fill()
+      }
      }
-     point(px,py,p,.41+.5*p.s,size,i%6===1)
+     prev=row
+    }
+    g.restore();
+    // A moving specular band and the wake on either side of it are integral
+    // parts of the surface. Each line spans only a short, curved arc.
+    for(let n=0;n<42;n++){
+     const p=pts[1560+n],a=p.a,tau=(clock-.3)*.82+p.b;
+     const start=(tau-Math.floor(tau))*1.32;
+     if(start>front)continue;
+     const span=min(front-start,.049+.26*p.u);
+     const col=colors[n%5];
+     trace(u=>{
+      const tau=start+span*u,phi=a+.2*sin(tau*6-3*age);
+      return jet(tau,sin(phi),-cos(phi))
+     },strength*(.11+.29*p.s)*ease(span/.091),.41+start*start*1.2,col,9)
+    }
+    // Inside the stream, tiny rings of reflected light grow with depth.
+    for(let i=540;i<999;i++){
+     const p=pts[i],q=1.41*((p.u+clock*(.63+.13*p.s))%1);
+     if(q>front)continue;
+     const v=(.55+.45*p.v),dx=cos(p.a)*v,dy=sin(p.a)*v;
+     const [x,y,mag]=jet(q,dx,dy,p.b>.72?.1+.28*p.s:0);
+     if(x<-15||x>W+15||y>H+24)continue;
+     const alpha=strength*ease((front-q)/.09)*(.27+.59*p.v)*(.75+.21*sin(age*7+p.phase));
+     if(i%5===0)glow(x,y,mag*(.63+1.21*p.v),colors[i%5],alpha*.52);
+     point(x,y,p,alpha,.43*mag,i%17===1)
     }
    }
+   if(!transfer||f<.76){
+    const carry=transfer?1-ease((f-.50)/.26):1;
+    if(!transfer)last=[];
+    const stream=(p,time)=>{
+     const edge=.358+1.57*p.b,q=(time-edge)*(.79+.14*p.v);
+     const phi=p.a+age*(.21+.14*p.v),u=sin(p.phase)*p.u,v=cos(p.phase)*p.u;
+     const a=angleWet*u;
+     if(q<0){
+      const z0=mix(far,near,.5+.47*p.u*sin(phi)),sp=sqrt(max(0,radius*radius-(z0-center)*(z0-center)));
+      const e=ease(1+q/(.49+.14*p.s))*flowing;
+      const z=mix(z0,cos(a),e),r=sqrt(max(0,radius*radius-(z-center)*(z-center)));
+      const x=mix(sp*cos(phi)*p.u,sin(a),e);
+      return surface(max(-r,min(r,x)),z)
+     }
+     return jet(q,u,v,(.06+p.s*.63)*ease(q/.56))
+    };
+    for(let i=0;i<510;i++){
+     const p=pts[i],q=max(0,(clock-.358-1.57*p.b)*(.79+.14*p.v));
+     const [px,py,depth=1.61]=stream(p,clock);
+     if(px<-22||px>W+22||py>H+30)continue;
+     const size=min(4.4,.52*depth+.14*p.s),a=carry*(.18+.74*ease((age-.93-p.y*.91)/.39))*(.45+.55*p.s);
+     if(f>=.45&&!transfer){
+      const [x1,y1]=stream(p,clock+.001);
+      if(py>=0&&py<H)last.push({x:px,y:py,vx:(x1-px)*1e3,vy:(y1-py)*1e3,r:size,intensity:a,bit:p.id&1})
+     }
+     if(q>.25&&i%4===0){
+      const r=size*(1.15+.88*p.u);
+      g.globalAlpha=a*.66;g.strokeStyle=colors[i%5];g.lineWidth=min(.84,r*.34);
+      g.beginPath();g.ellipse(px,py,r*.68,r,.14*sin(p.a+q*2),3.56,5.97);g.stroke();
+      glow(px,py,4.1*r,colors[i%5],a*.16)
+     }
+     point(px,py,p,a,size,i%9===0)
+    }
+   }
+
    g.restore()
   }
   function emit(){transfer=true;return last}

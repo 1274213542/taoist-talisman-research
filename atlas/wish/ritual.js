@@ -40,17 +40,38 @@ window.riteStart=function(layer,src,from,mode,label,ja,reduced,reveal){
   else requestAnimationFrame(end)
  }
  function cancel(){if(id!==null){id=null;if(fired===null)scene?.cancel()}}
- function size(){
+ // The gesture still uses its original plane until its final frame.
+ // Rebuild only the sky, never the gesture, score selection or the clock.
+ let planeW81,planeH81,release81=null,resize81=false;
+ function reproject81(){
+  const {points,score}=release81;
+  const scale=Math.min(W/planeW81,H/planeH81);
+  const dx=(W-planeW81*scale)*.5,dy=(H-planeH81*scale)*.5;
+  const seeds=W===planeW81&&H===planeH81?points:points.map(p=>({...p,
+    x:dx+p.x*scale,y:dy+p.y*scale,vx:(p.vx||0)*scale,vy:(p.vy||0)*scale}));
+  transfer=window.carryStars67({g,W,H,seeds,mode,score,glow})
+ }
+ function size(repaint=false){
   const w=layer.clientWidth,h=layer.clientHeight;if(w===W&&h===H)return;
-  if(W&&fired!==null)return;cancel();W=w;H=h;D=Math.min(2,devicePixelRatio||1,Math.sqrt(2750000/(W*H)));
+  if(!w||!h||closing)return;
+  if(fired!==null&&repaint!==true){resize81=true;return}
+  if(fired===null)cancel();
+  W=w;H=h;D=Math.min(2,devicePixelRatio||1,Math.sqrt(2750000/(W*H)));
   canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);g.setTransform(D,0,0,D,0,0);
+  if(fired!==null){if(release81)reproject81();return}
+  planeW81=W;planeH81=H;
   scene=window.riteScenes[mode]({ctx:g,W,H,src,ja,reduced,complete,setHint,glow});last=performance.now()
  }
  size();
  function frame(now){
   if(closing)return;
+  if(resize81){resize81=false;size(true)}
+  if(now-last>350){
+   const lost=now-last-33;
+   start+=lost;if(fired!==null)fired+=Math.max(0,now-Math.max(last,fired)-33)
+  }
   let dt=Math.max(.001,Math.min(.055,(now-last)/1e3)),t=Math.max(0,(now-start)/1e3),f=fired===null?-1:Math.max(0,(now-fired)/1e3);last=now;
-  if(done&&(reduced||preparing)||f>8.08){layer.style.removeProperty('--peak');g.clearRect(0,0,W,H);if(!done)end();return}
+  if(done&&(reduced||preparing)||f>(transfer?handoff+transfer.duration:8.08)){layer.style.removeProperty('--peak');g.clearRect(0,0,W,H);if(!done)end();return}
   g.clearRect(0,0,W,H);g.save();
   if(!reduced&&t<(mode===3?.62:.45)&&!pressed){
    let u=ease(t/(mode===3?.62:.45)),x=from.x+from.width*.5,y=from.y+from.height*.5;
@@ -59,7 +80,13 @@ window.riteStart=function(layer,src,from,mode,label,ja,reduced,reveal){
   }else canvas.style.opacity='1';
   // Draw the gesture and its continuation into the same backing store.
   if(!transfer||f<2.14){
+   g.save();
+   if(W!==planeW81||H!==planeH81){
+    const fit=Math.min(W/planeW81,H/planeH81);
+    g.translate((W-planeW81*fit)*.5,(H-planeH81*fit)*.5);g.scale(fit,fit)
+   }
    scene.draw(reduced&&!pressed?0:t,dt,f);
+   g.restore();
    if(f>.80&&!preparing){g.globalCompositeOperation='destination-in';g.globalAlpha=1-ease((f-.8)/1.34);g.fillStyle='#fff';g.fillRect(0,0,W,H)}
   }
   g.restore();
@@ -69,11 +96,12 @@ window.riteStart=function(layer,src,from,mode,label,ja,reduced,reveal){
   }
   if(f>=(mode===4?.64:.50)&&!reduced&&!transfer){
    const seeds=scene.emit(), score=window.stellarMotion(layer,mode);
-   transfer=window.carryStars67({g,W,H,seeds,mode,score,glow});
+   release81={points:(seeds||[]).map(p=>({...p})),score};
+   reproject81();
    handoff=f
   }
   if(transfer)transfer(f-handoff);
-  if(transfer&&f-handoff>5.16&&!done)end();
+  if(transfer&&f-handoff>transfer.duration-.86&&!done)end();
   if(!closing)raf=requestAnimationFrame(frame)
  }
  function pointer(e,what){

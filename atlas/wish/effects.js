@@ -6,8 +6,13 @@ window.wishShow=function(canvas,src,rect,mode,reveal,reduced){
  const sat=x=>max(0,min(1,x)),smooth=x=>(x=sat(x),x*x*(3-2*x)),pulse=x=>sin(PI*sat(x));
  let W,H,X,Y,S,birth,req,done=false,started=false,transfer,launchTime=-1,aspect=1;
  const fire=mode===0;
- let old=new Map();
+ let old=new Map(),previous,dirty=true;
+ const mark=()=>{dirty=true};
  function size(){
+  if(!innerWidth||!innerHeight)return;
+  dirty=false;
+  if(W===innerWidth&&H===innerHeight)return;
+  old.clear();
   W=innerWidth;H=innerHeight;S=min(W,H);X=W*.5;Y=H*.5;
   const d=min(2,devicePixelRatio||1);
   canvas.width=W*d;canvas.height=H*d;canvas.style.width=W+'px';canvas.style.height=H+'px';g.setTransform(d,0,0,d,0,0);
@@ -16,7 +21,11 @@ window.wishShow=function(canvas,src,rect,mode,reveal,reduced){
  size();
  function frame(now){
   if(done)return;
+  if(dirty)size();
+  if(!W||!H){req=requestAnimationFrame(frame);return}
   if(birth===undefined)birth=now;
+  if(previous&&now-previous>350)birth+=now-previous-33;
+  previous=now;
   const u=(now-birth)/1000,t=fire?u<4.65?u*.5:u-2.325:u;
   const join=smooth(t/.66),x=(rect.left+rect.width*.5)*(1-join)+X*join,y=(rect.top+rect.height*.5)*(1-join)+Y*join;
   let w=rect.width*(1+.12*join),h=rect.height*(1+.12*join);
@@ -72,10 +81,10 @@ window.wishShow=function(canvas,src,rect,mode,reveal,reduced){
     transfer=window.carryStars67({g,W,H,mode,score,glow,seeds})
   }
   if(transfer)transfer(elapsed);
-  if((elapsed>=4.53||u>10.8)&&!started){started=true;reveal()}
-  if(elapsed<5.25&&u<11.1)req=requestAnimationFrame(frame);
-  else removeEventListener('resize',size)
+  if((elapsed>=score.duration-.86||(!transfer&&u>10.8))&&!started){started=true;reveal()}
+  if(elapsed<score.duration&&(transfer||u<11.1))req=requestAnimationFrame(frame);
+  else removeEventListener('resize',mark)
  }
- addEventListener('resize',size);req=requestAnimationFrame(frame);
- return()=>{done=true;cancelAnimationFrame(req);removeEventListener('resize',size);g.clearRect(0,0,W,H)}
+ addEventListener('resize',mark);req=requestAnimationFrame(frame);
+ return()=>{done=true;cancelAnimationFrame(req);removeEventListener('resize',mark);g.clearRect(0,0,W,H)}
 };

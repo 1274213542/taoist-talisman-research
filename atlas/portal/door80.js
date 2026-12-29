@@ -22,7 +22,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=81';
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -64,7 +64,7 @@ function digitLayer80(){
 }
 
 const digits=digitLayer80();
-const fields=[0,1].map(i=>{let im=new Image();im.decoding='async';im.src='portal/p'+i+'.jpg';return im});
+const fields=[0,1].map(i=>{let im=new Image();im.decoding='async';if(i)im.src='portal/p1.jpg';return im});
 let render,flat,stream=0,tick=0,phase=0,aim=0,lean=0,x=0,y=0,px=0,py=0,part=.5,slope=0,chosen=-1,progress=0,launched=0,liveAt=0,revealed=false,gesture=null,blockClick=0,portal=null;
 let positions=[{},{}],railMin=0;
 const topBar=$('nav80');
@@ -73,7 +73,7 @@ $('language80').onclick=()=>{
  const next=lang()==='ja'?'zh':'ja',url=new URL(location.href);url.searchParams.set('lang',next);
  history.replaceState(history.state,'',url);
  try{localStorage.setItem('folio_lang9',next)}catch{}
- localise();resize()
+ drop81();localise();resize()
 };
 function resize(){
  W=front.clientWidth||innerWidth;H=front.clientHeight||innerHeight;
@@ -91,7 +91,7 @@ function resize(){
 const soft=[0,0];
 let cap=0,pad=0;
 function lenses(f,t){
- const k=1-sm(t,0,647);
+ const k=chosen===0?1-sm(t,240,820):1-sm(t,0,647);
  if(k<.001)return;
  const c=pen,gap=min(4.5,max(2.4,W*.0044))*k;
  const top=cap*k,margin=pad*k;
@@ -114,7 +114,7 @@ function lenses(f,t){
 
 function compile(){
  // Project the two lenses onto the same viewport. No stretching at the moving seam.
- const gl=sky.getContext('webgl',{alpha:false,depth:false,stencil:false,antialias:false,premultipliedAlpha:false});
+ const gl=sky.getContext('webgl',{alpha:true,depth:false,stencil:false,antialias:false,premultipliedAlpha:false});
  if(!gl)throw Error('2D');
  const program=gl.createProgram();
  function shader(k,src){
@@ -128,7 +128,7 @@ function compile(){
  varying vec2 v;
  uniform sampler2D dark,light;
  uniform vec4 leftView,rightView,params,motion,fog;
- uniform vec2 size,loaded;
+ uniform vec2 size,loaded;uniform float bridge81;
  float hash(vec2 p){
   vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
   q+=dot(q,q.yzx+33.33);
@@ -178,7 +178,16 @@ function compile(){
    vec3 night=vec3(.015,.027,.059);
    float blur=mix(3.96,5.32,breath)+step(560.,span)*.68;
    float bias=mix(-.38,blur,smoothstep(.0,1.,mist));
-   vec3 L=texture2D(dark,Q,bias).rgb;
+   // An inclined, flowing dust band. Behind it the full atlas is already moving.
+   vec2 U=mat2(.96,.28,-.28,.96)*(l+refraction);
+   float grain=clouds(U*11.+vec2(.04*t,h*.47),.32*t);
+   float rift=U.y-.039*sin(6.1*U.x+.36*t)+.035*(q-.5);
+   float arc=exp(-abs(rift)*14.-U.x*U.x*8.);
+   float arm=exp(-abs(rift+.048*grain)*23.-U.x*U.x*4.);
+   float seed=exp(-length(U*vec2(1.,2.3))*11.);
+   vec3 L=night+vec3(.26,.50,.78)*arc*(.22+.69*grain)+vec3(.27,.24,.4)*arm*(.25+h);
+   L+=vec3(.46,.7,.94)*seed*(.32+.5*grain);
+   L*=1.-.41*smoothstep(.02,.36,closing);
    vec3 Rg=texture2D(light,R,bias).rgb;
    float ld=loaded.x*(1.-smoothstep(.39,.50,max(abs(Q.x-.5),abs(Q.y-.5))));
    float rd=loaded.y*(1.-smoothstep(.39,.50,max(abs(R.x-.5),abs(R.y-.5))));
@@ -212,7 +221,7 @@ function compile(){
    col+=.037*(hash(gl_FragCoord.xy)-.5)*(.32+.68*mist);
    float z=length(w);
    col=mix(col,glow+.24,params.z*(.135+.27*exp(-z*3.)));
-   gl_FragColor=vec4(mix(col,vec3(.028,.045,.076),params.w),1.);
+   gl_FragColor=vec4(mix(col,vec3(.028,.045,.076),params.w),1.-bridge81*(dist<=0.?1.:0.));
  }
 
 `);
@@ -220,7 +229,7 @@ function compile(){
  gl.useProgram(program);
  let a=gl.getAttribLocation(program,'p');
  const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(a);
- let loc={};for(let key of ['dark','light','leftView','rightView','params','motion','size','loaded','fog'])loc[key]=gl.getUniformLocation(program,key);
+ let loc={};for(let key of ['dark','light','leftView','rightView','params','motion','size','loaded','fog','bridge81'])loc[key]=gl.getUniformLocation(program,key);
  let sent=[false,false],units=fields.map((im,i)=>{
   const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -240,7 +249,7 @@ function compile(){
    }
    const h=positions[i];gl.uniform4f(i?loc.rightView:loc.leftView,h.x,h.y,h.size,h.dim)
   }
-  gl.uniform2f(loc.loaded,sent[0]?1:0,sent[1]?1:0);
+  gl.uniform2f(loc.loaded,1,sent[1]?1:0);gl.uniform1f(loc.bridge81,f.bridge);
   gl.uniform2f(loc.size,W,H);
   gl.uniform4f(loc.fog,soft[0],soft[1],px*.5+.5,py*.5+.5);
   gl.uniform4f(loc.params,part,slope,f.flare,f.iris);
@@ -259,7 +268,7 @@ function clip(g,i){
 function useFlat(){
  flat=true;
  let s=sky.cloneNode(false);sky.replaceWith(s);sky=s;
- let g=s.getContext('2d',{alpha:false});
+ let g=s.getContext('2d',{alpha:true});
  render=f=>{
   g.setTransform(s.width/W,0,0,s.height/H,0,0);
   for(let i=0;i<2;i++){
@@ -275,6 +284,7 @@ function useFlat(){
    g.restore();g.save();clip(g,i);g.globalAlpha=h.dim*.33;
    g.fillStyle='#131421';g.fillRect(0,0,W,H);g.restore()
   }
+  if(f.bridge){g.save();clip(g,0);g.globalCompositeOperation='destination-out';g.globalAlpha=f.bridge;g.fillRect(0,0,W,H);g.restore()}
   if(f.iris){g.globalAlpha=f.iris;g.fillStyle='#080e19';g.fillRect(0,0,W,H);g.globalAlpha=1}
  }
 }
@@ -393,16 +403,19 @@ function prints(f){
  if(u<.18||part<.035)return;
  const a=thin?W:W*part,b=thin?H*part-cap:H-cap;
  const width=min(a,b*1.17),h=width*(thin?.342:.333),time=phase;
- const opacity=sm(u,.29,.74)*(1-sm(f.voyage,.04,.6))*(chosen===1?0:1);
+ const ink81=sm(u,.29,.74)*(chosen===1?0:1);
  g.save();clip(g,0);
  for(let i=positionsOfPrint.length-1;i>=0;i--){
   const p=plates[i],mask=p.sheet;
   if(!mask)continue;
   const [sx,sy,d]=positionsOfPrint[i];
   const z=.28+.72*sm(rise,.0,.84+.16*(1-d));
-  const par=(1+(1-d)*.9*f.voyage)*(1+.013*sin(time*.78+i));
-  const X=V.x+width*(sx+.018*sin(i+time*.17))*z*par+width*px*d*.024;
-  const Y=V.y+width*(sy+.007*cos(i*2+time*.43))*z*par+width*py*d*.014;
+  const flight=sm(f.voyage,.015,.52+.28*(1-d));
+  const par=(1+.013*sin(time*.78+i))/(1-.91*flight);
+  const opacity=ink81*(1-sm(flight,.14,.90));
+  if(opacity<.004)continue;
+  const X=V.x+width*(sx+.018*sin(i+time*.17)+.09*flight*d)*z*par+width*px*d*.024;
+  const Y=V.y+width*(sy+.007*cos(i*2+time*.43)-.024*flight*d)*z*par+width*py*d*.014;
   const ht=h*d*z*par*(1+1.8*f.voyage),w=ht*mask.width/mask.height;
   g.globalAlpha=opacity*(.51+.49*d);
   g.drawImage(mask,X-w/2,Y-ht/2,w,ht);
@@ -469,10 +482,77 @@ function intention(f){
  g.restore()
 }
 
+// One browsing context from the first preview through to the interactive atlas.
+// Never reload a prewarmed scene on click. Its own camera supplies the parallax.
+let flight81=null,sceneAt81=0,park81=0,release81=0;
+function drop81(){
+ clearTimeout(park81);
+ if(flight81&&flight81!==portal)flight81.remove();
+ flight81=null;sceneAt81=0;stage.style.transform=''
+}
+function prepare81(){
+ clearTimeout(park81);
+ if(flight81?.isConnected&&flight81.src===links[0].href)return flight81;
+ drop81();
+ const v=flight81=document.createElement('iframe');
+ v.title=labels[0].firstElementChild.textContent;
+ v.inert=true;v.setAttribute('aria-hidden','true');v.setAttribute('data-lens81','');
+ v.src=links[0].href;stage.replaceChildren(v);
+ v.addEventListener('load',refresh,{once:true});
+ return v
+}
+function isLive81(v){
+ try{
+  const d=v?.contentDocument;
+  return !!(d&&!d.documentElement.hasAttribute('data-arriving49')&&d.getElementById('nebula')?.sites37?.().length&&d.getElementById('gstage')?.dataset.sky39)
+ }catch{return false}
+}
+function travel81(f,now){
+ f.bridge=0;
+ if(!flight81||chosen===1)return;
+ if(!sceneAt81&&isLive81(flight81))sceneAt81=now;
+ const v=positions[0],m=reduced.matches?1:sm(f.voyage,.025,.937);
+ const dx=(v.x-W*.5)*(1-m),dy=(v.y-H*.5)*(1-m);
+ stage.style.transform='translate3d('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px,0)';
+ if(!sceneAt81)return;
+ const on=chosen===0;
+ const power=sm(now-sceneAt81,0,460);
+ const preview=.41*sm(soft[0],.13,.92);
+ f.bridge=power*mix(preview,1,on?sm(f.voyage,.033,.735):0);
+ const camera=on?m:0;
+ try{
+  const win=flight81.contentWindow;
+  win.dolly81=camera;
+  const titles=on?sm(f.voyage,.815,.992):0;
+  if(titles>0)win.document.documentElement.style.setProperty('--titles81',String(titles))
+ }catch{}
+}
+function releaseCamera81(){
+ if(flight81)try{
+  const win=flight81.contentWindow;
+  delete win.dolly81;
+  win.document.documentElement.removeAttribute('data-flight81');
+  win.document.documentElement.style.removeProperty('--titles81');
+  flight81.removeAttribute('data-lens81')
+ }catch{}
+ stage.style.transform=''
+}
+window.chooseEntry81=language=>{
+ if(!revealed||chosen<0)return;
+ const next=new URL(location.href);next.hash='';next.searchParams.set('lang',language==='ja'?'ja':'zh');
+ history.pushState({entry81:true},'',next);
+ restore(false);
+ front.focus({preventScroll:true});
+ if(!reduced.matches)front.animate([{opacity:.22},{opacity:1}],{duration:360,easing:'ease-out'})
+};
 function pose(now){
  const smooth=reduced.matches;
  const since=chosen>=0?max(0,now-launched):0;
- const t=max(0,since-waitForMist);
+ const journey=chosen===0;
+ const elapsed=max(0,since-waitForMist);
+ // While the network catches up, the lens can open but cannot outrun the live scene.
+ const drift=.238*(1-exp(-elapsed/574));
+ const t=journey&&!smooth?1360*mix(drift,1,liveAt?sm(now-liveAt,0,2350):0):elapsed;
  const voyage=smooth?0:sm(t,20,1360);
  const exit=chosen<0?0:smooth?1:sm(t,0,854);
  const lift=chosen<0?0:smooth?0:sm(t,40,490);
@@ -485,12 +565,12 @@ function pose(now){
  if(!front.hasAttribute('data-painted'))front.setAttribute('data-painted','');
  nav.style.setProperty('--s',part*100+'%');nav.style.setProperty('--k',slope*100+'%');
  const turn=voyage*(chosen===0?1:-1);
- const zoom=1+voyage**2*5.7;
+ const zoom=1+voyage**2*(journey?2.73:5.7);
  const centerY=.432;
  let screenFade=liveAt?sm(now-liveAt,0,smooth?1:570):0;
- const arrive=sm(t,580,1320);
+ if(journey&&liveAt&&!smooth)screenFade=sm(now-liveAt,1430,2350);
  const f={voyage,turn,speed,travel:3.06*sm(t,70,1780)+max(0,t-1600)*.00029,
-  iris:smooth?0:sm(t,795,1520)*.965,flare:speed};
+  iris:smooth||journey?0:sm(t,795,1520)*.965,flare:journey?0:speed};
  for(let i=0;i<2;i++){
   const side=i?1:-1;
   let lit=cl(lean*side),dim=cl(-lean*side);
@@ -517,6 +597,7 @@ function pose(now){
  }
  topBar.style.opacity=String(1-sm(t,0,185));
  if(liveAt)front.style.opacity=String(1-screenFade);
+ travel81(f,now);
  try{render(f)}catch{useFlat();render(f)}
  foreground(f);prints(f);intention(f);
  if(chosen>=0&&!smooth){
@@ -530,7 +611,7 @@ function pose(now){
 
 let waitForMist=0,ready=false,swap=0,waiter=0,brokenTimer=0,loading=false;
 function step(now){
- stream=0;if(revealed)return;
+ stream=0;if(revealed||routing81)return;
  let dt=tick?min(.052,(now-tick)/1000):.016;tick=now;
  const calm=reduced.matches;
  const easeIn=calm?1:1-exp(-dt*(gesture?5.2:3.95));
@@ -542,16 +623,21 @@ function step(now){
  lean=mix(lean,aim,easeIn);if(abs(aim-lean)<.00015)lean=aim;
  px=mix(px,x,calm?1:1-exp(-dt*4.5));py=mix(py,y,calm?1:1-exp(-dt*4.5));
  if(!calm)phase+=dt;
- if(ready&&!liveAt&&now-launched>(calm?0:962+waitForMist))liveAt=now;
+ if(ready&&!liveAt&&now-launched>(calm?0:(chosen===0?0:962)+waitForMist))liveAt=now;
  pose(now);
  if(!revealed&&(!calm||(ready&&chosen>=0)))refresh()
 }
-function refresh(){if(!stream&&!revealed)stream=requestAnimationFrame(step)}
+function refresh(){if(!stream&&!revealed&&!routing81)stream=requestAnimationFrame(step)}
 let warmTimer;
 function warm(dir){
  clearTimeout(warmTimer);
  if(!dir||location.protocol==='file:'||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;
- const a=links[dir<0?0:1];
+ if(dir<0){
+  clearTimeout(park81);
+  if(!reduced.matches)warmTimer=setTimeout(()=>{if(chosen<0&&aim<0)prepare81()},136);
+  return
+ }
+ const a=links[1];
  if(a.dataset.warm===a.href)return;
  warmTimer=setTimeout(()=>{
   if(chosen!==-1)return;
@@ -566,7 +652,10 @@ function inPanel(X,Y){
 }
 function activate(dir,a=0,b=0){
  if(chosen>=0)return;
- if(dir!==aim)warm(dir);aim=dir;x=a;y=b;refresh()
+ if(dir!==aim){
+  if(dir>=0&&flight81){clearTimeout(park81);park81=setTimeout(()=>{if(aim>=0&&chosen<0)drop81()},2450)}
+  warm(dir)
+ }aim=dir;x=a;y=b;refresh()
 }
 function pointer(X,Y,hand=false){
  let u=cl(X/W),v=cl(Y/H),edge=.5+(1-2*v)*.056;
@@ -621,19 +710,109 @@ for(let i=0;i<2;i++){
   if(e.key===' '){e.preventDefault();if(!e.repeat)a.click()}
  }
 }
+// Keep the original gate visible until the destination has painted its own view.
+let routing81='',cancel81=0,fromHeader81=null;
+function unroute81(){
+ cancel81++;
+ front.getAnimations({subtree:true}).filter(a=>a.id==='arrival81').forEach(a=>a.cancel());
+ front.removeAttribute('data-await81');front.style.removeProperty('filter');
+ for(const a of topBar.querySelectorAll('[aria-current=location]'))a.removeAttribute('aria-current');
+ routing81='';stage.style.removeProperty('filter');stage.style.transform=''
+}
+function route81(id,write=true){
+ if(chosen>=0||routing81||!['dao','asia','years','index','map','lab','menu','lookup'].includes(id))return;
+ const a=topBar.querySelector('[data-target="'+id+'"]');if(!a)return;
+ if(write)history.pushState({section81:id},'','#section-'+id);
+ fromHeader81=a;
+ const calm=reduced.matches,serial=++cancel81;clearTimeout(warmTimer);
+ routing81=id;chosen=0;gesture=null;front.inert=true;front.setAttribute('aria-busy','true');
+ front.setAttribute('data-await81',id);a.setAttribute('aria-current','location');
+ const v=portal=prepare81(),start=performance.now();stage.style.transform='';
+ let applied=0,readyAt=0;
+ const update=now=>{
+  if(serial!==cancel81||v!==portal)return;
+  let gap=now-start;
+  if(!applied&&isLive81(v)){
+   releaseCamera81();
+   const win=v.contentWindow;
+   if(typeof win.enterSection81!=='function'){location.replace(a.href);return}
+   win.enterSection81(id);applied=now
+  }
+  if(!readyAt&&applied&&now-applied>(calm?24:94)&&now-start>(calm?0:157)){
+    const d=v.contentDocument;
+    const shown=id==='menu'?!d.getElementById('navA').hidden:
+      id==='lookup'?d.getElementById('quickX').open:
+      id==='map'?d.querySelector('dialog[open]'):
+      ['years','index','lab'].includes(id)?!d.getElementById('gpaper').hidden:true;
+    if(shown||now-applied>1750)readyAt=now
+  }
+  const progress=readyAt?(calm?1:sm(now-readyAt,0,694)):0;
+  const move=calm?0:sm(gap,0,460);
+  const tilt=1-progress;
+  front.style.opacity=String(1-progress);
+  // Keep navigation at the same coordinates and move only the view below it.
+  if(!calm){
+   stage.style.filter=progress>0&&progress<1?'blur('+(8*tilt).toFixed(2)+'px)':'';
+   stage.style.transform=progress>0&&progress<1?'scale('+(1-.022*tilt)+')':'';
+   front.style.setProperty('--leave81',String(move));
+  }
+  if(progress>=1){
+    const d=v.contentDocument;
+    finish();front.style.removeProperty('--leave81');
+    const returnToGate=()=>{
+     if(serial!==cancel81||v!==portal||!revealed)return;
+     const locale=d.documentElement.dataset.lang9;
+     window.chooseEntry81(locale)
+    };
+    if(id==='map')d.getElementById('earth55App')?.addEventListener('close',returnToGate,{once:true});
+    if(id==='menu'){
+     const drawer=d.getElementById('navA');
+     const back=e=>{if(e.target===drawer||e.target.closest('#navA .coverA,#navA .cap46 [data-go=menu]')){e.stopImmediatePropagation();e.preventDefault();returnToGate()}};
+     const key=e=>{if(e.key==='Escape'&&!drawer.hidden){e.stopImmediatePropagation();e.preventDefault();returnToGate()}};
+     d.defaultView.addEventListener('click',back,true);d.defaultView.addEventListener('keydown',key,true);
+     const cleanup=new MutationObserver(()=>{if(drawer.hidden){cleanup.disconnect();d.defaultView?.removeEventListener('click',back,true);d.defaultView?.removeEventListener('keydown',key,true)}});
+     cleanup.observe(drawer,{attributeFilter:['hidden']})
+    }
+    if(id==='lookup'){
+     const search=d.getElementById('quickX');
+     search?.addEventListener('close',()=>{setTimeout(()=>{
+      if(serial===cancel81&&!d.querySelector('dialog[open]')&&d.getElementById('gpaper')?.hidden)returnToGate()
+     },90)},{once:true})
+    }
+    if(!d.activeElement||d.activeElement===d.body){
+     const el=d.querySelector('#navA:not([hidden]) [data-go=close],#gpaper:not([hidden]) [data-go=back],#gbar nav [aria-pressed=true]');
+     if(el)el.focus({preventScroll:true})
+    }
+    return
+  }
+  if(gap>19500){location.replace(a.href);return}
+  requestAnimationFrame(update)
+ };
+ requestAnimationFrame(update)
+}
+topBar.addEventListener('click',e=>{
+ const a=e.target.closest('a');if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ if(a.dataset.target)route81(a.dataset.target);
+ else{front.focus({preventScroll:true});activate(0)}
+});
+
+
 function enter(i,write){
  if(chosen>=0)return;
  if(write)history.pushState({threshold80:i},'',i?'#enter-wish':'#enter-atlas');
  front.getAnimations().forEach(a=>a.cancel());
- const frame=document.createElement('iframe');
+ if(i)drop81();
+ const frame=i?document.createElement('iframe'):prepare81();
  const token=++swap;
  portal=frame;
  frame.title=labels[i].firstElementChild.textContent;
  frame.inert=true;frame.setAttribute('aria-hidden','true');
- waitForMist=reduced.matches?0:1100*(1-soft[i]);chosen=i;gesture=null;launched=performance.now();aim=i?1:-1;
+ waitForMist=reduced.matches?0:(i?1100:730)*(1-soft[i]);chosen=i;gesture=null;launched=performance.now();aim=i?1:-1;
  front.inert=true;front.setAttribute('aria-busy','true');
  function loaded(){
   if(token!==swap||ready||!frame.isConnected)return;
+  if(!i&&!isLive81(frame))return;
   ready=true;clearInterval(waiter);clearTimeout(brokenTimer);refresh()
  }
  frame.addEventListener('load',()=>{
@@ -650,8 +829,8 @@ function enter(i,write){
   if(swap!==token)return;
   clearInterval(waiter);clearTimeout(brokenTimer);location.replace(destination)
  }
- frame.src=destination;
- stage.replaceChildren(frame);
+ if(i){frame.src=destination;stage.replaceChildren(frame)}
+ else loaded();
  waiter=setInterval(()=>{
   if(token!==swap||ready)return;
   try{
@@ -665,35 +844,38 @@ function enter(i,write){
 }
 function finish(){
  if(!portal||chosen<0)return;
- revealed=true;front.hidden=true;
+ releaseCamera81();revealed=true;front.hidden=true;
  portal.inert=false;portal.removeAttribute('aria-hidden');portal.focus({preventScroll:true});
  clearInterval(waiter);clearTimeout(brokenTimer);
 }
 function restore(focus){
- const old=chosen;swap++;clearInterval(waiter);clearTimeout(brokenTimer);
- const backFrame=portal;
+ const old=chosen,anchor81=fromHeader81;fromHeader81=null;unroute81();swap++;clearInterval(waiter);clearTimeout(brokenTimer);
+ const backFrame=portal;drop81();clearTimeout(warmTimer);
+ soft[0]=soft[1]=0;
  if(backFrame&&focus&&!reduced.matches){
    backFrame.inert=true;backFrame.setAttribute('aria-hidden','true');
    const fading=front.animate([{opacity:0},{opacity:1}],{duration:428,easing:'cubic-bezier(.26,.45,.22,1)'});
    fading.onfinish=()=>backFrame.remove()
  }else stage.replaceChildren();
  waitForMist=0;portal=null;ready=false;liveAt=0;chosen=-1;
- lean=aim=focus&&old>=0?old?1:-1:0;px=py=x=y=tick=blockClick=0;gesture=null;
+ lean=aim=focus&&!anchor81&&old>=0?old?1:-1:0;px=py=x=y=tick=blockClick=0;gesture=null;
  revealed=false;front.hidden=false;front.inert=false;front.removeAttribute('aria-busy');front.style.opacity='1';
  localise();resize();pose(performance.now());
- if(focus&&old>=0)links[old].focus({preventScroll:true});
+ if(focus&&old>=0)(anchor81||links[old]).focus({preventScroll:true});
  refresh()
 }
 function resume(){
+ const section=location.hash.match(/^#section-(dao|asia|years|index|lab|map|menu|lookup)$/);
+ if(section){if(section[1]!==routing81){restore(false);route81(section[1],false)}return}
  const selected=location.hash==='#enter-atlas'?0:location.hash==='#enter-wish'?1:-1;
- if(selected===chosen)return;
+ if(selected===chosen&&!routing81)return;
  restore(selected<0);
  if(selected>=0)enter(selected,false)
 }
 addEventListener('popstate',resume);
 addEventListener('pageshow',e=>{if(e.persisted)resume()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.repeat){
- if(chosen>=0&&history.state?.threshold80!==undefined)history.back();
+ if(chosen>=0&&(history.state?.threshold80!==undefined||history.state?.section81))history.back();
  else if(chosen<0){front.focus({preventScroll:true});activate(0)}
 }});
 addEventListener('resize',resize,{passive:true});

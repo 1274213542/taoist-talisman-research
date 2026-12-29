@@ -1,343 +1,893 @@
-/* Codex · 2026-12-29. A kinetic score alters existing particles, never the subject.
-   All coordinates are CSS pixels. Every trace has the gesture's actual position and
-   tangent at time zero. Children are born on a trace and only gradually drift off. */
+/* Codex · 2026-12-30 · Constellations after the gesture */
 (()=>{
- const {sin,cos,PI,hypot,max,min,exp,sqrt,pow}=Math, tau=PI*2;
- const cl=x=>min(1,max(0,x)), s=x=>(x=cl(x),x*x*(3-2*x));
- // Tangential drift, inclination, depth, curvature, time dispersion, lift, air current.
- const profiles=[
-  ['burst',0,0,1,0,.09,0,0],['bolides',-.28,-.5,.93,.18,.49,.12,-.29],
-  ['whorl',2.67,-.55,.55,1.34,.26,.02,0],['drift',-.46,.17,1,.5,.54,.26,.13],
-  ['sidereal',-1.93,.29,.31,.73,.15,.01,0],['tide',.56,-.13,.83,1,.48,.12,-.20],
-  ['cascade',-.69,-.72,.78,.12,.71,-.21,.12],['corona',.17,.39,.94,.24,.24,.03,0],
-  ['levitate',1.28,1.29,.38,1.16,.3,.14,.06],['binary',-1.94,-.29,.71,.54,.24,.02,0],
-  ['swell',.92,.26,.68,.37,.61,.018,.14],['far',-.18,-.19,1,.66,.36,.026,.03]
- ].map(([id,spin,axis,squash,curl,lag,lift,wind],i)=>({id,i,spin,axis,squash,curl,lag,lift,wind}));
- const key='atlas.sky.motion.80';
- let deck={};try{deck=JSON.parse(localStorage.getItem(key))||{}}catch{}
- window.stellarMotion=(layer,mode)=>{
-   let bag=deck.bag;
-   if(!Array.isArray(bag)||!bag.length||bag.some(v=>!profiles[v])||new Set(bag).size!==bag.length){
-     bag=profiles.map(p=>p.i);deck.bag=bag;
-   }
-   const first=[0,8,4,7,2,1,11,9,5][mode],idx=bag.indexOf(first);
-   const choices=bag.filter(i=>i!==deck.last);
-   // Each method has its own first movement. Repeats draw from the unused scores.
-   const which=idx>=0 && !deck.used?.includes(mode) && first!==deck.last?first:choices[Math.floor(Math.random()*choices.length)]??bag[0];
-   deck.used=[...new Set([...(deck.used||[]),mode])];deck.last=which;bag.splice(bag.indexOf(which),1);
-   try{localStorage.setItem(key,JSON.stringify(deck))}catch{}
-   const score=profiles[which];layer.dataset.coda=score.id;
-   return {...score,jitter:Math.random()}
- };
-})();
-/* Codex · 2026-12-29. Each branch inherits its source position, time and tangent.
-   All offsets are world units relative to the plane of the gesture, not screen radii. */
-(()=>{
- const {cos,sin,abs,min,max,hypot,sqrt,exp,PI}=Math,T=2*PI;
- const sat=x=>min(1,max(0,x)),smooth=x=>(x=sat(x),x*x*(3-2*x));
- const palettes=[
- ['#bcf9ff','#85bbff','#e2c1ff','#ffd4cd'],['#e7ffff','#87c9f4','#b8b6fa','#76f2ff'],
- ['#bfabff','#8fd9ff','#ffd4fa','#aec3ff'],['#fee8cd','#ffa995','#a8ccff','#ffddfc'],
- ['#8dd5f3','#f9e1ff','#baa5ff','#779cfa'],['#edffff','#abffe4','#77d4fe','#d2dcff'],
- ['#ffe4c9','#ffb7a6','#fee4ec','#a6abff'],['#f3c3ff','#ffb3db','#f7e3c4','#b4b3ff'],
- ['#aeffed','#fff3c3','#bfb6ff','#addef7'],['#ffbaca','#fbdec6','#85edff','#8eafff'],
- ['#cbacff','#88d5ff','#faa9ce','#fff5f6'],['#d4faff','#99beff','#76a3fe','#fefafa']
- ];
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- // Only filtered luminance of the hand-rendered emission map. No opaque dust.
- const wakes80=[];
- function prepare80(){
-  if(reduced.matches||wakes80.started)return;wakes80.started=true;
-  const mist=new Image();mist.decoding='async';
-  mist.onload=()=>{
-   try{
-    const n=272,a=document.createElement('canvas');a.width=a.height=n;
-    let c=a.getContext('2d',{willReadFrequently:true});
-    c.drawImage(mist,0,0,n,n);
-    let data=c.getImageData(0,0,n,n),v=data.data;
-    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-     const q=(j*n+i)*4,rad=hypot(i/n-.5,j/n-.5),fade=1-smooth((rad-.26)/.235);
-     v[q+3]=min(255,fade*max(0,(v[q]+2*v[q+1]+v[q+2])*.36-16));
-     v[q]=v[q+1]=v[q+2]=255
-    }
-    c.putImageData(data,0,0);
-    for(const color of ['#78caff','#92f8ea','#ffa2cd','#b09aff','#ffc992']){
-      let b=document.createElement('canvas');b.width=b.height=n;let k=b.getContext('2d');
-      k.drawImage(a,0,0);k.globalCompositeOperation='source-in';k.fillStyle=color;k.fillRect(0,0,n,n);wakes80.push(b)
-    }
-    wakes80.start=performance.now()
-   }catch{}
-  };
-  mist.src='veil-fb92410d3de9d9.jpg'
+'use strict';
+const {sin,cos,min,max,abs,hypot,exp,sqrt,pow,PI}=Math,T=PI*2;
+const sat=x=>min(1,max(0,x)),smooth=x=>(x=sat(x),x*x*(3-2*x)),mix=(a,b,u)=>a+(b-a)*u;
+function scores(W,H,X,Y){
+ const S=min(W,H),D=hypot(W,H);
+ return [
+ ...[
+ {id:'comet-lullaby',name:'长夜流星',duration:10.8,palette:['#c7e5fa','#9eb9e1','#f6dab5','#d7cdf1'],
+ path(p,t,o){
+  // One slow, sweeping lead with a loose wake. The shorter visitors arrive out of phase.
+  const n=p.i%15,k=n<5?0:n<7?1:n<9?2:n<10?3:n<11?4:5;
+  if(k===5){
+   o.x=W*(p.a+.075*(.55-t)*p.d);o.y=H*(p.b+.09*t*p.d)+S*.013*sin(p.c*T+t*3);
+   o.s=.52+.75*p.f;o.c=p.e<.15?2:1;o.a=.22+.29*p.f+.14*sin(p.c*T+t*8);o.depth=.6+p.d*.42;o.trail=0;return
+  }
+  const wait=k===0?.06:k===1?.255:k===2?.032:k===3?.45:.31;
+  const time=k===0?.92:k===1?.59:k===2?.62:k===3?.67:.47;
+  const q=(t-wait)/time,lag=p.a*(k===0?.45:k===1?.29:k===2?.22:k===3?.18:.11);
+  const u=1.27*q-.085-lag,head=exp(-p.a*7);
+  const y=k===0?.088:k===1?.31:k===2?.53:k===3?-.007:.434;
+  const b=k===0?.49:k===1?.45:k===2?.345:k===3?.285:.51;
+  const fuzz=(.004+lag*(.08+.32*p.d*p.d))*(p.b+p.e-1);
+  o.x=W*(1-u)+S*(fuzz*.63+.003*(p.c-.5));
+  o.y=H*(y+b*u+.107*sin(u*PI-.18))+S*(fuzz+.004*sin(T*p.d+t*6)*p.a);
+  // A wave lifts the original cluster, then curves through the lower field.
+  if(k===0){
+   const travel=(t-.064)*1.18-lag;
+   o.x=X+W*(.42*sin(PI*travel*1.46)-.112*travel)+S*fuzz;
+   o.y=Y+H*(.77*travel-.284*sin(PI*travel*1.43))+S*fuzz;
+  }
+  o.a=(.38+.5*head+.12*p.j)*(.77+.22*sin(t*8+p.f*T))*smooth((q+.15)*7);
+  o.c=p.f<.12?3:k===1||k===4?2:p.e<.42?1:0;
+  o.s=.58+.63*p.j+head*(k===0?.96:.53);o.depth=k===0?1.26:k===2?.78:.96;
+  o.trail=p.a<.035?.061:p.f>.86?.012+p.j*.022:0
+ }},
+ {id:'comet-confluence',name:'星桥相逢',duration:9.8,palette:['#abdef3','#d0c7f5','#f7d3ac','#daeafa'],
+ path(p,t,o){
+  const l=p.i%2?1:-1,lag=.36*p.a,q=(t-.08)*1.33-lag+.08*l;
+  const x=(q-.505)*1.18,near=exp(-x*x*46),wake=smooth((q-.47)*4);
+  const fan=(.01+.22*p.a+.21*wake)*(p.c+p.d-1)*(.24+.8*p.f);
+  o.x=W*(.48+l*x)+S*(.03*(p.b-.5)+fan*.41);
+  o.y=H*(.49-l*(.28*x+.18*sin(4.8*x))-.14*x)+S*(fan+.08*wake*cos(p.j*T+t*4));
+  o.c=near>.88?3:l>0?(p.b>.42?0:1):2;
+  o.a=.3+.28*(1-p.a)+.19*near+.15*p.j;o.s=.51+.62*p.e+.88*exp(-9*p.a)+.26*near;
+  o.depth=.81+.38*wake+.25*p.f;o.trail=p.a<.05?.059:p.f>.89?.023:0
+ }},
+ {id:'comet-perseids',name:'英仙雨',duration:9.6,palette:['#e1ecfb','#acc6ee','#e9cce2','#f2d6af'],
+ path(p,t,o){
+  // Separate radiants and widely spaced arrival times, not a single flash.
+  const k=p.i%59,m=.5+.5*cos(k*11.19),a=.5+.5*sin(k*5.58);
+  const delay=.025+.53*(.5+.5*sin(k*27.31)),span=.29+.43*m;
+  const q=(t-delay)/span-.073*p.a-.051*p.c;
+  const scatter=(p.b+p.e-1)*(.004+.023*p.a);
+  o.x=W*(.16+.89*a-(.09+.33*m)*q-.073*q*q)+scatter*S;
+  o.y=H*(-.13+.23*cos(k*24.74)+q*(.92+.41*m))+S*scatter*.6;
+  o.c=k%11===1?3:k%6===0?2:k%2;
+  o.s=.51+.51*m+.62*p.f+.37*(1-p.a);o.depth=.58+.97*m;
+  o.a=(.27+.63*(1-p.a)*(.62+.38*m))*smooth((q+.25)*4)*smooth((1.23-q)*3);
+  o.trail=p.a<.12?.024+.033*m:p.f>.79?.012:0
+ }},
+ {id:'comet-skipping',name:'星落浅湾',duration:10.2,palette:['#b9e7f1','#b3c8f2','#f5dbb3','#ede4f4'],
+ path(p,t,o){
+  // A long flight followed by lighter skips, each leaving a hanging spray.
+  const q=(t-.075)*1.29-.28*p.a;
+  const u=q<.435?q/.435:q<.76?(q-.435)/.325:(q-.76)/.24;
+  const h=q<.435?.445:q<.76?.248:.127;
+  const spray=p.i%3===0,hit=p.i%2?.435:.76,d=sat((q-hit)*3.6);
+  const keep=spray?smooth(d*3):0;
+  o.x=W*(.01+.98*mix(q,hit+(p.b-.47)*.38*d,keep))+S*.042*p.a*(p.c-.5);
+  o.y=H*(.713-h*4*u*(1-u)*(1-keep)-keep*d*(1-d)*p.f*1.12)
+    +S*(p.e+p.j-1)*(.012+.14*p.a+.19*keep);
+  o.c=spray?1:p.b<.24?2:p.f>.81?3:0;o.a=(.36+.54*(1-p.a))*(1-.71*keep*d);
+  o.s=.62+.61*p.j+.7*exp(-8*p.a);o.depth=.78+.47*p.d;o.trail=p.f>.81&&!spray?.022:0
+ }},
+ {id:'comet-fission',name:'一星化雨',duration:10.1,palette:['#c5ddf9','#e4c6e7','#e9d5bc','#a1cbe8'],
+ path(p,t,o){
+  const k=p.i%13,b=sin(k*4.39),q=1.29*t-.12-.33*p.a;
+  const split=smooth((q-.23)*1.43),s=(.42*b+.07*sin(7*q+k))*(.8+.2*sin(k*7.31));
+  const r=(p.e+p.c-1)*(.014+.18*p.a+.09*split);
+  o.x=W*(1.005-q+.12*split*cos(k*4.23))+S*(.028*(p.d-.5)+r*.57);
+  o.y=H*(.124+.57*q+.118*sin(PI*q)+split*s)+S*r;
+  o.a=.21+.41*(1-p.a)+.2*split+.12*p.j;o.s=.46+.69*p.b+.79*exp(-9*p.a);
+  o.c=p.a<.23?0:k%4;o.depth=.84+.33*split+.22*p.e;o.trail=p.a<.078?.039:p.f>.91?.015:0
+ }},
+ {id:'comet-cascade',name:'天河垂落',duration:10.4,palette:['#bbe8eb','#91bfdf','#cfbfe9','#ecdcc6'],
+ path(p,t,o){
+  // Falling arcs comb out into wind at different heights.
+  const k=p.i%21,dx=.5+.5*sin(k*8.12),dy=.5+.5*cos(k*5.32);
+  const q=(t-.05-.24*dy)*1.42-.29*p.a,u=smooth((q-.24-.12*dx)*1.54);
+  const curl=sin(5.6*q+2.7*dx),breeze=(p.e+p.c-1)*(.014+.096*p.a+.17*u);
+  o.x=W*(.04+.74*dx+.09*curl*(1-u)+u*(.49-.14*dy))+S*breeze;
+  o.y=H*(-.062+q*1.38+u*(-.53+.21*dy+.09*curl))+S*(.02*(p.b-.5)+breeze*.57);
+  o.a=.27+.47*(1-p.a)+.13*cos(t*6+p.d*T);
+  o.s=.61+.57*p.f+.58*exp(-5*p.a);o.c=dy>.92?3:dx>.71?2:k%2;
+  o.depth=.66+.77*dy;o.trail=p.a<.072?.041:p.d>.87?.021:0
+ }},
+ {id:'comet-swifts',name:'燕归暮空',duration:9.7,palette:['#f4d2ad','#d3c7ee','#a3cfe9','#c4e5f6'],
+ path(p,t,o){
+  const k=p.i%9,b=.5+.5*cos(k*1.64),q=(t-.065)*1.35-.29*p.a-.12*sin(k*1.37);
+  const bend=smooth((q-.335-.16*b)*1.94);
+  const wing=(p.d+p.c-1)*(.015+.14*p.a);
+  o.x=W*(.023+1.07*q-bend*(.17+.43*b))+S*wing;
+  o.y=H*(.64+.14*sin(4.35*q+k*.26)+.13*b-bend*(.42+.35*b))+
+   S*(wing*.72+.04*sin(p.e*T+q*9)*p.a);
+  o.c=k%4;o.s=.58+.52*p.f+.79*exp(-8*p.a);
+  o.a=(.28+.45*(1-p.a)+.16*p.b)*(.85+.13*sin(k+t*8));o.depth=.83+.58*bend;
+  o.trail=p.a<.043?.049:p.f>.83?.018:0
+ }},
+ {id:'comet-lake',name:'星渡镜湖',duration:10.9,palette:['#a5cbef','#e5c7d6','#eed6af','#bec8f1'],
+ path(p,t,o){
+  const image=p.i%5<2,k=p.i%3,b=cos(k*3.1),q=(t-.03-k*.12)*1.38-.37*p.a;
+  const height=.102+.16*k+.134*cos(q*3.58+.17*k)+.024*b;
+  const fog=(p.b+p.c-1)*(.013+.16*p.a);
+  const ripple=sin(22*p.d+17*t)*(.014+.1*p.d);
+  const y=height*(image?.71:-1);
+  o.x=W*(1.03-q+.074*b+(image?ripple:0))+S*(.03*(p.e-.5)+fog*.28);
+  o.y=H*(.601+y)+S*(fog+(image?.058*(p.j-.5):0));
+  o.a=(image?.39+.17*cos(t*12+p.e*T):.92)*(.38+.54*(1-p.a));
+  o.s=.61+.57*p.f+.73*exp(-11*p.a);o.c=image?k%2:k===0?2:k===1?3:0;
+  o.depth=image?.72:1.14;o.trail=!image&&p.e>.76?.018+.026*p.f:0
+ }},
+ {id:'comet-hush',name:'雪落星息',duration:10.8,palette:['#c1dcf5','#e4d1ec','#f3d9ba','#b0c4e9'],
+ path(p,t,o){
+  // Long falls linger at individual depths before an updraft lifts their dust.
+  const k=p.i%76,l=.5+.5*sin(11.51*k),d=.5+.5*cos(4.5*k);
+  const q=t-.16*sin(k*19.4)-.064*p.a;
+  const drop=smooth((q+.034)/(.49+.24*d)),rise=smooth((q-.58-.12*d)*2.65);
+  const spread=.009+.119*drop+.168*rise;
+  o.x=W*(l*.96+.018+.11*sin(3*q+T*d)+rise*.12)+S*spread*(p.e+p.j-1);
+  o.y=H*(-.15+drop*(.33+.73*d)-rise*(.14+.37*p.b))+S*spread*(p.f+p.c-1);
+  o.c=k%7===0?2:k%2?0:p.b>.36?3:1;
+  o.a=(.33+.45*p.f)*(.78+.2*cos(6*t+T*p.d));o.s=.54+.55*p.b+.57*p.f;
+  o.depth=.6+.69*d+.28*rise;o.trail=p.a<.19?.042*(1-.66*drop):0
+ }}
+],
+...[
+  // Codex · 2026-12-30. One continuous fold carries light from the foot to the crown.
+  {id:'tide-borealis',name:'极光舒卷',duration:10.6,palette:['#9ae3d2','#afc6ff','#c6b3f2','#e3fff8'],
+   path(p,t,o){
+     const k=p.j<.56?0:p.j<.84?1:2,h=p.c*p.c,r=p.a-.5,
+       open=smooth((t-.02-.12*abs(r))/.45),lift=smooth((t-.15-.23*p.a)/.52),
+       v=4.75*r+.39*k-3.95*t+.44*sin(5.2*t+p.b*.15),f=sin(v+.8*sin(2.33*v+.6*t)),
+       base=.72-.19*lift+.128*f+.052*sin(13*r-6.2*t+k*.81)+.117*(k-.74),
+       y=base-h*(.16+.35*lift+.058*cos(9*r+3*t))+(p.d-.5)*(.052+.04*h),
+       x=.5+r*(.46+.78*open)+.067*sin(2.74*v+3*t)+.076*h*cos(v+.4)-.097*h;
+     o.x=mix(X,W*x,.54+.46*open);o.y=mix(Y,H*y,.4+.6*open)-.16*H*smooth((t-.72)/.32)*(1-p.d);
+     o.a=(.46+.54*(1-h))*(.76+.24*cos(p.a*107+8*t+k))*(1-.12*k);
+     o.s=.71+.63*p.f+.25*(1-h);o.depth=1.30-.27*k+.22*p.d;
+     o.c=h>.55?2:p.f>.86?3:k===1||p.b<.29?1:0;o.trail=p.f>.79?.013+p.b*.009:0
+   }},
+  {id:'tide-foam',name:'星浪翻雪',duration:9.1,palette:['#74b7cd','#b8e5ec','#a4adf2','#fff1db'],
+   path(p,t,o){
+     // Shoaling front overtakes the trough. High flecks detach, lift, then fall.
+     const r=p.a-.5,z=p.b,age=t-.19*p.a-.105*z,open=smooth((t-.015)/.39),
+       phase=8.5*age+.86*sin(5*r)-1.62*z,crest=.5+.5*sin(phase),
+       toss=smooth((age-.27)/.44),h=p.c*p.c,
+       x=.5+r*(.49+.73*open)+.087*cos(phase)*(1+.32*crest)+toss*(.14*h+.055*(p.d-.5)),
+       y=.70-.49*crest+.20*(z-.45)+.034*sin(15*r+3*z)+.063*(p.d-.5)
+         -h*(.065+.29*crest)*sin(PI*toss)+.29*toss*toss*(.4+p.e);
+     o.x=mix(X,x*W,.59+.41*open);o.y=mix(Y,y*H,.66+.34*open);
+     o.a=.44+.27*crest+.25*p.f;o.s=.67+.52*p.e+.44*crest;
+     o.depth=.71+.91*z;o.c=p.f>.88?3:crest>.62?1:z<.43?2:0;
+     o.trail=p.f>.78?.018+p.e*.013:0
+   }},
+  {id:'tide-gap',name:'银幕初霁',duration:9.8,palette:['#9baddb','#bacbe4','#e6d2df','#faf0d2'],
+   path(p,t,o){
+     // A vertical slit widens successively at different heights.
+     const side=p.a>.5?1:-1,v=p.b-.5,d=p.c*p.c,q=t-.12*(side+1)*.5,
+       flow=4.4*v-3.2*t+1.15*d,part=smooth((q-.17-.18*(.5+v))/.42),
+       close=smooth((t-.61-.18*(.5-v))/.34),step=part*(1-.79*close),
+       mid=.5+.086*sin(flow)+.081*v+.034*sin(9*v+4.8*t),
+       width=.021+.36*d+.205*step*(1+.24*sin(6*v+3*q))+.017*sin(22*d+flow*2),
+       reach=.31+.89*smooth((t-.02)/.33);
+     o.x=W*(mid+side*width+.046*(p.e-.5));
+     o.y=mix(Y,H*.5,smooth(t/.4))+H*(v*reach+.078*side*cos(4*d+3*t)+.12*close*(p.j-.5));
+     o.a=(.54+.46*(1-d))*(.83+.16*cos(8*t+9*d+3*v));
+     o.s=.59+.63*p.f+.34*(1-d);o.depth=.66+.87*p.j;
+     o.c=d<.087&&p.e>.43?3:side>0?2:p.d>.57?1:0;o.trail=p.j>.88?.026:0
+   }},
+  {id:'tide-hills',name:'遥山起伏',duration:10.8,palette:['#a3b9ee','#aca6db','#e9c3da','#ffead0'],
+   path(p,t,o){
+     const k=(p.a*5)|0,z=k*.25,u=p.b-.5,q=t-.058*k,
+       unfurl=smooth((q+.08)/.41),wind=(.74+z)*t*3.58,
+       ridge=.19+.147*k+.157*sin(5.3*u+wind+2.34*k)+.039*cos(14*u-3*wind+1.93*k),
+       drift=.068*sin(2.1*t+k)+.08*z*t,tail=p.c*p.c;
+     o.x=mix(X,W*(.5+1.27*u+drift),.38+.62*unfurl);
+     o.y=mix(Y,H*(ridge+.16*tail+.06*(p.d-.5)),.15+.85*unfurl)-H*.23*smooth((q-.5)/.42);
+     o.a=(.39+.58*(1-tail))*(.62+.38*unfurl);o.s=.68+.49*p.f+.29*z;
+     o.depth=.65+z*.98;o.c=tail<.055&&p.j>.37?3:k<2?0:k<4?1:2;
+     o.trail=p.j>.89?.024:0
+   }},
+  {id:'tide-glimmer',name:'海天微光',duration:10.1,palette:['#9db7db','#95cdd8','#e5c4a2','#fff1dd'],
+   path(p,t,o){
+     const sky=p.a<.29,u=p.b-.5,z=p.c*p.c,
+       horizon=.395-.065*sin(3.36*t),ripple=sin(34*p.c-8.3*t+1.25*sin(11*p.c+3*t)),
+       x0=.37+.18*sin(t*3.12-1.08),pour=smooth((t-.105-.29*p.c)/.43),
+       gleam=p.j<.66,span=gleam?.18+.81*z:1.32,
+       x=sky?.5+1.23*u:x0+u*span+.079*ripple*(.38+z)+.07*sin(8*z-3.8*t),
+       y=sky?horizon-.46*z-.12*t:horizon+z*(.14+.65*pour)+(.024+.016*z)*ripple+.026*(p.e-.5);
+     o.x=mix(X,W*x,.34+.66*smooth(t/.42));o.y=mix(Y,H*y,.4+.6*smooth(t/.39));
+     o.a=sky?.37+.39*p.e:(.44+.51*(.5+.5*ripple))*(gleam?1:.63);
+     o.s=.58+.51*p.f+(sky?.06:.58*z);o.c=sky?0:gleam?(p.d<.52?2:3):1;
+     o.depth=sky?.68:.72+1.06*z;o.trail=!sky&&p.f>.74?.012:0
+   }},
+  {id:'tide-weft',name:'织光',duration:9.6,palette:['#a0d8e2','#beaff2','#efc2ce','#f8e8d0'],
+   path(p,t,o){
+     // Oblique ribbons cross at shifting depths, with different speeds at each edge.
+     const side=p.j>.48?1:-1,u=p.a-.5,r=p.b-.5,
+       a=6.35*u+side*4.65*t+1.92*r+.42*sin(6*t+side),
+       z=.5+.5*cos(a),rise=smooth((t-.08-.12*p.c)/.58),
+       x=.5+1.27*u-.092*side*sin(a)+.12*(t-.45)*side,
+       y=.5+side*(.65*u+.168*sin(a)+.187*r)+.076*(p.d-.5)+.17*(.54-rise);
+     o.x=mix(X,x*W,.42+.58*smooth((t-.02)/.39));
+     o.y=mix(Y,y*H,.38+.62*smooth((t+.02)/.46));
+     o.depth=.65+.96*z;o.a=.39+.41*z+.19*p.f;o.s=.61+.49*z+.42*p.e;
+     o.c=p.f>.92?3:side>0?0:p.c>.45?1:2;o.trail=p.f>.8?.021:0
+   }},
+  {id:'tide-caustic',name:'水底流辉',duration:9.4,palette:['#83b9cb','#b2e0db','#b1bdec','#e9e3f1'],
+   path(p,t,o){
+     // Two displaced refraction fields create shifting concentrations of starlight.
+     const u=p.a-.5,v=p.b-.5,spread=.29+.9*smooth((t-.01)/.45),
+       m=10.7*u+3.65*t+1.93*sin(6*v-4.96*t),n=9.3*v+4.11*t+1.4*cos(7*u+3.3*t),
+       a=cos(m),b=sin(n),e=.5+.5*sin(m+n),ref=.64+.36*p.c,
+       x=.5+u*spread+.117*a*ref+.045*sin(n+4.1*t)+.041*(p.e-.5),
+       y=.5+v*spread+.132*b*ref-.045*cos(m+3.5*t)+.044*(p.j-.5);
+     o.x=mix(X,W*x,.38+.62*smooth(t/.34));o.y=mix(Y,H*y,.4+.6*smooth(t/.34));
+     o.a=.36+.34*e+.26*p.f;o.s=.59+.56*p.d+.39*e;o.depth=.63+1.03*p.f;
+     o.c=p.c>.82?3:e>.68?1:a>b?0:2;o.trail=p.d>.9?.015:0
+   }},
+  {id:'tide-meadow',name:'萤原',duration:10.5,palette:['#8ed6c7','#aebbdc','#efd39e','#f7ecd7'],
+   path(p,t,o){
+     const u=p.a-.5,d=p.e,r=p.b,
+       shoot=smooth((t-.01-.21*(u+.5)-.13*d)/.42),
+       bend=sin(3.4*t+7*u+.63*sin(19*u-5.5*t)),off=smooth((t-.52-.17*p.f)/.36),
+       h=r*shoot*(.6+.14*bend+.16*cos(11*u+2.7*t)),light=r>.72,
+       x=.5+1.19*u+.215*h*h*bend+.031*sin(34*u-.63*h)+off*(p.j-.43)*.28,
+       y=.87+.23*(d-.5)-h-.09*shoot+.041*sin(10*u+2*t)-off*(.12+.39*p.c);
+     o.x=mix(X,W*x,.32+.68*smooth(t/.29));o.y=mix(Y,H*y,.29+.71*smooth(t/.41));
+     o.a=(.41+.53*r)*(.83+.17*sin(7.4*t+20*p.f));o.s=.65+.61*p.j+.45*r*r;
+     o.c=light?(p.j<.62?2:3):d>.58?1:0;o.depth=.65+.98*d;o.trail=light&&p.j>.54?.024:0
+   }},
+  {id:'tide-estuary',name:'星河入海',duration:10.3,palette:['#99b6e8','#a2d9e7','#cebbef','#fff0da'],
+   path(p,t,o){
+     const z=p.a,d=p.b-.5,k=(p.c*3)|0,flow=6.05*z-3.95*t,
+       widening=smooth((t+.09-.42*z)/.52),v=z*z,
+       spill=(.048+.22*v+.047*sin(7*z+4*t))*(.4+.6*widening),
+       x=.5+(.149+.088*widening)*sin(flow+.63*sin(3*z+2*t))
+         +spill*(d*1.76+(k-1)*(.74+.34*sin(6*z+1.96*t)))+.042*(p.d-.5),
+       y=-.105+1.21*z+.067*cos(flow*1.85+.74*k)-.14*(.49-t);
+     o.x=mix(X,W*x,.35+.65*smooth(t/.47));
+     o.y=mix(Y,H*y,.32+.68*smooth((t-.04)/.33));
+     o.a=.38+.32*(1-abs(d*1.8))+.26*p.e;o.s=.62+.56*p.f+.56*v;o.depth=.66+v*1.22;
+     o.c=p.e>.87?3:k;o.trail=p.f>.83?.027:0
+   }}
+],
+...[
+{
+ id:'orb-m51',name:'旋臂初生',duration:10.1,palette:['#f9e9c8','#c1d5fa','#bcb6e8','#e8c8d1'],
+ path(p,t,o){
+  const u=smooth((t-.06)/.47),v=smooth((t-.42)/.53),r=pow(p.a,1.19),w=p.d+p.e-1;
+  const a=(p.i%3)*T/3+5.1*r+(p.i%5===0?T*p.c:w*(.43+.48*r))+.54*p.c+(.65+1.3/(.35+r))*(t+.45*u)-.53;
+  const b=.67+.54*v-.27*u,rx=r*(.16+.64*u+.21*v)*(.87+.27*p.f);
+  const x=rx*cos(a),z=rx*sin(a),y=z*cos(b)+(.07*p.c+.052)*(p.b+p.j-1)*sin(b);
+  const m=1/max(.57,1-.48*z*sin(b)),l=-.7+.37*u+.53*v;
+  o.x=mix(X,W*(.47+.09*v),u)+(.49*W+.54*S)*m*(cos(l)*x-sin(l)*y);
+  o.y=mix(Y,H*(.54-.09*v),u)+(.45*H+.52*S)*m*(sin(l)*x+cos(l)*y);
+  o.a=(.51+.38*p.b)*(.73+.27*u);o.s=.66+.54*p.c+.58*p.j**8;o.depth=m;
+  o.c=r<.16?0:p.f>.86?3:1+(p.i%2);o.trail=p.j>.93?.014:0
  }
- window.warmTrails80=prepare80;
-
-
- window.carryStars67=function({g,W,H,seeds,mode,score,glow}){
-  if(!seeds?.length)throw Error('Missing traces '+mode);
-  const {i:id,jitter,spin,axis,curl,wind,lag,lift}=score,C=palettes[id],glyph=window.codeSky.glyph;
-  const liquid=mode===5||mode===8,fire=mode===0,knot=mode===2;
-  const D=hypot(W,H)*.52,F=D*1.32,S=min(W,H),dpr=min(1.35,max(.86,S/485));
-  const fadeIn=liquid?.38:fire?.51:.33,peak=[1.66,1.86,1.83,1.61,1.71,1.89,1.9,1.91,1.76,1.72,1.86,1.54][id];
-  let state=(3547948+id*107+mode*411+(jitter*94917|0))>>>0;
-  const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
-  const dev=()=>random()+random()+random()-1.5;
-  const sources=seeds.filter(k=>Number.isFinite(k.x+k.y+k.vx+k.vy));
-  const count=sources.length, mean=k=>sources.reduce((a,p)=>a+p[k],0)/count;
-  const x0=mean('x'),y0=mean('y'),vx0=mean('vx'),vy0=mean('vy');
-  const focusX=min(.69*W,max(W*.31,x0+vx0*.07)),focusY=min(.68*H,max(H*.29,y0+vy0*.09));
-  // Irregular jets with out-of-plane directions. Some curve behind the origin.
-  const jets=Array.from({length:43},(_,i)=>{
-   const u=i<6?.78+random()*.21:2*random()-1,phi=random()*T,r=sqrt(1-u*u);
-   return [cos(phi)*r,sin(phi)*r,u,.12+.46*random(),random()]
-  });
-  const swatches=new Map();
-  function transition(warm,c){
-    if(!warm)return null;
-    const key=warm+c;
-    if(!swatches.has(key)){
-      swatches.set(key,Array.from({length:32},(_,k)=>'#'+[1,3,5].map(j=>{
-        const a=parseInt(warm.slice(j,j+2),16),b=parseInt(c.slice(j,j+2),16);
-        return Math.round(a+(b-a)*k/31).toString(16).padStart(2,'0')
-      }).join('')))
+},
+{
+ id:'orb-companion',name:'双星潮遇',duration:10.7,palette:['#ffdfbc','#ebbbce','#c0e3ff','#c7bcf2'],
+ path(p,t,o){
+  const k=p.i%2?1:-1,u=smooth((t-.015)/.36),v=smooth((t-.34)/.48),h=smooth((t-.66)/.31);
+  const phi=-.55+1.05*t+1.56*v,dist=(.064+.232*u)*(1-.75*v+.43*h);
+  const r=p.a*p.a*.36+.02*p.b,q=smooth((t-.28-.19*p.c)/.34)*r;
+  const a=T*p.b+(.54+1.93/(.51+r*5))*t*k+.67*k*u;
+  const x=k*dist+r*cos(a)*(.35+.62*u)+k*q*.93,y=r*sin(a)*(.38+.28*v)+(.042+.07*r)*(p.c+p.f-1)-k*q*1.54;
+  const z=k*.27*cos(phi)+r*sin(a)*.81,m=1/(1-.67*z);
+  o.x=mix(X,.5*W,u)+W*m*(x*cos(phi)-y*sin(phi));
+  o.y=mix(Y,.5*H,u)+H*m*(x*sin(phi)+y*cos(phi))*.92;
+  o.a=.52+.37*p.e;o.s=.61+.67*p.d+.52*p.j**9;o.depth=m;
+  o.c=(k>0?0:2)+(p.f>.55?1:0);o.trail=p.j>.88?.016:0
+ }
+},
+{
+ id:'orb-crossing',name:'横越银盘',duration:9.4,palette:['#f5ddbd','#a7ccf4','#eeddea','#d1caf8'],
+ path(p,t,o){
+  const u=smooth((t-.035)/.39),v=smooth((t-.32)/.52);
+  const a=T*p.a+(.63+.9*p.f)*t+.67*v,r=(.08+.73*sqrt(p.b))*(.34+.66*u);
+  const x=r*cos(a),z=r*sin(a),incl=.34-.64*v,thick=(p.d+p.e-1)*(.047+.129*p.f**3);
+  const m=1/max(.53,1-.63*z-.14*v),y=z*incl+thick+.046*sin(x*5+3*t);
+  o.x=mix(X,W*(.47+.08*v),u)+W*m*x;
+  o.y=mix(Y,H*(.62-.21*v),u)+H*m*(y+x*(.27-.45*u+.19*v));
+  o.a=(.51+.42*p.c)*(.78+.2*u);o.s=.57+.68*p.e+.62*p.j**8;o.depth=m;
+  o.c=p.b<.32?0:p.c>.8?2:p.i%2?1:3;o.trail=p.j>.83?.023:0
+ }
+},
+{
+ id:'orb-periapsis',name:'近星折返',duration:9.6,palette:['#ffe6c9','#efcbd8','#cfdeff','#b9c3f0'],
+ path(p,t,o){
+  const u=smooth((t-.02)/.4),tau=t-.31-.35*p.a-.14*(p.d-.5);
+  const r=1.41*Math.atan(5.9*tau),s=sin(r),c=cos(r),h=.21+.22*p.b;
+  const x=(c-.45)*h,y=s*(.25+.18*p.c),phi=-.66+.82*t+(.57+1.67*smooth((t-.37)/.51))*(p.e+p.f-1);
+  const z=y*sin(phi*2+.83)+.39*(p.b-.5),m=1/max(.62,1-.45*z);
+  o.x=mix(X,W*(.48-.13*u+.24*smooth((t-.55)/.38)),u)+W*m*(x*cos(phi)-.83*y*sin(phi));
+  o.y=mix(Y,H*(.55-.18*smooth((t-.43)/.45)),u)+H*m*(y*cos(phi)+.77*x*sin(phi));
+  o.a=.52+.35*p.f;o.s=.68+.63*p.e+.43*p.j**7;o.depth=m;o.c=p.i%4;
+  o.trail=p.j>.74?.028:0
+ }
+},
+{
+ id:'orb-loft',name:'星云升流',duration:9.7,palette:['#c0d5fa','#d3c7ed','#efdae7','#f7e0bf'],
+ path(p,t,o){
+  const u=smooth((t-.04)/.45),v=smooth((t-.39)/.57);
+  const q=(p.a-.51)*(.31+u*1.01)-.27*v+.13*(1-u);
+  const a=(p.i%3)*T/3+q*(6.9-1.3*v)+3.5*t+.9*(p.b+p.f-1)+.47*sin(q*6);
+  const r=(.085+.74*abs(q)+.061*v)*(.65+.56*p.d);
+  const z=r*sin(a),m=1/max(.54,1-z*.64);
+  o.x=mix(X,W*(.52-.07*v),u)+W*m*(r*cos(a)+.14*sin(q*5+t*2)-.21*q);
+  o.y=mix(Y,H*(.5+.085*v),u)+H*m*(q+.09*z+.064*(p.c+p.e-1));
+  o.a=.5+.4*p.e;o.s=.53+.67*p.j+.41*p.c**7;o.depth=m;
+  o.c=p.c<.77?p.i%3:3;o.trail=p.j>.83?.02:0
+ }
+},
+{
+ id:'orb-cluster',name:'球团浮沉',duration:10.5,palette:['#efe3ca','#d6ecff','#b8cce9','#ead1d7'],
+ path(p,t,o){
+  const u=smooth(t/.36),v=smooth((t-.29)/.33),h=smooth((t-.58)/.4),a=T*p.a+.8*t+2.3*v;
+  const b=2*p.b-1,d=sqrt(1-b*b);
+  const r=pow(p.c,1.38)*(.08+.46*u-.21*v+.62*h)+.054*p.f;
+  const x=r*cos(a),y=r*sin(a)*b,z=r*sin(a)*d,phi=T*p.d+.57*t;
+  const m=1/max(.52,1-z*.81+.14*u-.18*h);
+  o.x=mix(X,W*(.41+.18*v-.12*h),u)+W*m*(x*cos(phi)-y*sin(phi));
+  o.y=mix(Y,H*(.56-.16*v+.13*h),u)+H*m*(y*cos(phi)+x*sin(phi));
+  o.a=(.48+.38*p.e)*(.93-.29*v+.36*h);o.s=.57+.64*p.f+.61*p.j**6;o.depth=m;
+  o.c=p.c<.36?0:p.j<.22?3:1+(p.i%2);o.trail=p.j>.9?.014:0
+ }
+},
+{
+ id:'orb-eddy',name:'回潮星湾',duration:10.6,palette:['#f1cfdc','#c0d5f4','#ebddb9','#bbc6ed'],
+ path(p,t,o){
+  const u=smooth(t/.36),v=smooth((t-.33)/.65),q=(p.a-.5)*(.37+u*.98);
+  const wing=q>0?1:-1,wave=smooth((abs(q)+.77*t-.43)*2.28);
+  const a=wave*(3.6+1.52*p.b)-1.33+t*1.07+.52*(p.c+p.j-1);
+  const r=(.136+.089*p.f)*(.3+.7*wave),z=r*sin(a)+.36*q;
+  const x=q*.68+wing*r*cos(a),y=wing*(.225*wave+r*sin(a))+.069*(p.c+p.d-1);
+  const m=1/max(.55,1-z*.78),phi=.2-.86*v;
+  o.x=mix(X,W*.49,u)+W*m*(x*cos(phi)-y*sin(phi));
+  o.y=mix(Y,H*.51,u)+H*m*(y*cos(phi)+x*sin(phi));
+  o.a=.43+.39*p.e;o.s=.73+.53*p.d+.44*p.e**8;o.depth=m;
+  o.c=p.c<.68?(wing<0?0:1):p.i%2+2;o.trail=p.j>.93?.019:0
+ }
+},
+{
+ id:'orb-drift',name:'群岛巡游',duration:10.9,palette:['#cee1fe','#edd9b7','#c6bce7','#e5c9cc'],
+ path(p,t,o){
+  const j=p.i%11,phi=2.39996*j+.77*t+sin(j*7)*.26,s=.5+.5*cos(j*1.29);
+  const u=smooth((t-.012*j)/.42),v=smooth((t-.37-.012*j)/.52);
+  const dist=sqrt((j+.55)/11)*(.43+.085*v)*u;
+  const a=T*p.a+(1.55+3.78*s)*t,r=(.031+.154*p.c*p.c)*(.48+.62*s+.75*v);
+  const x=dist*cos(phi)+r*cos(a),z=dist*sin(phi)*.57+r*sin(a)+.15*sin(j*3+t*4);
+  const y=dist*sin(phi)+r*(sin(a)*(.25+.54*s)+.62*(p.b+p.f-1));
+  const m=1/max(.54,1-.66*z-.06*v);
+  o.x=mix(X,W*(.54-.12*v),u)+W*x*m;
+  o.y=mix(Y,H*(.44+.11*v),u)+H*y*m;
+  o.a=(.53+.34*p.e)*(.75+.25*cos(6*t+j));o.s=.64+.63*p.d+.45*p.j**8;o.depth=m;
+  o.c=p.f>.75?p.i%4:j%4;o.trail=p.j>.89?.016:0
+ }
+},
+{
+ id:'orb-tilt',name:'穿行星涡',duration:9.9,palette:['#c5d5f7','#dad3ee','#f6e0c6','#bedde9'],
+ path(p,t,o){
+  const u=smooth(t/.42),v=smooth((t-.21)/.72),z=p.a*1.78-1.28+.93*v;
+  const a=4.85*z+.23*sin(9*z)+.45*T*(p.i%2)+.72*(p.b+p.c-1)+.93*t+(p.i%5===1?T*p.j:0);
+  const r=(.08+.28*u)*(.44+p.f*.85+.23*sin(a*2));
+  const x=r*cos(a),y=r*sin(a),m=1/max(.13,1-.93*z),q=.18*sin(z*2.4+v*1.47);
+  o.x=mix(X,W*(.61-.19*v),u)+W*m*(x+q-.08);
+  o.y=mix(Y,H*(.43+.16*v),u)+H*m*(y*.84+.09*cos(z*3+v));
+  o.a=(.47+.43*p.d)*(1-smooth((m-1.81)/2.4));o.s=.65+.64*p.e+.58*p.j**7;
+  o.depth=min(2,max(.5,m));o.c=p.i%4;o.trail=p.j>.85?.016:0
+ }
+}
+],
+...[
+ {id:'bloom-thistledown',name:'蒲绒初绽',duration:10.7,palette:['#f8e1ae','#f3bfa8','#b7dcef','#d7c7f4'],
+ path(p,t,o){
+  // Pauses between successive airy seed heads. Each tuft lifts on its own breeze.
+  const k=p.i%71,id=k%3,b=.5+.5*cos(k*13.27),a=k*2.39+.43*sin(k*5.28);
+  const open=smooth((t-.046-id*.092-b*.079)/(.39+.13*b));
+  const burst=smooth((t-.31-id*.105-.08*p.c)/.265),drift=smooth((t-.54-.17*b)/.37);
+  const r=(.17+.285*b+.055*sin(3*a))*(.89+.13*p.e)*open;
+  const ray=a+.26*open*sin(k*9.36),tuft=p.a*T+1.6*drift;
+  const spread=(.007+.069*burst+.079*(1-open))*(.12+.88*sqrt(p.b));
+  const z=.7+.58*p.d+.16*drift;
+  o.x=W*(.454+cos(ray)*r+.133*drift)+S*(spread*cos(tuft)+.033*sin(t*8+p.j*5)*drift);
+  o.y=H*(.601+sin(ray)*r*.86-.126*open-.167*drift*p.b)+S*spread*sin(tuft);
+  o.a=(.18+.56*open+.19*burst)*(.61+.38*p.j)*(.92+.08*cos(p.f*T+t*9));
+  o.s=.56+.55*p.e+.57*p.f*p.f+.24*burst;o.depth=z;o.c=p.a<.19?2:id===2?3:id;o.trail=p.e>.93?.012:0
+ }},
+ {id:'bloom-weeping-gold',name:'垂柳金雨',duration:10.9,palette:['#f5d99e','#f1b598','#f7e9c8','#bdb9ee'],
+ path(p,t,o){
+  // Unequal drag and gravity carry each golden strand past a different summit.
+  const k=p.i%49,a=k*2.40,h=.5+.5*cos(k*8.67),lag=p.a*(.105+.095*h);
+  const q=sat((t-.075-.066*h-lag)*1.18),u=1-exp(-3.7*q),view=sin(a);
+  const reach=cos(a)*(.20+.30*h)*u,fall=q*q*(.805+.22*h);
+  const fire=.67-(.46+.215*h+.13*view)*u+fall;
+  const spread=.005+.061*q*q+.085*(1-u);
+  o.x=W*(.48+reach+.083*fall+.02*q*sin(5*q+8*h))+S*spread*(p.d+p.e-1);
+  o.y=H*fire+S*(spread*(p.c+p.f-1)+.037*q*sin(4*q+a));
+  o.a=(.13+.78*smooth(q/.24))*(.54+.46*(1-p.a))*(.84+.14*sin(13*t+T*p.j));
+  o.s=.51+.67*p.d+.63*(1-p.a);o.depth=.99+.27*view+.17*h;
+  o.c=p.f<.086?3:p.j<.18?2:h>.3?0:1;o.trail=p.a<.13?.018+.013*h:p.e>.93?.013:0
+ }},
+ {id:'bloom-skygarden',name:'云上花信',duration:10.5,palette:['#f2cb96','#e9b4cb','#b4d9f6','#bcdfcb'],
+ path(p,t,o){
+  // Successive puffs peel off an ascending, bending carrier.
+  const k=p.i%11,release=.13+.043*k,b=.5+.5*sin(k*9.11),side=k%2?1:-1;
+  const u=min(t,release),q=sat((t-release)*2.56),open=smooth(q*1.4);
+  const fork=(p.i%46)*2.405+.31*sin(p.i%17),dist=(.042+.101*p.d)*(1-exp(-5*q));
+  const sub=smooth((q-.27-.19*p.e)/.49),puff=(.004+.055*sub)*p.j;
+  const a=fork+side*.46*q,j=p.a*T+q*1.44;
+  const x=.461+.142*sin(8*u-.95)+side*(.091+.197*b)*open;
+  const y=.883-1.22*u-.081*open+.087*q*q;
+  o.x=W*x+S*(dist*cos(a)+puff*cos(j)+(.035+.114*(1-open))*(p.f-.5));
+  o.y=H*y+S*(dist*sin(a)+puff*sin(j)+(.035+.114*(1-open))*(p.c-.5));
+  o.a=(.13+.74*open+.12*sub)*(1-.65*smooth((q-.62)/.38))*(.59+.41*p.b);
+  o.s=.58+.87*p.b+.35*sub;o.depth=.66+.67*b;o.c=k%4;
+  o.trail=p.b>.92?.012:0
+ }},
+ {id:'bloom-afterglow',name:'隔空回响',duration:10.6,palette:['#f3bda8','#afddf1','#c5b7f1','#f6dea7'],
+ path(p,t,o){
+  // Five scattered fragments hesitate, then flower again before drifting apart.
+  const k=p.i%5,dx=k===0?-.242:k===1?.191:k===2?.269:k===3?-.206:-.018;
+  const dy=k===0?-.16:k===1?.18:k===2?-.231:k===3?.226:-.019;
+  const lift=smooth((t-.03-.051*p.e)/(.26+.014*k));
+  const q=sat((t-.37-.071*k-.046*p.a)/.34),open=1-(1-q)*(1-q)*(1-q);
+  const layer=.28+.72*sqrt(p.c),ang=p.d*T+.41*q+.34*sin(p.d*17);
+  const r=.198*layer*(.17*lift+.94*open);
+  o.x=W*(.51+dx*lift+.087*sin(lift*PI+k*PI)*.91+cos(ang)*r)+S*.027*(p.b-.5);
+  o.y=H*(.493+dy*lift-.12*sin(lift*PI)+sin(ang)*r*.87+.104*q*q)+S*.031*(p.j-.5);
+  o.a=(.31+.29*lift-.26*smooth((t-.28)/.16)+.56*smooth(q*3))*(.61+.38*p.f);
+  o.s=.54+.71*p.f+.53*open;o.c=p.j<.22?3:k%4;o.depth=.64+.76*p.b;o.trail=p.f>.9?.019:0
+ }},
+ {id:'bloom-silk',name:'绢色牡丹',duration:10.3,palette:['#f2b3bd','#e5b7e0','#f4d3ae','#afc9e8'],
+ path(p,t,o){
+  // A folded silk surface unpleats in staggered layers. Curl the unsupported rim.
+  const layer=p.i%4,q=sat((t-.038-.066*layer-.08*p.d)/.61);
+  const lift=smooth(q*1.34),curl=smooth((q-.47)*1.9);
+  const a=T*p.a+1.17*lift-.38*layer,phase=4.64*a+.83*layer+.54*sin(3*a);
+  const edge=.49+.51*sqrt(p.b),radius=(.49-.063*layer)*edge*lift;
+  const fold=.15*sin(phase)+.08*sin(7.3*a+t*5)+.057*(p.d-.5);
+  const u=cos(a)*(1+.48*fold)*radius,v=sin(a)*radius*.8;
+  const sag=fold*lift*edge+.15*curl*edge*edge-.077*lift;
+  o.x=W*(.487+u+.31*v+.24*sag)+S*.036*(p.e-.5);
+  o.y=H*(.537+v-.43*u+sag)+S*.039*(p.f-.5);
+  o.a=(.15+.62*lift)*(.62+.37*p.j)*(.89+.1*sin(phase+.33));
+  o.c=p.j>.83?2:layer;o.s=.51+.71*p.e+.36*edge;o.depth=.98+.49*v+.26*edge;
+  o.trail=p.e>.95?.013:0
+ }},
+ {id:'bloom-plumes',name:'风卷绒羽',duration:10.8,palette:['#cad0f6','#f3ceb1','#97d7d3','#e5bcd9'],
+ path(p,t,o){
+  // Featherlets turn independently along a few sweeping, bent trajectories.
+  const k=p.i%14,ang=k*2.39,weight=.5+.5*cos(ang*3.03);
+  const open=smooth((t-.071-.14*weight)/.48),uncurl=smooth((t-.26-.176*p.a)/.49);
+  const r=(.266+.157*weight)*open,hand=k%2?1:-1;
+  const arc=ang+hand*(.62*open+.34*uncurl),spin=arc+hand*uncurl*(1.47+3.88*p.a);
+  const w=uncurl*(.027+.136*p.a),barb=(p.e-.5)*(.008+.092*uncurl)*sin(PI*p.a);
+  o.x=W*(.48+r*cos(arc)) + S*(w*cos(spin)+barb*sin(spin)+(.022+.142*(1-open))*(p.b-.5));
+  o.y=H*(.56+r*sin(arc)-.158*open+.123*uncurl*p.f)+S*(w*sin(spin)-barb*cos(spin)+(.025+.125*(1-open))*(p.d-.5));
+  o.a=(.23+.49*open+.21*uncurl)*(.51+.49*p.j);
+  o.s=.53+.7*p.c+.44*p.b;o.c=k%4;o.depth=.69+.71*p.j;o.trail=p.c>.87?.016:0
+ }},
+ {id:'bloom-mist',name:'星尘吐息',duration:11,palette:['#aacafa','#b3dfdc','#dcb9dd','#f4cea3'],
+ path(p,t,o){
+  // Loosely bound cloudlets billow and turn over near the top of the plume.
+  const k=p.i%37,h=.5+.5*sin(k*4.175),q=sat((t-.056*h)/.92);
+  const breathe=smooth(q*2.19)-.29*smooth((q-.45)*4)+.46*smooth((q-.65)*3.1);
+  const rise=1-exp(-2.1*q),eddy=k*2.4+q*(2.28*h-.97);
+  const a=p.b*T+q*2.23*(h-.32),density=1.01-p.d*.51;
+  const spread=(.021+.183*breathe)*sqrt(p.c);
+  const x=.471+cos(eddy)*(.129+.183*h)*breathe+.082*q;
+  const y=.733-rise*.545+(.27*sin(eddy)+.18*h)*breathe;
+  o.x=W*(x+spread*cos(a)+.036*sin(4*a+5*q)*breathe);
+  o.y=H*(y+spread*sin(a)*.81+.042*breathe*cos(a*3+q*5)) + S*.021*(p.f-.5);
+  o.a=density*(.32+.35*rise+.14*sin(8*t+p.j*T));
+  o.s=.57+.81*p.e+.41*p.d;o.depth=.59+.82*p.f;o.c=p.e>.89?3:k%3;o.trail=0
+ }},
+ {id:'bloom-petalfall',name:'落英随风',duration:10.8,palette:['#fac0bf','#f2d7bd','#d8c0e9','#99cfcd'],
+ path(p,t,o){
+  // Wind pulls small clusters off the crown at different times.
+  const k=p.i%103,h=.5+.5*sin(5.616*k),v=.5+.5*cos(k*3.77);
+  const up=smooth((t-.048*v)/(.315+.126*h));
+  const age=sat((t-.249-.214*h-.038*p.a)*1.72),drop=age*(.51+.29*v);
+  const turn=k*1.54+age*(5+6*v),leaf=p.c*T+turn;
+  const dust=.006+.044*up+.047*age;
+  o.x=W*(.531+up*(.838*h-.421)+.118*age+.109*sin(turn)*age)+S*dust*p.f*cos(leaf);
+  o.y=H*(.605-up*(.186+.36*v)+drop*age+.079*age*cos(turn*.84))+S*dust*sqrt(p.b)*sin(leaf);
+  o.a=(.18+.69*up)*(.53+.44*p.d)*(.85+.15*cos(leaf));
+  o.s=.71+.74*p.j+.18*sin(leaf);o.c=k%7===2?3:k%3;
+  o.depth=.64+.73*p.e+.23*drop;o.trail=p.f>.92?.01:0
+ }},
+ {id:'bloom-nacre',name:'珠光流转',duration:10.4,palette:['#a8ded5','#f5c1b4','#cfbbf1','#f2d9a8'],
+ path(p,t,o){
+  // Opalescent knots drift on a tilted spinning shell. Uneven lift and gravity.
+  const k=p.i%89,level=.5+.5*cos(k*6.71),rise=smooth((t-.08-.13*level)/.41);
+  const opening=smooth((t-.281-.191*p.d)/.47),g=smooth((t-.55)/.505);
+  const a=k*2.4+rise*.64+t*(1.46+.77*level),tilt=1.31*sin(k*13.17)+.51*t;
+  const r=.152+.275*level,du=cos(tilt)*cos(a),dv=sin(tilt),z=cos(tilt)*sin(a);
+  const w=(.008+.041*rise+.061*opening+.077*(1-rise))*pow(p.a,.73),brush=p.e*T+g*2.18;
+  const depth=1+.362*z*rise;
+  o.x=W*(.498+r*rise*(du*.851-dv*.42)*depth)+S*w*cos(brush);
+  o.y=H*(.615-.163*rise+r*rise*(dv*.79+.35*du)*depth+g*.106)+S*w*sin(brush);
+  o.s=.56+.72*p.j+.57*(1-p.a);o.c=p.b>.827?3:k%3;
+  o.a=(.23+.52*rise+.11*opening)*(.6+.37*p.c)*(.88+.12*sin(brush+4*t));
+  o.depth=depth;o.trail=p.j>.913?.013:0
+ }}
+],
+...(()=>{
+ // Transport a real camera past one large field of luminous grains. No mesh
+ // objects in the field. Every lane has a distinct camera and world function.
+ const take=[
+ ['star-rider','随星入夜',11.8,['#9bd6ff','#b8aeef','#96f7ea','#ffe6ba']],
+ ['tidal-passage','潮汐隧道',11.4,['#c6d1ff','#c3acfe','#68c7ef','#ffd5cc']],
+ ['dust-corridor','云间航道',12,['#8fbaf3','#ffbab9','#c6a7f0','#ffd792']],
+ ['ascending-veil','星幕升空',11.2,['#b9e3ff','#fbcbf5','#ffcc8d','#9bdce4']],
+ ['pearl-surface','逆光出海',11.8,['#74d3db','#76bef9','#f5d7bc','#d1efff']],
+ ['celestial-crossing','银河侧航',11.6,['#8dbbf6','#b0dffb','#ffd987','#ffb0a9']],
+ ['binary-chase','双星引路',11.8,['#85e3ff','#f6aacf','#c7b4fb','#fcdbac']],
+ ['violet-swell','光潮回卷',11.4,['#b2b5f6','#e2b2de','#f4dba9','#86dcfc']],
+ ['quiet-arrival','远岸天光',12.2,['#80a5ee','#ffb88b','#ffc5dc','#94dbf9']]
+ ];
+ const lens=.69*min(D*.68,S*1.33);
+ return take.map(([id,name,duration,palette],scene)=>({
+  id,name,duration,palette,flight:true,
+  path(p,t,o){
+   const pass=smooth((t-.42)/.57),s=t*1.22-.11*smooth(t/.24);
+   const u=p.a*T,fast=smooth(t/.37)*(1-pass*.82);
+   let g=0,z=0,x=0,y=0,tilt=0,angle=0,px=0,py=0,b=0;
+   const c=p.i%5, n=p.i%9;
+   // Stars at infinity reveal the motion of the nearby clouds.
+   let light=.69+.31*p.f,weight=.76+p.b*.54,trail=.006+p.j*.018;
+   let hue=n<4?0:n<7?1:p.d>.52?2:3;
+   if(scene===0){
+    // A low chase. The camera catches up with the original ember, then
+    // continues down its path as the grains stream past both shoulders.
+    const r=p.b**1.76*.95+.09;
+    g=p.c*6.7;z=.64+g-6.86*s;
+    x=r*sin(u)+.37*sin(g*1.47)-.37*sin(6.86*s*1.47);
+    y=r*cos(u)+.3*cos(g*1.94)-.3*cos(6.86*s*1.94);
+    angle=-.38*cos(9.96*s);tilt=.38*sin(12.89*s);
+    if(n===0){
+     const ahead=.74-1.11*pass+.33*p.e;
+     z=ahead+.32*(p.f-.5);
+     x=.24*sin(8*s+.4)+.17*(p.a-.5)*p.c;
+     y=.19*cos(11*s)+.13*(p.d-.5)*p.c;
+     hue=p.j>.47?3:2;weight*=.76;trail=.03
     }
-    return swatches.get(key)
-  }
-  const n=max(count,W<710?2050:3410);
-  const ps=Array.from({length:n},(_,i)=>{
-   const p=sources[i%count],main=i<count,k=random(),j=random(),z=random(),b=random(),m=random(),a=random()*T;
-   const [tx,ty,tz,width,heat]=jets[(random()*jets.length)|0];
-   const free=i%4===0,theta=free?random()*T:Math.atan2(ty,tx)+width*dev();
-   let dz=free?z*2-1:tz+dev()*width;
-   dz=max(-.998,min(.998,dz));
-   let dr=sqrt(1-dz*dz),dx=dr*cos(theta),dy=dr*sin(theta);
-   const sign=i%2?1:-1,band=i%3,eddy=sin(a*2)*.37;
-   switch(id){
-    case 1: dx=dx*.58-.26;dy=dy*.48-.52*k;break;
-    case 2: {const u=band*T/3+k*2.75+eddy;dx=cos(u)*dr;dy=sin(u)*dr*.68;break}
-    case 3: dy=dy*.68-.51;dx*=.95;break;
-    case 4: dy=.25*dy+.12*dev();break;
-    case 5: dx=.78*dx+sign*.44;dy*=.66;break;
-    case 6: dy=dy*.67-.63;dx*=.88;break;
-    case 7: {const u=theta+.18*band;dx=cos(u)*(.65+.19*band);dy=sin(u)*(.65+.19*band);dz*=.61;break}
-    case 8: dx=.42*dx+.2*sign;dy=dy*.8-.29;break;
-    case 9: dx=dx*.6+sign*.44;dy=dy*.73;break;
-    case 10: dx=.57*dx+.43*cos(band*T/3+.57);dy=.57*dy+.43*sin(band*T/3+.57);break;
-    case 11: dz=.96-z*1.63;dx*=.79;dy*=.79;break;
+    b=.47*sin(4*s);
+   }else if(scene===1){
+    // The rings are irregular cross-sections of a bending tunnel.
+    g=8.5*p.c;z=.54+g-s*8.22;
+    const a=u+.91*g+s*1.75,r=(.41+.07*cos(a*3+g)+.13*p.d)*(.82+.23*cos(g*3));
+    x=.44*(cos(g*1.1)-cos(9.042*s))+r*cos(a);
+    y=.34*(sin(g*1.31)-sin(10.77*s))+r*sin(a);
+    angle=.34*sin(9*s);tilt=-.23*cos(10.77*s);
+    b=-1.8*s;hue=p.j<.15?3:p.a<.44?1:p.a<.73?0:2;trail=.014+.018*p.f;
+   }else if(scene===2){
+    // Two different banks of suspended dust. Climb over the upper bank.
+    g=5.39*p.c;z=.26+g-4.99*s;
+    const side=p.a<.5?1:-1,ux=side*(.26+p.b**2*.72);
+    x=ux+.33*sin(1.4*g)-.33*sin(6.986*s);
+    y=.29*sin(5*ux-g*2.1)+.52*(p.d+p.j-1)+.82*pass;
+    weight=.91+2.4*p.e**8;hue=side>0?(n>4?0:2):(n>5?1:3);
+    b=-.32*sin(T*s);trail*=.51;angle=.19*cos(6.986*s);
+   }else if(scene===3){
+    // A vertical ascent through billowing veils. Roll out over their tops.
+    g=p.c*4.36;
+    const sx=(p.a-.5)*2.96;
+    x=sx+.19*sin(g*1.54);y=3.56-g-4.49*(1-s);
+    z=.5+(.56+.31*sin(3.32*sx+1.3*g)+p.b*.19)*(1+1.21*(n%3))-.57*s;
+    y+=.32*cos(sx*3.16+.92*g);
+    b=.46*sin(s*PI);tilt=.19-.58*pass;
+    hue=n%3;weight=.6+1.6*p.f;trail=.018+.019*p.d;
+   }else if(scene===4){
+    // Crossing the underside of an undulating plane into a brilliant horizon.
+    g=p.c*6.17;z=.17+g-4.77*s;
+    x=(p.a-.5)*5.67;y=-.83+1.41*s+.12*cos(4*x+3*g-4*t)+.12*sin(7*x-1.7*g)+(p.e-.5)*.13;
+    if(n<2)y*=2.8*p.d;
+    tilt=.26*cos(s*PI);b=-.14*cos(7*s);hue=g>4.31?2:n<4?0:1;
+    weight+=.74*p.e;trail*=.78
+   }else if(scene===5){
+    // Start inside an arm, bank downward and see the entire luminous disk.
+    const a=u+.56*sin(3*u)+.41*t,r=.06+2.91*p.c**1.25;
+    x=r*cos(a)-1.93*cos(2.67*s)*(1-pass);
+    z=r*sin(a)+.23+.92*s+2.33*pass;
+    y=.13*(p.b+p.d-1)*(.42+r*.46)+.07*cos(a*4+r)+.41*s;
+    tilt=.54-.92*s;angle=-.48+.48*pass;b=-.73+1.08*s;
+    hue=r<.82?(n%2?2:3):(n%2?0:1);weight+=.59;trail*=.7
+   }else if(scene===6){
+    // Side-by-side flight; the two heads separate, exchange sides, then rise.
+    const side=c<2?1:-1;
+    const lag=p.c**1.84,phase=7.7*s-5.2*lag;
+    z=.82+2.63*lag-.61*pass;
+    x=side*.562*cos(phase)+(.065+.81*lag)*(p.a-.5);
+    y=.32*side*sin(phase)+.19*cos(phase*.57)+(.042+.74*lag)*(p.b-.5)-.38*pass;
+    b=.41*sin(s*6.1);weight*=1.22;hue=side===1?(n>5?3:0):(n>5?2:1);
+    trail=.016+.028*p.d;
+    if(c===4){x=2.81*(p.a-.5);y=2.34*(p.b-.5);z=4*p.c-3.74*s}
+   }else if(scene===7){
+    // A breaking wave curls overhead while the viewpoint skims its crest.
+    const a=(.22+p.c*1.31)*PI-.9*s;
+    g=p.a*7.36;
+    const r=.37+.54*(.6+.4*sin(2.3*g))+p.j*.12;
+    z=g-6.64*s;
+    x=r*cos(a)+.29*sin(g*1.7)-.28;
+    y=r*sin(a)+.43-.74*s;
+    b=.36-1.6*s;hue=a>2?(p.e>.53?0:1):(n>5?2:3);weight+=.35;trail*=1.23;
+   }else{
+    // Race over ridges, then slow as distant bands come into focus.
+    g=9*p.c;z=g-5.66*s;
+    x=4.44*(p.a-.5);y=.22+.25*cos(3.24*x+g*.64)*sin(g*2.9)+.13*sin(g*7.5+x*8)+(p.d-.5)*.08;
+    y+=.42*sin(3.54*s)-.07*g;
+    if(n<=1)y=-y-.15;
+    hue=g<4?0:g<5.5?3:n%2?2:1;weight=.85+1.3*p.e;
+    b=-.22*sin(t*PI);tilt=-.13*sin(T*s);trail=.006+.014*p.j
    }
-   // The previous motion is expressed in pixels/sec. Split after the handoff, never before.
-   const delay=fadeIn*.55+.29*b*b+lag*j*.33+(id===7?band*.22:0);
-   const speed=(.43+.48*k+.64*heat+.31*dev())*(1+.24*(id===11));
-   const phase=(spin*(id===9?sign:1)*(.37+.47*z)+eddy*curl)+(jitter-.5)*.37;
-   const strength=main?min(1,p.intensity??.84):.38+.6*m;
-   const c=C[(i%5?Math.floor(heat*4):i)%4];
-   return {ramp:transition(p.shade,c),i,p,main,dx,dy,dz,k,j,z,b,m,a,speed,delay,c,phase,strength,
-     size:.39+1.52*z**4+.27*k, life:2.75+m*2.08,drift:.035+.082*m,
-     digit:!!p.bit||i%19===2,star:i%24===3,long:i%6===0||z>.84,
-     lag:id===1||id===6?.29:.095+.13*b,sign}
-  });
-  // Perspective camera. Rotate both the source plane and the ejected material.
-  // The near clip also defocuses and fades anything that passes the eye.
-  for(let i=count;i<n;i++){
-    const p=ps[i];p.root=ps[i%count];p.split=p.root.delay+.085+.29*p.j;
+   if(p.i%7===6){
+    x=(p.a-.5)*8.6;y=(p.d-.5)*10.96;z=2.07+4.1*p.c-3.57*s;
+    weight=.74;hue=n%4;trail*=.43;light*=.63
+   }
+   const nx=x*cos(angle)+z*sin(angle),nz=z*cos(angle)-x*sin(angle);
+   const ny=y*cos(tilt)+nz*sin(tilt),depth=nz*cos(tilt)-y*sin(tilt);
+   const inv=1/max(.077,depth);
+   o.x=W*.5+mix((X-W*.5)*.39,0,smooth(t/.43))+lens*(nx*cos(b)-ny*sin(b))*inv;
+   o.y=H*.49+mix((Y-H*.49)*.39,0,smooth(t/.43))+lens*(nx*sin(b)+ny*cos(b))*inv;
+   o.depth=min(2.48,.55+.57*inv);
+   o.c=hue;o.a=smooth((depth-.08)/.32)*light*min(1,.78+inv*.4);
+   o.s=min(2.4,weight*(.75+.5*inv));o.trail=trail*fast
   }
-  const xyz=[0,0,0],base=[0,0,0];
-  function space(p,t,out){
-    const a=max(0,t-p.delay),s=1-exp(-1.44*a),v=a*s/(.16+a)*(.87+.24*p.k);
-    const jet=(1-exp(-v*1.63))*(1+.22*a),surge=smooth((t-.21)/1.32);
-    const turn=p.phase*(.93*s+.38*a),b=turn+axis*surge+.16*p.j*sin(2.22*a)*s;
-    const ct=cos(b),st=sin(b),path=D*p.speed*jet;
-    let dx=(ct*p.dx-st*p.dy)*path,dy=(st*p.dx+ct*p.dy)*path,dz=path*p.dz;
-    const h=1-exp(-t*3.62),q=h/3.62;
-    // Velocity is continuous at t=0. Gravity takes over from the liquid or rising ash.
-    const liftOff=liquid?-.079*H*smooth(t/.73):0;
-    const gravity=H*(liquid?.092:id===3||id===6?.078:.021)*(.41+p.m)*a*a;
-    const bx=(p.p.x+p.p.vx*q-focusX),by=(p.p.y+p.p.vy*q-focusY);
-    dx+=bx+wind*S*a*a*.13;dy+=by+liftOff+gravity-lift*S*s;
-    out[0]=dx;out[1]=dy;out[2]=dz
+ }))
+})()
+ ].map((s,i)=>({...s,i}));
+}
+window.scoreList81=scores;
+// Local palette hints only. A new wish still has the full deck.
+window.wishTone81=(row,words='')=>{
+ const s=String(words||'').normalize('NFKC').toLowerCase();
+ if(/欺凌|霸凌|家暴|骚扰|騷擾|虐待|別れ|分手|失恋|失戀|离婚|離婚|去小人|远离|遠離|いじめ|ハラスメント|abuse|break[ -]?up/.test(s))return 'none';
+ if(/和睦|和好|相爱|和谐|和諧|团圆|團圓|仲良|円満|仲直り|和解|親睦|harmony/.test(s))return 'home';
+ if(/恋爱|戀愛|恋人|爱情|愛情|姻缘|姻緣|良缘|良縁|恋愛|好きな人|両思い|結婚|结婚|脱单|桃花|romance|\blove\b/.test(s))return 'affection';
+ if(/工作|面试|面試|求职|求職|事业|事業|就活|転職|就職|面接|仕事|学业|学業|学習|学习|考试|考試|合格|職場|career|\bjob\b/.test(s))return 'cool';
+ if(/家宅|家人|全家|一家|家族|家庭|家内|family/.test(s))return 'home';
+ if(row===5||row===7)return 'home';
+ return [0,1,2,3].includes(row)?'cool':'none'
+};
+function accents(tone){
+ const heart=Math.random()<(tone==='affection'?.34:tone==='home'?.22:0);
+ const tint=tone==='cool'&&Math.random()<.60?'ice':
+  (tone==='affection'||tone==='home')&&Math.random()<.40?'pearl':'clear';
+ return {heart,tint}
+}
+// Eighteen grains follow very short arcs, gather, then rejoin the current.
+function mote(p,u,o,W,H,phase){
+ const s=min(12,min(W,H)*.022),a=(p.i-9)*T/18;
+ const enter=smooth((u-.37)/.105),leave=smooth((u-.533)/.114);
+ const pull=enter*(1-leave),halo=1-pull;
+ const cx=W*(.68+.047*sin(phase))+s*(u-.48)*4,cy=H*(.393+.054*cos(phase))-s*(u-.48)*6;
+ const dx=sin(a)**3,dy=(-13*cos(a)+5*cos(2*a)+2*cos(3*a)+cos(4*a)-2)/16;
+ const q=a+p.d+u*2;
+ const px=cx+s*(dx+halo*(cos(q)*(1.8+p.a*6))),py=cy+s*(dy+halo*(sin(q)*(2+p.b*6)));
+ const f=smooth((u-.34)/.056)*(1-smooth((u-.61)/.069));
+ if(f<1){
+  o.a*=1-smooth(f*2);
+  if(f<.5)return false
+ }
+ o.a=(.8+.2*p.f)*smooth((f-.5)*2);
+ o.x=px;o.y=py;o.trail=0;o.depth=1;o.s=(.95+.33*p.b)*(1+.2*pull);return true
+}
+
+// Codex · 2026-12-30. Cache two optically thin layers for the life of this sky.
+// Turbulence breaks up each lane into knots, with warm pinpoints and blue shadows.
+function cirrus(width,height,seed,near,tint){
+ const a=document.createElement('canvas'),long=near?728:562;
+ const d=long/max(width,height),w=a.width=Math.ceil(width*d),h=a.height=Math.ceil(height*d);
+ const g=a.getContext('2d'),m=min(w,h);
+ let n=seed>>>0;
+ const random=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
+ const bell=()=>random()+random()+random()-1.5;
+ const c=['#7caafb','#90dfec','#ab90f6','#f6a3c6','#ffc88f','#ffebc0'];
+ const star=c.map(k=>sprite(k,false));
+ const phase=T*random(),turn=2.2+random()*2,sign=random()<.5?-1:1;
+ const broad=random()*.16+.20;
+ const pick=(t,j)=>{
+  const band=sin(14*t+phase+3*j)+.46*sin(25*t+phase);
+  if(tint==='ice'&&random()<.17)return random()<.55?0:1;
+  if(tint==='pearl'&&random()<.15)return random()<.55?3:5;
+  return random()<.37?Math.floor(random()*6):band>.78?4:band>.28?3:band<-.74?1:band<0?0:2
+ };
+ g.globalCompositeOperation='screen';
+ for(let j=0;j<(near?16:27);j++){
+  const t=random(),z=bell()*.19,off=.48+sign*(t-.5)*.74+.16*sin(phase+t*turn)+z;
+  const x=(w>h?t:off)*w,y=(w>h?off:t)*h;
+  const span=m*broad*(.42+random()*.68),k=pick(t,z);
+  for(let l=0;l<14;l++){
+   const b=bell(),v=bell(),p=x+span*b,q=y+span*(sign*.54*b+v*.34);
+   const r=span*(.14+.74*random()**2),ink=c[random()<.72?k:pick(t+.18*b,z+.11*v)];
+   const grad=g.createRadialGradient(p,q,0,p,q,r);
+   grad.addColorStop(0,ink+'ff');grad.addColorStop(.44,ink+'65');grad.addColorStop(1,ink+'00');
+   g.fillStyle=grad;g.globalAlpha=(near?.072:.117)*(.45+random());
+   g.fillRect(p-r,q-r,r*2,r*2)
   }
-  function project(p,t,out){
-    const surge=smooth((t-.21)/1.32);
-    space(p,t,xyz);
-    if(p.root){
-      const u=smooth((t-p.split)/.55);
-      if(u<1){
-        space(p.root,t,base);
-        for(let k=0;k<3;k++)xyz[k]=base[k]+(xyz[k]-base[k])*u
-      }
-    }
-    const [dx,dy,dz]=xyz;
-    const yaw=(jitter>.5?1:-1)*(.27*surge+.15*sin(t*1.82)*surge);
-    const pitch=.18*surge-.32*smooth((t-1.19)/2.37)+(id===4?.62*surge:0);
-    const right=cos(yaw)*dx+sin(yaw)*dz,back=cos(yaw)*dz-sin(yaw)*dx;
-    const up=dy*cos(pitch)-back*sin(pitch),z=dy*sin(pitch)+back*cos(pitch);
-    const dolly=.216*surge-.153*smooth((t-1.77)/2.97),distance=1-dolly-z/F;
-    const mag=1/max(.045,distance);
-    out[0]=focusX+(W*.5-focusX)*surge+right*mag;
-    out[1]=focusY+(H*.5-focusY)*surge+up*mag;
-    out[2]=mag;out[3]=distance;return out
-  }
-  const head=[0,0,0,0],tail=[0,0,0,0],units=[1,3,4,7,10,11];
-  const plume=document.createElement('canvas');plume.width=plume.height=256;
-  const c=plume.getContext('2d'),grad=c.createRadialGradient(128,128,0,128,128,128);
-  for(const [r,a] of [[0,'#ffffff'],[.08,'#f4fdffff'],[.33,'#bddffff2'],[.6,'#a39affb5'],[.84,'#a4acff45'],[1,'#8a94ff00']])grad.addColorStop(r,a);
-  c.fillStyle=grad;c.fillRect(0,0,256,256);
-  function light(x,y,r,op){
-   if(op<.001||r<=0)return;g.globalAlpha=sat(op);g.drawImage(plume,x-r,y-r,r*2,r*2)
-  }
-  // The original sparks remain the only emitters. Sample them in their own
-  // coordinate frame so that a raised or swinging talisman keeps its origin.
-  const facets=[[0,3,2],[1,0,3],[3,2,0],[4,2,0],[0,3,1],[1,0,4],[4,0,2],[2,3,4],[1,4,3],[2,4,0],[3,0,2],[0,1,3]][id];
-  const scoreInk=[[3,7,6],[3,11,2],[8,7,13],[10,6,7],[4,7,8],[9,13,11],[10,6,3],[8,6,10],[9,10,7],[6,10,13],[7,8,11],[11,2,3]][id];
-  const trace=[0,0,0,0];
-  function afterAir(t){
-    if(!wakes80.length||t<.16||t>4.7)return;
-    const warm=smooth((performance.now()-wakes80.start)/320);
-    for(let j=0;j<6;j++){
-     const q=ps[((j*167+73)*(mode+1))%count];
-     const age=t-.16-q.delay*.62-j*.033;
-     const a=.128*smooth(age/.99)*(1-smooth((age-1.68)/1.83))*warm;
-     if(a<.003)continue;
-     project(q,.32*t,trace);if(trace[3]<.26)continue;
-     const zoom=min(1.23,trace[2]),w=S*zoom*(.42+.12*(j%4)+.11*age);
-     g.save();g.translate(trace[0],trace[1]);g.rotate(q.a+q.phase*t*.13);g.globalAlpha=a;
-     g.drawImage(wakes80[facets[j%3]],-.69*w,-.37*w,1.38*w,.74*w);g.restore()
-    }
-  }
-  function numbers(t){
-   if(t<.14||t>4.65)return;
-   let opacity=smooth((t-.14)/.42)*(1-smooth((t-2.88)/1.68));
-   // Different depths and times of flight are inherited from the actual trails.
-   for(let i=0;i<72;i++){
-    const p=ps[(i*107+11)%ps.length],lag=.14+(i%4)*.131;
-    const age=t*(.49+.24*p.k)-lag;
-    if(age<.02)continue;
-    const [x,y,zoom,d]=project(p,age,trace);
-    if(d<.11||x< -33||x>W+33||y< -33||y>H+33)continue;
-    const m=max(abs(x/W-.5),abs(y/H-.5)),lift=smooth((m-.09)/.21);
-    const a=opacity*lift*smooth(age/.29)*smooth((d-.13)/.32)*(.48+.48*p.m);
-    if(a<.025)continue;
-    const size=min(35,(9+5*p.b)*(.76+lift*.33)*zoom**.8)*dpr;
-    glyph(g,(i+id)&1,x,y,size,a,scoreInk[i%3],.25*sin(p.a+age))
+  for(let l=0;l<(near?46:84);l++){
+   const b=bell(),v=bell(),p=x+span*b,q=y+span*(sign*.55*b+v*.39);
+   const i=random()<.48?k:Math.floor(random()*6),flash=random()**13;
+   const r=(.36+flash*1.22)*(near?1.24:1);
+   g.globalAlpha=.22+random()*.64;g.fillStyle=c[i];g.fillRect(p,q,r,r);
+   if(flash>.2){
+    g.globalAlpha=.36+flash*.43;
+    const s=r*(3.8+random()*3.1);g.drawImage(star[i],p-s,q-s,s*2,s*2)
    }
   }
-  // Shift the ignition along the local flight time for each score. The first
-  // firework deliberately uses its pre-nebula timing, exposure and palette.
-  function rhythm(p,t){
-   const d=t-peak;
-   switch(id){
-    case 0:return 1;
-    case 1:return .39+.21*cos(3*d+2*p.k);
-    case 2:return .35+.21*sin(3*d+p.a);
-    case 3:return .38+.29*p.j;
-    case 4:return .28+.11*cos(p.a+3*d);
-    case 5:return .22+.36*p.m;
-    case 6:return .37+.21*p.b;
-    case 7:return .43+.3*(.5+.5*cos(p.i%3*2.1+6*d));
-    case 8:return .39+.22*p.z;
-    case 9:return .27+.22*smooth(.5+p.sign*d);
-    case 10:return .29+.42*(.5+.5*cos(9*d+3*p.b));
-    default:return .53+.19*p.m
-   }
+ }
+ return a
+}
+function chroma(W,H,score){
+ const phase=score.i*.598+(score.jitter??.47)*T,seed=Math.floor(phase*9757433);
+ const far=cirrus(W,H,seed,false,score.tint),near=cirrus(W,H,seed+937771,true,score.tint);
+ return (g,t,light)=>{
+  if(light<.003)return;
+  g.save();g.globalCompositeOperation='screen';
+  g.translate(W*.5,H*.5);
+  for(let i=0;i<2;i++){
+   g.save();
+   const k=.5-t,z=1.19+t*(i?.76:.29);
+   g.translate(W*k*(i?.23:.091)*sin(phase+2*t),H*k*(i?.34:.083)*cos(phase+t));
+   g.rotate(k*(i?.21:-.093)*sin(phase));
+   g.globalAlpha=light*(i?.60:.84);
+   g.drawImage(i?near:far,-W*z/2,-H*z/2,W*z,H*z);g.restore()
   }
+  g.restore()
+ }
+}
 
-  return function draw(t){
-   if(t<0||t>5.8||reduced.matches)return;
-
-   const power=smooth((t-.18)/.97)*(1-smooth((t-peak+.11)/1.62));
-   const width=[1,.73,.74,.66,.59,.72,.61,.82,.77,.68,.92,.65][id];
-   const flash=smooth((t-peak+.46*width)/(.46*width))*(1-smooth((t-peak-.065*width)/(.94*width)));
-   g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
-
-   afterAir(t);
-   const haze=power*(1-.77*flash);
-   for(let i=0;i<ps.length;i++){
-    const p=ps[i],age=t-(p.split??p.delay);
-    if((age<0&&!p.main)||t>p.life)continue;
-    const [px,py,zoom,dist]=project(p,t,head);
-    if(px< -70||py< -70||px>W+70||py>H+70||dist<.075)continue;
-    const u=smooth(t/.69),awake=p.main?1:smooth(age/.31);
-    const focus=smooth((dist-.078)/.23);
-    const flick=.78+.22*sin(p.a+t*(2+6*p.k));
-    const alpha=awake*(1-smooth((t-p.life+1.46)/1.46))*p.strength*
-      ((1-u)+u*(.59+.51*zoom)*flick)*smooth((dist-.08)/.12);
-    if(alpha<.01)continue;
-    const size=dpr*min(11,((p.p.r||1)*(1-u)+p.size*u)*zoom**.89);
-    const near=zoom>1.57;
-    const col=p.ramp?p.ramp[Math.round(31*smooth((t-.06-.23*p.j)/.57))]:p.c;
-    if((near||p.long||p.main)&&t>.02){
-     // Fit a continuous arc to the same fragment at three instants. Limit the
-     // exposure of fast near particles before projection makes a long chord.
-     let span=min(p.root?age:t,p.lag*(.46+.28*power+.19*min(2,zoom)));
-     project(p,t-span,tail);
-     let dx=tail[0]-px,dy=tail[1]-py,L=hypot(dx,dy);
-     const limit=S*(.069+.105*p.j)*(p.long?1.13:.91);
-     if(L>limit){
-      span*=limit/L;project(p,t-span,tail);
-      dx=tail[0]-px;dy=tail[1]-py;L=hypot(dx,dy);
-     }
-     if(L>.75&&tail[3]>.115&&L<limit*1.65){
-      const settle=smooth((L-1)/21)*smooth((t-.08)/.56);
-      const breeze=settle*(.089+.175*p.m)*(p.j>.51?-1:1)*(.78+.22*sin(p.a+1.94*t));
-      const gravity=L*settle*(.029+.091*p.b);
-      project(p,t-span*.5,tail);
-      // The dispersed tip moves in the local crosswind, leaving the head tangent intact.
-      const ux=2*(tail[0]-px)-.5*dx,uy=2*(tail[1]-py)-.5*dy;
-      const ex=dx-breeze*dy,ey=dy+breeze*dx+gravity;
-      const A=ex-2*ux,B=ey-2*uy;
-      const N=L<7?2:near||L>33?7:4;
-      const opacity=sat(alpha)*focus*(.58+.25*power)*smooth(L/4.3);
-      let x=px,y=py;
-      g.strokeStyle=col;
-      for(let k=1;k<=N;k++){
-       const u=k/N,tick=(k-1)/N,lag=(k-.51)/N,fade=(1-lag)*(1-lag)*(1+.69*lag);
-       const tx=px+u*(2*ux+A*u),ty=py+u*(2*uy+B*u);
-       const hx=x+(ux+A*tick)/N,hy=y+(uy+B*tick)/N;
-       const a=opacity*fade;
-       // Haze widens while the core loses contrast. No bright pointed end.
-       const rad=min(5.1,.54+size*.87);
-       g.lineWidth=rad*(1-.38*lag+.71*lag*lag);
-       g.globalAlpha=a*.77;
-       g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(hx,hy,tx,ty);g.stroke();
-       if((near||p.long)&&L>7){
-        g.lineWidth=rad*(2.5+2.71*lag);
-        g.globalAlpha=a*.12;g.stroke();
-        if(near&&k%2===1)glow(tx,ty,size*(4.7+5*lag),col,a*.27);
-       }
-       x=tx;y=ty
-      }
-     }
-    }
-
-    const radius=3.1+size*(near?7.2:4.85);
-    if(p.i%3===0||near||p.star)glow(px,py,radius,col,alpha*.68);
-    if(near)glow(px,py,radius*2.37,col,alpha*(.13+.18*(1-focus)));
-    if(p.i%37===0&&haze>.01)glow(px,py,min(.44*S,11*radius),col,haze*.34);
-    if(p.digit&&zoom>.71&&zoom<3.35){
-     glyph(g,p.i&1,px,py,(5.9+3*p.j)*zoom,alpha*focus,units[p.i%6],.19*sin(p.a+t))
-    }else{
-     g.fillStyle=p.i%4?col:'#f5ffff';g.globalAlpha=sat(alpha*focus);
-     g.fillRect(px-size*.5,py-size*.5,size,size)
-    }
-    if(p.star&&size>.94){
-      g.save();g.translate(px,py);g.rotate(.13*axis);g.scale(1,.052);
-      glow(0,0,13*size,col,alpha*focus*.89);g.scale(.033,19);glow(0,0,10*size,'#ffffff',alpha*focus*.72);g.restore()
-    }
-   }
-   numbers(t);
-   // One continuous exposure expands out of this moving cloud. No separate screen layer.
-   if(power>.001){
-    // Every luminous volume follows one of the ejected fragments. No fixed flare.
-    for(let i=0;i<22;i++){
-      const q=ps[Math.floor(i*count/22)];
-      project(q,t,head);
-      const [px,py,zoom,dist]=head;
-      if(dist<.18||px<-D||px>W+D||py<-D||py>H+D)continue;
-      const coverage=.85+min(1.65,zoom)*.24;
-      light(px,py,D*(.06+.28*power+flash*2.3)*coverage,(.049*power+.245*flash)*min(1.25,zoom)*rhythm(q,t));
-    }
-   }
-   g.restore()
+const catalog=scores(1,1,.5,.5),key='atlas.starlight.81';
+let memory={};
+window.stellarMotion=(layer,mode)=>{
+ const prior=layer.replay81;
+ if(prior&&prior.mode===mode&&catalog[prior.i]?.id===prior.id&&Number.isFinite(prior.jitter)){
+  layer.dataset.coda=prior.id;return {...catalog[prior.i],...prior}
+ }
+ let deck=memory;
+ try{deck=JSON.parse(localStorage.getItem(key))||memory}catch{}
+ let bag=deck.bag;
+ if(!Array.isArray(bag)||!bag.length||bag.some(i=>!Number.isInteger(i)||!catalog[i])||new Set(bag).size!==bag.length)bag=catalog.map(s=>s.i);
+ const first=[0,14,18,9,28,2,33,23,36][mode];
+ let pool=bag.filter(i=>Math.floor(i/9)!==Math.floor(deck.last/9));
+ if(!pool.length)pool=bag;
+ const used=Array.isArray(deck.used)?deck.used:[];
+ const i=pool.includes(first)&&!used.includes(mode)?first:pool[Math.floor(Math.random()*pool.length)];
+ memory={bag:bag.filter(j=>j!==i),used:[...new Set(used.concat(mode))],last:i};
+ try{localStorage.setItem(key,JSON.stringify(memory))}catch{}
+ layer.dataset.coda=catalog[i].id;
+ const choice={mode,i,id:catalog[i].id,jitter:Math.random(),...accents(layer.wishTone81)};
+ if(layer.id==='finish'&&layer.isConnected&&history.state?.rite65){
+  try{history.replaceState({...history.state,sky81:choice},'')}catch{}
+ }
+ return {...catalog[i],...choice}
+};
+// Chroma is lifted in the halo only. Points keep the pale, ink-like core.
+function halo(c){
+ const rgb=c.slice(1).match(/../g).map(v=>parseInt(v,16)),hi=max(...rgb);
+ return '#'+rgb.map(n=>Math.round(max(25,hi-(hi-n)*3.1)).toString(16).padStart(2,'0')).join('')
+}
+function sprite(color,cloud){
+ const s=document.createElement('canvas'),r=cloud?112:24;
+ s.width=s.height=r*2;
+ const c=s.getContext('2d'),grad=c.createRadialGradient(r,r,0,r,r,r);
+ for(const [stop,a] of cloud?[[0,'df'],[.28,'9d'],[.59,'41'],[.85,'09'],[1,'00']]:[[0,'ff'],[.085,'ff'],[.19,'cb'],[.31,'5b'],[.52,'1c'],[.82,'04'],[1,'00']])grad.addColorStop(stop,(stop>.09||cloud?halo(color):color)+a);
+ c.fillStyle=grad;c.fillRect(0,0,r*2,r*2);return s
+}
+window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
+ const S=min(W,H),D=hypot(W,H),scale=min(1.65,max(.74,S/498));
+ const count=score.flight?(W<570?2260:3360):(W<570?1330:2120);
+ let state=~~(19909+(score.jitter??.47)*2147483647);
+ const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+ let sources=seeds.filter(v=>isFinite(v.x)&&isFinite(v.y));
+ if(!sources.length)sources=[{x:W*.5,y:H*.5}];
+ const mean=(prop,s)=>min(.8*s,max(.2*s,sources.reduce((u,v)=>u+v[prop],0)/sources.length));
+ const X=mean('x',W),Y=mean('y',H);
+ const {duration,path,palette,flight}=scores(W,H,X,Y)[score.i];
+ const dust=chroma(W,H,score);
+ const glints=['#ffa9c5','#ffdfb4','#b6efff','#ceabff','#90fde2'].map(c=>sprite(c,false));
+ const sprites=palette.map(c=>sprite(c,false)),mists=palette.map(c=>sprite(c,true));
+ const points=Array.from({length:count},(_,i)=>{
+  const v=sources[i<sources.length?Math.floor(i*sources.length/min(sources.length,count)):Math.floor(rand()*sources.length)];
+  return {i,u:i/count,a:rand(),b:rand(),c:rand(),d:rand(),e:rand(),f:rand(),j:rand(),x:v.x,y:v.y,
+   vx:max(-S,min(S,v.vx||0)),vy:max(-S,min(S,v.vy||0)),intensity:min(1,v.intensity||.68),bit:v.bit??(i&1)}
+ });
+ const o={},tail={},color=['#b5dbf6','#eed6ef','#b5e2e6','#f9ddb7'];
+ const sample=(p,t,r)=>{
+  r.a=r.s=r.depth=1;r.trail=0;r.c=p.i%4;
+  path(p,t,r);
+  if(t<.29){
+   const u=smooth((t-.054*p.f)/(.157+.055*p.e)),momentum=.32*(1-exp(-t*duration*3.12));
+   r.x=mix(p.x+p.vx*momentum,r.x,u);r.y=mix(p.y+p.vy*momentum,r.y,u);
+   r.a=mix(p.intensity*.64,r.a,u);r.s=mix(.68,r.s,u)
   }
  };
+ // The original stars keep coasting during the crest. Several diffuse planes
+ // light the edges in turn. There is no additive white overlay.
+ function draw(elapsed){
+  if(elapsed<0||elapsed>=duration)return;
+  const u=sat(elapsed/duration),t=u+.119*sin(T*u);
+  const lift=smooth(u/.045),fade=1-smooth((u-.78)/.22);
+  const crest=smooth((u-.205)/.245)*(1-smooth((u-.52)/.34));
+  const wash=lift*fade*(.13+.87*crest);
+  g.save();g.globalCompositeOperation='source-over';
+  const k=score.i*2.39;
+  dust(g,t,fade*smooth((u-.02)/.27)*(.45+.55*crest));
+  // A trail of coloured air stays near the original mark as the leading
+  // lights travel away. Its direction follows the first moving points.
+  for(let j=0;j<14;j++){
+   sample(points[(j*127+5)%count],t,o);
+   const r=S*(.27+.19*points[j].e);
+   g.globalAlpha=sat(o.a)*lift*fade*(.039+.032*crest);
+   g.drawImage(mists[o.c&3],o.x-r,o.y-r,2*r,2*r)
+  }
+  for(let j=0;j<7;j++){
+   const th=j*2.4+k+t*(1.13+j*.107);
+   const cx=W*(.5+.448*cos(th)),cy=H*(.5+.427*sin(th*1.05)),r=D*(.48+.088*cos(th*2));
+   g.globalAlpha=wash*(.217+.071*cos(th));
+   g.drawImage(mists[j%4],cx-r,cy-r,2*r,2*r)
+  }
+  if(flight){
+   // Central planes of fog and near swirling wisps move at different rates
+   // from the stars. Project the constituent grains, never a stock sky plate.
+   const thick=score.id==='dust-corridor'||score.id==='quiet-arrival';
+   for(let i=0;i<174;i++){
+    const p=points[i*11];sample(p,t,o);
+    if(o.a<.1||o.x<-S||o.y<-S||o.x>W+S||o.y>H+S)continue;
+    const r=S*(.053+.227*p.e)*o.depth;
+    g.globalAlpha=lift*fade*sat(o.a)*(thick?.122:.073);
+    g.drawImage(mists[o.c&3],o.x-r,o.y-r,r*2,r*2)
+   }
+  }
+  for(let n=0;n<points.length;n++){
+   const p=points[n];sample(p,t,o);
+   const secret=score.heart&&n>=9&&n<27&&u>.34&&u<.679&&mote(p,u,o,W,H,k);
+   const x=o.x,y=o.y,i=o.c&3,depth=o.depth;
+   const tw=.91+.089*sin(4.2*elapsed+p.j*11+p.b*elapsed);
+   const a=lift*fade*sat(o.a*1.15)*tw;
+   if(a<.012||x<-46||y<-46||x>W+46||y>H+46)continue;
+   const size=scale*o.s*depth*(.81+p.d*.41);
+   const r=max(1.18,size*(2.96+4.22*p.e**5));
+   if((!flight||p.j>.61||size>1.56)&&o.trail>.0005&&t>.026&&a>.073){
+    const count=o.trail>.027?9:5;
+    const length=min(t,o.trail)*smooth(t/.12);
+    let bx=x,by=y;
+    g.strokeStyle=palette[i];g.lineCap='round';
+    for(let j=1;j<=count;j++){
+     const l=j/count;sample(p,t-l*length,tail);
+     if(abs(bx-tail.x)+abs(by-tail.y)>D*.069)break;
+     g.globalAlpha=a*(1-l*.97)**1.76*.69;
+     g.lineWidth=max(.21,size*(1.23-l)*.77);
+     g.beginPath();g.moveTo(bx,by);g.lineTo(tail.x,tail.y);g.stroke();
+     bx=tail.x;by=tail.y
+    }
+   }
+   if(p.f>.913){
+    const h=r*(3.1+3*p.c);
+    g.globalAlpha=a*(.151+.201*crest);
+    g.drawImage(mists[i],x-h,y-h,2*h,2*h)
+   }
+   if(n%51===3&&t<.75&&depth>.8){
+    const pt=max(6,min(15,7.6*size));
+    g.font=pt+'px Menlo,monospace';g.fillStyle=color[i];
+    g.globalAlpha=a*.83*(1-smooth((t-.62)/.13));g.fillText(p.bit?'1':'0',x-pt*.3,y+pt*.32)
+   }
+   g.globalAlpha=a;
+   const gem=secret?glints[n%2]:p.j<.17?glints[n%5]:
+    p.j<.31&&score.tint==='ice'?glints[2+(n%2)*2]:
+    p.j<.31&&score.tint==='pearl'?glints[n%2]:sprites[i];
+   g.drawImage(gem,x-r,y-r,2*r,2*r)
+  }
+  g.restore()
+ }
+ draw.duration=duration;
+ return draw
+};
 })();

@@ -48,13 +48,13 @@ const sourceRow72=()=>st.via==='write'?(st.resume72||suggest(st.row,st.typed)):r
 function navTo(view,data={},replace=false){
  if(!['gallery','action'].includes(view)||typeof data.row==='number')delete st.resume72;
 
- if(view!=='action'){st.alts72={};st.prep=false;st.proof=0}Object.assign(st,data,{view});const state={w61:true,jp72:ja,depth:(history.state?.depth||0)+(replace?0:1),view,group:st.group,row:st.row,k:st.k,method:st.method,prep:st.prep,proof:st.proof,impression:st.impression,alts72:st.alts72,via:st.via,phrase:st.phrase};
+ if(view!=='action'){st.alts72={};st.prep=false;st.proof=0}Object.assign(st,data,{view});const state={w61:true,jp72:ja,depth:(history.state?.depth||0)+(replace?0:1),view,group:st.group,row:st.row,k:st.k,method:st.method,prep:st.prep,proof:st.proof,impression:st.impression,alts72:st.alts72,via:st.via,hint81:st.hint81,phrase:st.phrase};
  if(st.via==='write'&&['gallery','action'].includes(view))state.resume72=sourceRow72();
  history[replace?'replaceState':'pushState'](state,'');render()
 }
 function rewind(){if(st.view==='start')return;history.back()}
 function remember(){history.replaceState({...history.state,alts72:st.alts72,k:st.k,method:st.method},'')}
-function chooseRow(x,via){navTo('gallery',{group:rows[x].group,row:x,k:0,via})}
+function chooseRow(x,via){navTo('gallery',{group:rows[x].group,row:x,k:0,via,hint81:window.wishTone81(x,via==='write'?st.typed:'')})}
 const cache=new Map();
 async function ink(n){
  if(cache.has(n))return cache.get(n);
@@ -367,18 +367,20 @@ function finish(reopen=false){
  ['愿彼此无恙，早日相聚。','お互い元気で、近いうちにまた会えますように。'],
  ['愿苦痛渐消，日子安稳。','痛みが少しずつ和らぎ、穏やかな日々が戻りますように。'],
  ['愿故人安息，生者心安。','故人が安らかに眠り、残された人の心も穏やかになりますように。']]);
- const phrase=previous===st.row?endings.length+Math.floor(Math.random()*general.length):st.row;
+ const phrase=reopen&&Number.isInteger(history.state?.phrase)?history.state.phrase:previous===st.row?endings.length+Math.floor(Math.random()*general.length):st.row;
  previous=phrase;st.phrase=phrase;const line=tr([...endings,...general][phrase]);
  const src=document.querySelector('[aria-pressed=true].plate canvas');if(!src||stopFx)return;
  const r=src.getBoundingClientRect();document.body.classList.add('acting');
  let layer=document.createElement('div');layer.id='finish';if(st.method===2&&!reduced())layer.classList.add('worn');layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',t('心愿','願い'));layer.innerHTML='<canvas></canvas>'+btn('skip',t('跳过','スキップ'))+'<div id="blessing" hidden><p></p><h2></h2><div>'+btn('again',t('换种方式','別の方法を試す'),'pill')+btn('new',t('再许一愿','別の願いを込める'),'pill')+'</div></div>';
+ layer.wishTone81=st.hint81||window.wishTone81(st.row);
+ if(reopen)layer.replay81=history.state?.sky81;
  document.body.append(layer);movement65.stage();words.closest('main').inert=true;document.querySelector('header').inert=true;
  let skip=layer.querySelector('button');skip.focus({preventScroll:true});let revealed=false;
  const reveal=()=>{if(!layer.isConnected||revealed)return;revealed=true;skip.hidden=true;layer.style.removeProperty('--peak');
  const msg=el('blessing');msg.hidden=false;msg.querySelector('p').textContent=st.via==='write'&&st.typed||tr(row().label);msg.querySelector('h2').textContent=line;msg.querySelector('h2').tabIndex=-1;msg.querySelector('h2').focus({preventScroll:true})};
  if(!reduced())window.warmTrails80?.();
  const scene=window.riteScenes[st.method];
- if(!reopen){history.pushState({...history.state,rite65:true,depth:1+(history.state?.depth||0)},'')}
+ if(!reopen){history.pushState({...history.state,rite65:true,phrase,sky81:null,depth:1+(history.state?.depth||0)},'')}
  const release=scene?window.riteStart(layer,src,r,st.method,tr(methods[st.method]),ja,reduced(),reveal):
   window.wishShow(layer.querySelector('canvas'),src,r,st.method,reveal,reduced());
  stopFx=release;
