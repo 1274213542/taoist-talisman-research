@@ -261,68 +261,60 @@ function routes71(src){
  }
  // Site motion, not a reconstruction of a ritual implement. Draw the matrix and impression independently.
  function setSeal73(g,t,mark,impression){
-   const {x,y,side:w,h}=mark;
-   const u=cl((t-5.52)/.245),drop=u*u*u,hit=5.765,dt=t-hit;
-   const bring=phase(t,4.80,5.47),out=phase(t,6.14,6.93);
-   const height=(1-bring)*.94+(1-drop)*.29+out*.94;
-   const contact=phase(t,hit-.012,hit+.087),press=phase(t,hit-.016,hit+.293);
-   const recoil=dt<0?0:Math.exp(-dt*11)*sin(dt*48);
-   const shift=height+.03*recoil;
-   if(press>0)stamp(g,mark,impression.pressing(press));
-   if(t>=6.93)return;
-   const opacity=phase(t,4.79,5.21)*(1-phase(t,6.50,6.91));
-   g.save();g.globalAlpha=opacity;
-   g.translate(x,y);g.rotate(-.021);
-   const grad=g.createRadialGradient(w*.07,0,w*.19,w*.07,0,w*(.84+height*.34));
-   grad.addColorStop(0,'rgba(6,3,7,.84)');grad.addColorStop(1,'rgba(6,3,7,0)');
-   g.fillStyle=grad;g.fillRect(-w*1.4,-w*1.4,w*2.8,w*2.8);
-   // Short displacement along the surface normal, with a slight turn as the stone is lifted.
-   const dx=(1-bring)*.38+out*.37;
-   g.translate(w*dx,-w*shift*.96);
-   g.rotate(.21*(1-bring)+out*.15-.014*recoil);
-   const sc=1+height*.33+.032*recoil;
-   g.scale(w*sc,w*sc);g.lineWidth=.004;
-   const a=h/w,lean=.084+height*.118;
-   const path=(p,fill,edge)=>{
-     g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();
-     if(fill){g.fillStyle=fill;g.fill()}if(edge){g.strokeStyle=edge;g.stroke()}
-   };
-   const point=(x,y,z)=>[x+z*lean,y-z*(.38+.12*height)+x*.017*height];
-   function stone(u,v,b,z,top,front,side,edge){
-    const face=d=>[point(-u,-v,d),point(u,-v,d),point(u,v,d),point(-u,v,d)];
-    let p=face(b),q=face(z);
-    path([p[0],p[3],q[3],q[0]],side,edge);
-    path([p[3],p[2],q[2],q[3]],front,edge);
-    path(q,top,edge)
+   const {x,y,side:w,h}=mark, dt=t-5.77;
+   // The underside and imprint share one plane. Only the stone leaves the plane.
+   if(dt>=0)stamp(g,mark,dt>.29?impression.mask:impression.pressing(phase(dt,-.02,.27)));
+   if(t<4.85||t>6.96)return;
+   const enter=phase(t,4.85,5.39), fall=cl((t-5.48)/.29), lift=phase(t,6.19,6.96);
+   const z=(1-enter)*1.06+.44*(1-fall*fall*fall)+lift*lift*1.33+.36*lift;
+   const opacity=phase(t,4.85,5.12)*(1-phase(t,6.42,6.91));
+   const p=phase(dt,0,.065)*(1-phase(dt,.18,.45));
+   // Cast shadow contracts onto the matrix before pressure is applied.
+   g.save();g.translate(x,y);g.rotate(-.021);
+   g.save();g.translate(-w*z*.11,h*z*.12);
+   g.globalAlpha=.72*opacity/(1+z*3.3);
+   g.fillStyle='#060609';g.shadowBlur=min(38,w*(.025+.36*z));g.shadowColor='#03040a';
+   g.fillRect(-w*.515,-h*.515,w*1.03,h*1.03);g.restore();
+   if(dt>0&&dt<.56){
+     g.save();g.globalCompositeOperation='lighter';
+     for(let i=0;i<62;i++){
+       const u=sin(173.6*i+8.9),v=cos(i*3.13+.1),r=1-Math.exp(-dt*(4+u*1.5));
+       const a=(i%2?.5*v:u*.48),b=i%2?u*.48:v*.5;
+       const ox=i%2?Math.sign(a)*.5:a,oy=i%2?b:Math.sign(b)*.5;
+       g.globalAlpha=cl(.7-dt*1.38)*(.6+.37*u);
+       g.fillStyle=i%4?'#bc422b':'#ecac81';const d=max(.6,w*(.003+.003*u));
+       g.fillRect(ox*w*(1+r*(.18+.33*abs(u))),oy*h*(1+r*(.14+.31*abs(u)))+dt*dt*12,d,d)
+     }g.restore()
    }
-   // A dark cut-stone handle, shaded in the same light as the edge of the die.
-   const wash=(x,y,X,Y,stops)=>{
-     const gradient=g.createLinearGradient(x,y,X,Y);
-     stops.forEach(([k,c])=>gradient.addColorStop(k,c));return gradient
-   };
-   const stoneTop=wash(-.52,-.41,.41,.52,[[0,'#3f565c'],[.28,'#1d313a'],[.58,'#253740'],[1,'#151e28']]);
-   const lip=wash(-.4,0,.47,.16,[[0,'#495766'],[.31,'#222f39'],[.78,'#152029'],[1,'#3a4852']]);
-   // Real images of the type remain visible only on the deposited ink and the carved face.
-   stone(.503,a*.503,0,.041,'#542e2b',contact?'#dd5a42':'#bb3c2b','#94251e','#ed8d7390');
-   stone(.516,a*.514,.041,.195,'#24313b','#23303a','#131e27','#92a6af87');
-   stone(.509,a*.509,.195,.225,'#15212b','#514034','#39302c','#a583645e');
-   stone(.483,a*.482,.225,.285,stoneTop,lip,'#1c2b35','#a9bebd91');
-   g.save();g.translate(.285*lean,-.285*(.38+.12*height));
-   g.globalAlpha=opacity*.15;g.drawImage(impression.mask,-.444,-a*.444,.888,.888*a);g.restore();
-   // Raised bridge grip. The concave opening follows the movement of the block.
-   const base=point(0,0,.285);g.translate(...base);g.rotate(-.042);
-   g.shadowColor='#000b';g.shadowBlur=w*.036;g.shadowOffsetX=-w*.046;g.shadowOffsetY=w*.09;
-   g.fillStyle='#1b252e';g.beginPath();g.roundRect(-.332,-.097,.664,.215,.047);g.fill();g.shadowColor='transparent';
-   const satin=wash(-.29,-.26,.32,.08,[[0,'#779496'],[.22,'#465e66'],[.48,'#2d424d'],[.81,'#1d303a'],[1,'#536568']]);
-   const bezel=(tx,ty,col,ed)=>{
-     g.save();g.translate(tx,ty);g.beginPath();
-     g.moveTo(-.304,.059);g.lineTo(-.304,-.03);
-     g.bezierCurveTo(-.304,-.33,.304,-.33,.304,-.03);
-     g.lineTo(.304,.059);g.lineTo(.194,.059);g.lineTo(.194,-.01);
-     g.bezierCurveTo(.194,-.187,-.194,-.187,-.194,-.01);g.lineTo(-.194,.059);g.closePath();
-     g.fillStyle=col;g.fill();g.strokeStyle=ed;g.stroke();g.restore()
-   };
-   for(let i=10;i>=0;i--)bezel(i*.0035,-i*.008,i===0?satin:'#253640',i===0?'#9aada9':i===10?'#91a5a5':'#344a52');
+   g.globalAlpha=opacity;
+   g.translate(w*(.44*z+.26*lift),-h*(1.21*z+.45*lift));
+   g.rotate(-.17*z+.31*lift);g.scale(1+.17*z,1+.17*z);
+   const ex=.092+.14*z,ey=-.255-.23*z+.051*p;
+   function face74(x0,y0,x1,y1,z0,z1,top,left,front){
+     const a=x0*w+ex*w*z0,b=y0*h+ey*h*z0,c=x1*w+ex*w*z0,d=y1*h+ey*h*z0,
+       dx=ex*w*(z1-z0),dy=ey*h*(z1-z0);
+     function poly(color,pts){
+       g.fillStyle=color;g.beginPath();g.moveTo(pts[0],pts[1]);
+       for(let n=2;n<pts.length;n+=2)g.lineTo(pts[n],pts[n+1]);g.closePath();g.fill()
+     }
+     poly(left,[a,b,a+dx,b+dy,a+dx,d+dy,a,d]);
+     poly(front,[a,d,c,d,c+dx,d+dy,a+dx,d+dy]);
+     if(top){
+       const tint=g.createLinearGradient(a+dx,b+dy,c+dx,d+dy);
+       tint.addColorStop(0,top[0]);tint.addColorStop(.53,top[1]);tint.addColorStop(1,top[2]);
+       g.fillStyle=tint;g.fillRect(a+dx,b+dy,c-a,d-b);
+       g.strokeStyle='#e6b99a69';g.lineWidth=max(.6,w*.004);
+       g.strokeRect(a+dx,b+dy,c-a,d-b)
+     }
+   }
+   // Matte cut stone. A short recessed step separates the die from its grip.
+   face74(-.51,-.51,.51,.51,0,.087,null,'#cf6451','#983628');
+   face74(-.508,-.508,.508,.508,.087,.59,['#61473e','#3e302f','#282227'],'#795248','#251d20');
+   face74(-.46,-.46,.46,.46,.59,.7,['#755143','#553c35','#382d2e'],'#93634e','#302426');
+   face74(-.372,-.372,.372,.372,.7,.78,['#332528','#2c2124','#221d1e'],'#583c35','#1b161b');
+   face74(-.336,-.336,.336,.336,.78,1.76,['#815a48','#604237','#402d2b'],'#845a49','#3b2a29');
+   face74(-.329,-.329,.329,.329,1.76,1.85,['#986c56','#735041','#523831'],'#ba8265','#5a3e33');
+   g.globalAlpha=opacity*.37;g.drawImage(impression.mask,(ex*1.85-.259)*w,(ey*1.85-.259)*h,.518*w,.518*h);
    g.restore()
  }
 
@@ -340,7 +332,7 @@ function routes71(src){
   const wrap=document.createElement('div'),cv=layer(1,1),g=cv.getContext('2d');
   wrap.id='auto70';wrap.lang=ja?'ja':'zh-Hans';wrap.setAttribute('role','group');
   wrap.setAttribute('aria-label',ja?'符ができるまで':'制符');
-  const skip=document.createElement('button');skip.type='button';skip.textContent=ja?'スキップ':'略过';
+  const skip=document.createElement('button');skip.type='button';skip.textContent=ja?'スキップ':'跳过';
   const caption=document.createElement('div'),title=document.createElement('strong'),info=document.createElement('span');
   caption.setAttribute('role','status');caption.setAttribute('aria-atomic','true');caption.append(title,info);
   cv.setAttribute('aria-hidden','true');wrap.append(cv,caption,skip);document.body.append(wrap);
@@ -396,8 +388,9 @@ function routes71(src){
     const close=phase(t,4.65,5.6)*(1-phase(t,7.35,8.46)),impact=phase(t,5.57,5.76);
     const focus=min(H*.314,W*(W>=830||H<=510&&W>H?.326:.533),269);
     const target=focus/max(a.side,.0001);
-    const zoom=mix(1,min(5.4,target),close);
-    const ax=mix(a.x,big.x,close),ay=mix(a.y,big.y,close);
+    const dt74=t-5.77,pressure74=dt74<0?0:Math.exp(-dt74*10)*sin(dt74*29);
+    const zoom=mix(1,min(5.4,target),close)*(1-.078*pressure74);
+    const ax=mix(a.x,big.x,close),ay=mix(a.y,big.y,close)+focus*.067*pressure74;
     const air=phase(t,.0,.68)*(1-phase(t,7.52,8.86));
     g.clearRect(0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=1;
     // A single exposure pull leaves the surrounding starfield in the same place.
@@ -412,7 +405,7 @@ function routes71(src){
       path.draw(g,elapsed,l,top,r,t)
     }else{
       const cx=ax+(l-a.x)*zoom,cy=ay+(top-a.y)*zoom;
-      g.globalAlpha=1-.74*close;
+      g.globalAlpha=1-.58*close;
       g.drawImage(red,cx,cy,r.w*zoom,r.h*zoom);
       if(close>.001){
        // Keep magnified ink off the caption and fade the edges of the close-up.

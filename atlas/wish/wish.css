@@ -64,7 +64,15 @@ body[data-mode=action] #caption h2{font-size:18px}
 body.acting{overflow:hidden}body.acting :is(header,main){visibility:hidden;opacity:0}
 #finish{position:fixed;inset:0;z-index:90;display:grid;align-items:center;justify-items:center;text-align:center;background:radial-gradient(ellipse,#04122533,#02091c63);color:white}
 #finish canvas{position:absolute;inset:0;pointer-events:none}
-#finish>button{position:absolute;right:var(--pad);top:18px;color:var(--sub);min-width:48px;font-size:14px}
+/* One viewport anchor for making, playback and post-gesture release. */
+:root{--sceneTop74:calc(env(safe-area-inset-top,0px) + clamp(4px,1.25svh,18px));--scenePad74:var(--pad)}
+@media(max-width:820px),(max-height:510px){:root{--scenePad74:clamp(10px,3.6vw,25px)}}
+#auto70>button,#finish>button{position:absolute;z-index:4;pointer-events:auto;top:var(--sceneTop74);right:max(var(--scenePad74),env(safe-area-inset-right,0px));width:max(72px,5em);height:44px;min-height:44px;white-space:nowrap;font-size:14px;font-weight:350;letter-spacing:.035em;line-height:1.45;color:#ecf2f8e5;text-shadow:0 1px 8px #06112788}
+#auto70>button:is(:hover,:focus-visible),#finish>button:is(:hover,:focus-visible){color:#fff}
+#finish.ritual>[data-cmd=again]{left:max(var(--scenePad74),env(safe-area-inset-left,0px));right:auto}
+/* The stage occupies the toolbar's slot. Keep the return path available. */
+body[data-inking] #site72 #toolbar72{visibility:hidden;pointer-events:none}
+body[data-inking] #site72{min-height:calc(44px + env(safe-area-inset-top,0px))}
 #blessing{position:relative;width:min(94vw,850px);animation:glimpse 1.8s both;max-height:90svh;overflow:auto;padding:28px 10px}
 #blessing p{max-width:29em;max-height:22svh;overflow:auto;opacity:.82;line-height:1.8;text-wrap:balance;letter-spacing:.06em;margin:0 auto 20px}
 #blessing h2{outline:0;font-size:clamp(25px,3.6vw,52px);line-height:1.65;letter-spacing:.06em;margin:0 auto;text-shadow:0 0 24px #afedff70;animation:glimpse 2.35s both}
@@ -120,14 +128,11 @@ html:lang(ja) .browseTop h1{font-size:clamp(15px,4vw,22px)}
 #finish.ritual canvas:first-child{pointer-events:auto;cursor:grab;outline:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #finish.ritual canvas:first-child:focus-visible{outline:1px solid #ddf8ff4a;outline-offset:-6px}
 #finish.ritual.fulfilled canvas:first-child{pointer-events:none;cursor:default}
-#finish.ritual>button{z-index:3;top:max(11px,env(safe-area-inset-top));font-weight:340}
-#finish.ritual>[data-cmd=again]{left:var(--pad);right:auto}
 #finish .endSky,#finish.ritual canvas{width:100%;height:100%}
 .riteTitle,.riteHint{z-index:2;position:absolute;left:0;right:0;pointer-events:none;margin:0 auto;font-weight:330;letter-spacing:.09em;color:#f2feff;transition:opacity .42s}
-.riteTitle{top:max(11px,env(safe-area-inset-top));height:44px;line-height:44px;font-size:17px}
+.riteTitle{top:var(--sceneTop74);height:44px;line-height:44px;font-size:17px}
 .riteHint{bottom:max(6.1svh,env(safe-area-inset-bottom),18px);font-size:clamp(14px,1.14vw,18px);max-width:97vw;letter-spacing:.046em;text-shadow:0 2px 13px #001726}
 .fulfilled :is(.riteTitle,.riteHint){opacity:0}
-#finish>button{z-index:4}
 #pager{gap:12px}
 #count{display:flex;gap:8px;align-items:center;height:20px}
 #count i{width:4px;height:4px;border-radius:8px;background:#e1eeff66;transition:transform .32s,width .37s,background .37s}
@@ -160,13 +165,13 @@ body[data-mode=gallery] .revise{margin:4px 0 0}
  .riteHint{bottom:3svh}
 }
 @media(max-height:510px) and (orientation:landscape){
- body[data-mode=gallery] main,body[data-mode=action] main{min-height:calc(100svh - 43px);padding-bottom:3px}
+ body[data-mode=gallery] main,body[data-mode=action] main{min-height:calc(100svh - 44px);padding-bottom:3px}
  body[data-mode=gallery] #words{display:grid;gap:0 2%;grid-template-rows:42px 1fr auto auto auto}
  body[data-mode=gallery] #rail{height:53svh;margin:0}
  body[data-mode=gallery] #caption{grid-row:2;grid-column:2}
  body[data-mode=gallery] .commit{margin-top:3px}
- .riteTitle,.riteHint{font-size:13px}.riteTitle{top:0;height:32px;line-height:32px}
- .riteHint{bottom:2.2svh}#finish.ritual>button{top:0}
+ .riteTitle,.riteHint{font-size:13px}
+ .riteHint{bottom:2.2svh}
 }
 #how65{display:flex;align-items:center;gap:12px;max-width:min(430px,95%);min-height:54px;margin:8px auto 10px;font-size:14px;color:#deebf1;text-wrap:pretty;letter-spacing:.015em;font-weight:350;text-align:left;line-height:1.66}
 #how65 svg{opacity:.86;stroke-width:1.2}
@@ -196,7 +201,7 @@ body[data-mode=action] [data-cmd=send]{margin-top:11px}
 @media(max-width:370px) and (orientation:portrait){#how65{min-height:57px}body[data-mode=action] .tip{min-height:20px}}
 @media(min-width:1000px){#how65{font-size:15px;line-height:1.7;max-width:448px}body[data-mode=action] .tip{font-size:14px}}
 #how65 span{text-wrap:balance}
-#finish.fulfilled .riteSkip{color:#f2f9fc;text-shadow:0 1px 10px #031027}
+
 
 /* One reading position. Keep the plate and the primary action still. */
 body[data-mode=action] #how65{display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center;gap:4px;max-width:38em;width:100%;margin:8px auto 6px;min-height:76px;color:#eef8ff;line-height:1.58;font-weight:340}
@@ -309,7 +314,6 @@ body[data-inking=yes] #words,body[data-inking=release] #rail{visibility:hidden}
 body[data-inking] main{pointer-events:none}
 #auto70{position:fixed;inset:0;pointer-events:none;z-index:61;text-align:center}
 #auto70 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#auto70 button{pointer-events:auto;position:absolute;right:var(--pad);bottom:max(12px,env(safe-area-inset-bottom));font-size:13px;min-height:44px;min-width:56px;color:#d7e5ec;font-weight:330;letter-spacing:.05em}
 #auto70>div{position:absolute;top:74%;left:50%;transform:translateX(-50%);width:min(85%,428px);line-height:1.6;text-wrap:balance}
 #auto70 strong{display:block;font-size:clamp(16px,2.25vh,22px);letter-spacing:.19em;font-weight:330;margin-bottom:7px;color:#fae5d9}
 #auto70 span{display:block;font-weight:330;font-size:clamp(13px,1.6vh,15px);letter-spacing:.028em;color:#d4dfe5}
@@ -320,7 +324,7 @@ body[data-inking] main{pointer-events:none}
  #auto70 strong{margin-bottom:3px;font-size:15px}
  #auto70 span{font-size:12px}
 }
-@media(max-height:600px) and (orientation:portrait){#auto70>div{top:72%}#auto70 button{bottom:3px}}
+@media(max-height:600px) and (orientation:portrait){#auto70>div{top:72%}}
 
 
 #auto70 strong{letter-spacing:.16em;font-size:19px}
@@ -386,4 +390,5 @@ body[data-mode=gallery] #pager:not(.solo72) #siblings72{position:absolute;left:c
 
   #rail .source73{display:block;writing-mode:vertical-rl;margin:auto;max-height:85%;font-family:"Songti SC","Yu Mincho",serif;letter-spacing:.13em;font-size:clamp(16px,3.3vmin,26px);line-height:1.7;color:#d6e8e7;pointer-events:none}
   #rail .plate:has(.source73){cursor:pointer}
-  
+
+#words h1[tabindex="-1"]:focus{outline:none}

@@ -371,7 +371,7 @@ function finish(reopen=false){
  previous=phrase;st.phrase=phrase;const line=tr([...endings,...general][phrase]);
  const src=document.querySelector('[aria-pressed=true].plate canvas');if(!src||stopFx)return;
  const r=src.getBoundingClientRect();document.body.classList.add('acting');
- let layer=document.createElement('div');layer.id='finish';if(st.method===2&&!reduced())layer.classList.add('worn');layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',t('心愿','願い'));layer.innerHTML='<canvas></canvas>'+btn('skip',t('略过','スキップ'))+'<div id="blessing" hidden><p></p><h2></h2><div>'+btn('again',t('换种方式','別の方法を試す'),'pill')+btn('new',t('再许一愿','別の願いを込める'),'pill')+'</div></div>';
+ let layer=document.createElement('div');layer.id='finish';if(st.method===2&&!reduced())layer.classList.add('worn');layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',t('心愿','願い'));layer.innerHTML='<canvas></canvas>'+btn('skip',t('跳过','スキップ'))+'<div id="blessing" hidden><p></p><h2></h2><div>'+btn('again',t('换种方式','別の方法を試す'),'pill')+btn('new',t('再许一愿','別の願いを込める'),'pill')+'</div></div>';
  document.body.append(layer);movement65.stage();words.closest('main').inert=true;document.querySelector('header').inert=true;
  let skip=layer.querySelector('button');skip.focus({preventScroll:true});let revealed=false;
  const reveal=()=>{if(!layer.isConnected||revealed)return;revealed=true;skip.hidden=true;layer.style.removeProperty('--peak');
@@ -382,6 +382,14 @@ function finish(reopen=false){
   window.wishShow(layer.querySelector('canvas'),src,r,st.method,reveal,reduced());
  stopFx=release;
  if(!scene)skip.onclick=()=>{stopFx?.();layer.classList.remove('worn');reveal()}
+ if(!scene)layer.addEventListener('keydown',e=>{
+   if(e.key!=='Tab')return;
+   const items=Array.from(layer.querySelectorAll('button')).filter(b=>!b.hidden&&b.getClientRects().length&&!b.disabled);
+   const pos=items.indexOf(document.activeElement);
+   if(items.length&&(pos<0||(e.shiftKey?pos===0:pos===items.length-1))){
+     e.preventDefault();items[e.shiftKey?items.length-1:0].focus({preventScroll:true})
+   }
+ })
 }
 function clear(){if(stopFx){movement65.leave();stopFx();stopFx=null}el('finish')?.remove();document.body.classList.remove('acting');words.closest('main').inert=false;document.querySelector('header').inert=false}
 let cancel70=null;
@@ -433,6 +441,16 @@ function positionSource69(e,reset=true){
 }
 document.addEventListener('toggle',e=>positionSource69(e),true);
 window.addEventListener('resize',()=>requestAnimationFrame(()=>positionSource69({target:el('source')},false)));
+// The first tap outside a source closes it without selecting an item underneath.
+function outsideSource74(e){
+ const popup=el('source');
+ if(!popup?.open||!e.target.closest('#words')||popup.contains(e.target))return;
+ if(e.type!=='click'){e.stopPropagation();return}
+ e.preventDefault();e.stopPropagation();
+ popup.open=false;popup.querySelector('summary')?.focus({preventScroll:true})
+}
+document.addEventListener('pointerdown',outsideSource74,true);
+document.addEventListener('click',outsideSource74,true);
 document.addEventListener('click',e=>{let b=e.target.closest('[data-cmd]');if(b)cmd(b.dataset.cmd);
  if(el('source')&&!e.target.closest('details,#lang'))el('source').open=false
 });
