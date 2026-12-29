@@ -7,14 +7,22 @@ const m={"並":"并","來":"来","俱":"具","個":"个","倫":"伦","側":"侧"
 const norm=s=>Array.from(String(s||'').normalize('NFKC').toLowerCase(),x=>m[x]||x).join('').replace(/[　\s·《》「」]/g,'');
 const match=(hay,q)=>q.trim().split(/\s+/).every(w=>hay.includes(norm(w))),shelf=r=>books[r.b][0],sv=r=>shelf(r)+'　'+r.j,src=(v,p)=>'https://homeinmists.ilotus.org/docs/S'+String(v).padStart(2,'0')+'.pdf#page='+p;
 const where=(v,p)=>t('《道藏》第 '+v+' 册　'+p+' 页','『道蔵』第'+v+'冊　'+p+'頁'),path=()=>new URLSearchParams(location.hash.slice(1)),href=o=>'#'+new URLSearchParams(o);
-const target=(r,i=0)=>href({plate:r.id,part:i+1}), full=(v,p)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+src(v,p)+'">'+where(v,p)+' ↗</a>';
-const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap(u=>[u[1],u[2],u[3]])].join('|'));
+const partKey=(r,i)=>r.partIds?.[i]||i+1,target=(r,i=0)=>href({plate:r.id,part:partKey(r,i)}), full=(v,p)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+src(v,p)+'">'+where(v,p)+' ↗</a>';
+const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap(u=>[u[1],u[2],u[3]])].join('|'));
 for(let r of rows)r.key=rowKey(r);
+// One entry per physical diagram. A shared diagram may occur under more than one heading.
+const platesByCut=new Map();
+for (const r of rows) r.u.forEach((u,i)=>{
+ const key=u[8]||u[0],bucket=platesByCut.get(key)||[];
+ bucket.push({u,r,i,key:norm([shelf(r),r.j,r.t,r.alias,r.p,r.id,u[1],u[2],u[3],r.id+'@'+partKey(r,i)].join('|'))});
+ platesByCut.set(key,bucket)
+});
+const cutIndex=Array.from(platesByCut.values());
 const groupKey=medical.map(x=>norm(x[0]+'|'+x[1]+'|'+x[2]+'|'+x[3]));
 const basecat=cat.map(x=>norm(x[0]+'|'+books[x[1]][0]+'|'+x[2]));
 const linksByPrior=new Map(rows.filter(r=>r.old).map(r=>[r.old,r]));
-const crossLabel=k=>({shared:t('共用分图','共通の分図'),pair:t('原典对读','原典の対照'),series:t('同组图式','同じ系列の図'),opposite:t('阴阳对读','陰陽の対照'),title:t('同题异书','同題の別書')})[k]||t('对读','対照');
-const measureLabel=k=>({'按卷及次序对读':'巻と順序による対照','异题线索':'異なる題名による参照','同卷同题线索':'同巻・同題による参照'})[k]||k;
+const crossLabel=k=>({homonym:t('同题异图','同題の別図'),order:t('按序对读','配列順の対照'),shared:t('共用分图','共通の分図'),pair:t('原典对读','原典の対照'),series:t('同组图式','同じ系列の図'),opposite:t('阴阳对读','陰陽の対照'),title:t('同题异书','同題の別書')})[k]||t('对读','対照');
+const measureLabel=k=>({'题名与次序':'題名と配列順','按卷及次序对读':'巻と順序による対照','异题线索':'異なる題名による参照','同卷同题线索':'同巻・同題による参照'})[k]||k;
 const names=[...new Set(books.map(x=>x[0]))];
 const typ=r=>[t('整图','全体図'),t('整图与分图','全体図と分図'),t('分图与列式','分図・書式'),t('跨栏续刻','続き図')][r.kind];
 function nav(){document.documentElement.lang=ja?'ja':'zh';$('#lang').textContent=t('日本語','中文');$('#home').textContent=t('图录','図録');$('#home').href=local?'../index.html':'../universe.html?lang='+t('zh','ja');$('#prev span').textContent=t('返回','戻る')}
@@ -28,18 +36,25 @@ $('#lang').onclick=()=>{keep();ja=!ja;let url=new URL(location.href);url.searchP
 document.addEventListener('click',e=>{let a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();let str=a.getAttribute('href');if(a.closest('.tray,.inline')){let l=$('.tray')?.scrollLeft||0;history.replaceState({...here(),left:l},'',str);render(true,true)}else go(str)});
 function catalog(){
  let f=path(),q=f.get('q')??new URLSearchParams(location.search).get('q')??'',b=f.get('book')||'',tab=f.get('tab')||'plate';
- if(!local)tab='plate';
+ if(!local&&tab!=='cuts')tab='plate';
  root.innerHTML='<small>'+t('原典图录','原典図録')+'</small><h1>'+t('聚形与散形','聚形と散形')+'</h1><div id="find"><input type="search" aria-label="'+t('检索','検索')+'" placeholder="'+t('符名、分图、附文或页码','符名・分図・傍注・頁')+'" value="'+esc(q)+'"><select aria-label="'+t('符书','書名')+'"><option value="">'+t('全部符书','すべての書名')+'</option>'+names.map(n=>'<option '+(n===b?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div><nav></nav><div id="listing"></div>';
  const draw=()=>{
  let n=Math.max(0,Math.floor(+path().get('p')||0)),w=24;
  let url=(tab,p)=>href({q,book:b,tab,p});
+ const cuts=cutIndex.map(uses=>uses.find(h=>(!b||shelf(h.r)===b)&&match(h.key,q))).filter(Boolean);
  let directory=medical.filter((x,i)=>(!b||x[1]===b)&&match(groupKey[i],q));let leaves=queue.filter(x=>(!b||books[x[0]][0]===b)&&match(norm(books[x[0]][0]+' '+x[1]),q));let groups=rows.filter(r=>(!b||shelf(r)===b)&&match(r.key,q)),refs=cat.filter((x,i)=>(!b||books[x[1]][0]===b)&&match(basecat[i],q)),old=prior.filter(x=>(!b||x[4]===b)&&match(norm(x.join('|')),q));
- $('nav').innerHTML=[['plate',t('图组','図版'),groups.length],...(local?[['prior',t('原库细读','既存の図版'),old.length],['leaf',t('原书逐页','原書の各頁'),leaves.length],['med',t('散形题组','散形の項目'),directory.length],['cat',t('外部目录','外部目録'),refs.length]]:[])].map(([k,v,len])=>'<a '+(tab===k?'aria-current="page"':'')+' href="'+url(k,0)+'">'+v+'　'+len+'</a>').join('');
- const list=tab==='med'?directory:tab==='leaf'?leaves:tab==='cat'?refs:tab==='prior'?old:groups; n=Math.min(n,Math.max(0,Math.ceil(list.length/w)-1));
+ $('nav').innerHTML=[['plate',t('图组','図版'),groups.length],['cuts',t('分图','分図'),cuts.length],...(local?[['prior',t('原库细读','既存の図版'),old.length],['leaf',t('原书逐页','原書の各頁'),leaves.length],['med',t('散形题组','散形の項目'),directory.length],['cat',t('外部目录','外部目録'),refs.length]]:[])].map(([k,v,len])=>'<a '+(tab===k?'aria-current="page"':'')+' href="'+url(k,0)+'">'+v+'　'+len+'</a>').join('');
+ const list=tab==='cuts'?cuts:tab==='med'?directory:tab==='leaf'?leaves:tab==='cat'?refs:tab==='prior'?old:groups; n=Math.min(n,Math.max(0,Math.ceil(list.length/w)-1));
  let line=(h,a,b,c)=>'<a class="record" href="'+esc(h)+'"><span>'+esc(a)+'<small>'+esc(b)+'</small></span><small>'+esc(c)+'</small></a>';
  let tiles=list.slice(n*w,n*w+w).map(r=>{
+ if(tab==='cuts'){
+  let {r:source,u,i}=r;
+  const label=t(u[1]||'分图 '+(i+1),u[2]||'分図 '+(i+1)),meta=source.t+' · '+t('分图 ','分図 ')+(i+1),ref=sv(source)+' · '+u[3];
+  if(!local)return line(target(source,i),label,meta+(u[2]&&!ja?' · '+u[2]:''),ref);
+  return '<a class="tile" href="'+target(source,i)+'"><picture><img loading="lazy" src="images/'+u[0]+'" alt=""></picture><b>'+esc(label)+'</b><small>'+esc(meta)+'</small><small>'+esc(ref)+'</small></a>'
+ }
  if(tab==='leaf')return '<a class="tile" href="'+href({leaf:r[0]+'-'+r[1]})+'"><picture><img loading="lazy" src="scan/'+r[0]+'/'+r[1]+'.png" alt=""></picture><b>'+esc(books[r[0]][0])+'</b><small>'+where(books[r[0]][1],r[1])+'</small></a>';
- if(tab==='med'){const ref=table.get(r[5][0]),isDiff=ref&&ref.ext&&ref.ext[3]!==ref.ext[5];return line(ref?target(ref):r[6],r[3],r[1]+' · '+t('卷','巻')+r[2]+'　'+r[0],ref?(isDiff?t('分条有异','項目数に差'):t('原书对读','原典と対照')):t('查目录 ↗','目録 ↗'))}
+ if(tab==='med'){const ref=table.get(r[5][0]),isDiff=ref&&ref.ext&&ref.ext[3]!==ref.ext[5];return line(ref?target(ref):r[6],r[3],r[1]+' · '+t('卷','巻')+r[2]+'　'+r[0],ref?.groups?t('分字式对照','字式ごとの対照'):ref?(isDiff?t('分条有异','項目数に差'):t('原书对读','原典と対照')):t('查目录 ↗','目録 ↗'))}
  if(tab==='cat')return line(r[3],r[2],books[r[1]][0]+'　'+r[0],t('目录 ↗','目録 ↗'));
  if(tab==='prior'){const paired=linksByPrior.get(r[0]);return line('../index.html#loc='+encodeURIComponent(r[0]+'~0'),r[1],r[2],t('细读','詳しく'))+(paired?'<div class="related"><a href="'+target(paired)+'">'+esc(paired.t)+' · '+t('分图与附文','分図と傍注')+'</a></div>':'')}
  let i=q?r.u.findIndex(u=>match(norm([shelf(r),r.t,r.j,u[1],u[2],u[3]].join('|')),q)):-1;
@@ -47,14 +62,15 @@ function catalog(){
  if(!local)return line(a,r.t,sv(r)+' · '+where(r.v,r.p),typ(r));
  return '<a class="tile" href="'+a+'"><picture>'+(file?'<img loading="lazy" src="images/'+file+'" alt="'+esc(r.t)+'">':'')+(!r.img?'<span class="flag">'+(r.fr?t('续刻','続き図'):t('分图','分図'))+'</span>':'')+'</picture><b>'+esc(r.t)+'</b><small>'+esc(sv(r))+' · '+r.p+'</small></a>'
  }).join('');
- $('#listing').innerHTML=(tab==='med'?'<p class="note">'+t('按原典、卷次和题名查找。目录的部件编号与原书分图的次序可能不同。','書名、巻次、題名から検索。目録の番号と原書の分図の順序は異なる場合があります。')+'</p>':'')+(tab==='cat'?'<p class="note">'+t('医疗主题目录。条目可指单独分图，未逐条与原页归并。','医療関係の目録。分図単位の記載を含む。原典との照合は継続中。')+'</p>':'')+(tiles?((tab==='plate'||tab==='leaf')&&local?'<div id="grid">'+tiles+'</div>':tiles):'<p class="sub">'+t('未找到对应条目','該当する資料はありません')+'</p>')+(list.length>w?'<footer>'+(n?'<a href="'+url(tab,n-1)+'">'+t('上一页','前へ')+'</a>':'')+(n+1)+' / '+Math.ceil(list.length/w)+(n+1<Math.ceil(list.length/w)?'<a href="'+url(tab,n+1)+'">'+t('下一页','次へ')+'</a>':'')+'</footer>':'');
+ $('#listing').innerHTML=(tab==='med'?'<p class="note">'+t('按原典、卷次和题名查找。目录的部件编号与原书分图的次序可能不同。','書名、巻次、題名から検索。目録の番号と原書の分図の順序は異なる場合があります。')+'</p>':'')+(tab==='cat'?'<p class="note">'+t('医疗主题目录。条目可指单独分图，未逐条与原页归并。','医療関係の目録。分図単位の記載を含む。原典との照合は継続中。')+'</p>':'')+(tiles?((tab==='plate'||tab==='leaf'||tab==='cuts')&&local?'<div id="grid">'+tiles+'</div>':tiles):'<p class="sub">'+t('未找到对应条目','該当する資料はありません')+'</p>')+(list.length>w?'<footer>'+(n?'<a href="'+url(tab,n-1)+'">'+t('上一页','前へ')+'</a>':'')+(n+1)+' / '+Math.ceil(list.length/w)+(n+1<Math.ceil(list.length/w)?'<a href="'+url(tab,n+1)+'">'+t('下一页','次へ')+'</a>':'')+'</footer>':'');
  }
  function query(){q=$('input').value;b=$('select').value;history.replaceState({depth:here().depth},'',href({q,book:b,tab,p:0}));draw()}
  $('input').oninput=query;$('select').onchange=query;draw()
 }
 function frame(b){return b?'<span class="frame" style="left:'+100*b[0]+'%;top:'+100*b[1]+'%;width:'+100*(b[2]-b[0])+'%;height:'+100*(b[3]-b[1])+'%"></span>':''}
 function plate(r,f){
- const i=Math.min(r.u.length-1,Math.max(0,(parseInt(f.get('part'))||1)-1)),u=r.u[i],p=u?.[3]||r.p,other=r.rel.map(([id,basis])=>{let v=table.get(id);return '<a href="'+target(v)+'">'+esc(v.t)+' · '+esc(sv(v))+'</a>'}).join('');
+ const requested=parseInt(f.get('part'))||1;
+ const i=Math.min(r.u.length-1,Math.max(0,r.partIds?r.partIds.indexOf(requested):requested-1)),u=r.u[i],p=u?.[3]||r.p,other=r.rel.map(([id,basis])=>{let v=table.get(id);return '<a href="'+target(v)+'">'+esc(v.t)+' · '+esc(sv(v))+'</a>'}).join('');
  const same=u?.[2]&&norm(u[2]).length>=2?rows.filter(k=>k!==r&&k.u.some(b=>b[2]===u[2]&&(b[8]||b[0])!==(u[8]||u[0]))):[];
  let html='<small>'+esc(sv(r))+'</small><h1>'+esc(r.t)+'</h1>';
  let ref=u?.[11]&&table.get(u[10]),wholeRow=ref||r;
@@ -64,7 +80,7 @@ function plate(r,f){
  let im=$('.camera img'),cam=$('.camera');function center(){cam.scrollTop=(b[1]+b[3])*im.height/2-cam.clientHeight/2;cam.scrollLeft=(b[0]+b[2])*im.width/2-cam.clientWidth/2}
  if(im.complete)center();else im.onload=center;window.onresize=center;return
  }
- let at=k=>href({plate:r.id,part:i+1,source:k});
+ let at=k=>href({plate:r.id,part:partKey(r,i),source:k});
  if(local){
  const F=wholeRow.box,box=ref?u[11]:u?.[5],frac=F&&box?box.map((v,j)=>(v-F[j%2])/(F[j%2+2]-F[j%2])):null;
  if(r.fr)html+='<div class="pieces" dir="rtl">'+r.fr.map(([img,pg],j)=>'<a class="photo" href="'+at('fr'+j)+'"><img src="images/'+img+'" alt="'+esc(r.t)+' · '+pg+'"></a>').join('')+'</div>';
@@ -74,6 +90,7 @@ function plate(r,f){
  }
  if(!local)html+='<p class="sub">'+typ(r)+'　'+where(r.v,r.p)+'</p>';
  if(u)html+='<div class="'+(local?'tray':'inline')+'">'+r.u.map((z,j)=>'<a href="'+target(r,j)+'" '+(j===i?'aria-current="true"':'')+' aria-label="'+esc(t(z[1]||'分图 '+(j+1),z[2]||'分図 '+(j+1)))+'">'+(local?'<picture><img alt="" src="images/'+z[0]+'"></picture>'+(j+1):esc(t(z[1]||'分图 '+(j+1),z[2]||'分図 '+(j+1))))+'</a>').join('')+'</div>';
+ if(r.groups)html+='<div class="related">'+r.groups.map(([head,start,end])=>'<a '+(i+1>=start&&i+1<=end?'aria-current="true"':'')+' href="'+target(r,start-1)+'">'+esc(head)+'</a>').join('')+'</div>';
  if(u){if(!local)html+='<p class="caption">'+t('分图','分図')+'　'+(i+1)+' / '+r.u.length+'　'+esc(t(u[1],u[2]))+'</p>';if(u[2])html+='<div class="quote"><small>'+t('附文摘读','傍注の抜粋')+'</small>　'+esc(u[2])+'</div>';html+='<div class="related">'+(local?'<a href="'+at('diagram')+'">'+t('分图所在页','分図の掲載頁')+' · '+p+'</a><a href="'+at('whole')+'">'+t('整页','原頁')+' · '+wholeRow.p+'</a>':full(r.v,p)+(p!==r.p?full(r.v,r.p):''))+'</div>'}
  else html+=full(r.v,r.p)
  if(local){if(u)html+='<p class="note">'+esc(t(u[6],u[7]))+'</p>';html+='<div class="section"><div class="caption">'+t('图版校记','図版注記')+'</div><p class="note">'+esc(t(r.note,r.ja))+'</p>'+full(r.v,r.p)+'</div>'}
@@ -84,8 +101,16 @@ function plate(r,f){
  if(local&&r.side?.length)html+='<div class="section"><small>'+t('题签与旁笔','題と書き添え')+'</small><div class="related">'+r.side.map(([pg,bb,txt,key],k)=>'<a class="marginal" href="'+at('side'+k)+'"><img src="images/'+key+'" alt="">'+esc(txt||t('原题','原題'))+' · '+pg+'</a>').join('')+'</div></div>';
  if(local&&r.old)html+='<div class="related"><a href="../index.html#loc='+r.old+'~0">'+t('原库细读','既存の図版を開く')+'</a></div>';
  if(!local&&r.pgs?.length)html+='<div class="related">'+r.pgs.filter(z=>z!==r.p&&z!==p).map(z=>full(r.v,z)).join('')+'</div>';
- if(local&&r.ext)html+='<div class="section"><small>'+t('目录对照','目録との対照')+'</small><p class="note">'+esc(r.ext[2])+'　'+esc(ja?measureLabel(r.ext[4]):r.ext[4])+'<br>'+t('目录分列 '+r.ext[3]+' 条，原书合读 '+r.ext[5]+' 处。','目録は '+r.ext[3]+' 項目。分割された図を合わせると原本は '+r.ext[5]+' 箇所。')+'</p><a class="source" href="'+esc(r.ext[1])+'" target="_blank" rel="noreferrer">'+esc(r.ext[0])+' ↗</a></div>';
+ if(local&&r.ext&&r.groups)html+='<div class="section"><small>'+t('目录对照','目録との対照')+'</small><p class="note">'+t('目录题作「天剛大聖符」，仅分列「剛」十三笔与「大」三笔。','目録の題は「天剛大聖符」。「剛」の十三画と「大」の三画のみを個別に収録している。')+'</p><a class="source" href="'+esc(r.ext[1])+'" target="_blank" rel="noreferrer">'+esc(r.ext[0])+' ↗</a></div>';
+ else if(local&&r.ext)html+='<div class="section"><small>'+t('目录对照','目録との対照')+'</small><p class="note">'+esc(r.ext[2])+'　'+esc(ja?measureLabel(r.ext[4]):r.ext[4])+'<br>'+t('目录分列 '+r.ext[3]+' 条，原书合读 '+r.ext[5]+' 处。','目録は '+r.ext[3]+' 項目。分割された図を合わせると原本は '+r.ext[5]+' 箇所。')+'</p><a class="source" href="'+esc(r.ext[1])+'" target="_blank" rel="noreferrer">'+esc(r.ext[0])+' ↗</a></div>';
+ if(local&&r.cite)html+='<div class="section"><small>'+t('目录对照','目録との対照')+'</small><p>'+esc(r.cite[1])+'</p><a class="source" href="'+esc(r.cite[2])+'" target="_blank" rel="noreferrer">'+esc(r.cite[0])+' · '+esc(ja?measureLabel(r.cite[3]):r.cite[3])+' ↗</a></div>';
+ if(r.bundle)html+='<div class="related"><a href="'+href({q:r.bundle,book:shelf(r),tab:'plate'})+'">'+esc(r.bundle)+' · '+t('全组','一覧')+'</a></div>';
+ if(r.t.startsWith('三十六天符·'))html+='<div class="related"><a href="'+href({q:'三十六天符',book:shelf(r),tab:'plate'})+'">'+t('三十六天符全组','三十六天符の一覧')+'</a></div>';
  if(other)for(let basis of new Set(r.rel.map(v=>v[1])))html+='<div class="section"><small>'+crossLabel(basis)+'</small><div class="related">'+r.rel.filter(v=>v[1]===basis).map(([id])=>{const v=table.get(id);return '<a href="'+target(v)+'">'+esc(v.t)+' · '+esc(sv(v))+'</a>'}).join('')+'</div></div>';
+ if(u){
+  const uses=platesByCut.get(u[8]||u[0]).filter(a=>a.r!==r||a.i!==i);
+  if(uses.length)html+='<div class="section"><small>'+t('此分图另见','分図の別掲箇所')+'</small><div class="related">'+uses.map(a=>'<a href="'+target(a.r,a.i)+'">'+esc(a.r.t)+' · '+(a.i+1)+'</a>').join('')+'</div></div>';
+ }
  if(same.length)html+='<div class="section"><small>'+t('附文同文','同文の傍注')+'</small><div class="related">'+same.map(x=>'<a href="'+target(x,x.u.findIndex(y=>y[2]===u[2]&&(y[8]||y[0])!==(u[8]||u[0])))+'">'+esc(x.t)+' · '+x.p+'</a>').join('')+'</div></div>';
  root.innerHTML=html;
  if(local){
