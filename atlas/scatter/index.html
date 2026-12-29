@@ -10,5 +10,12 @@
 .record>small{flex:none;max-width:32%;text-align:right}
 @media(max-width:490px){nav{gap:0 14px}.record>small{font-size:12px}.inline a{min-height:42px}nav a{min-height:40px}}
 .marginal img{height:54px;width:44px;object-fit:contain;margin-right:9px;background:var(--paper);padding:4px;border-radius:3px}.marginal{margin-block:6px}
-.related a[aria-current=true]{color:#fff;text-decoration:underline;text-underline-offset:5px}</style><header><button id="prev"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l-7 7 7 7"/></svg><span></span></button><a id="home"></a><button id="lang"></button></header><main id="app"></main>
+.related a[aria-current=true]{color:#fff;text-decoration:underline;text-underline-offset:5px}@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root){animation:plate-out .32s ease both}
+ ::view-transition-new(root){animation:plate-in .44s cubic-bezier(.24,.7,.28,1) both}
+ @keyframes plate-out{to{opacity:0}}
+ @keyframes plate-in{from{opacity:0}}
+}
+</style><header><button id="prev"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l-7 7 7 7"/></svg><span></span></button><a id="home"></a><button id="lang"></button></header><main id="app"></main>
 <script src="records.js"></script><script src="read.js"></script></html>
