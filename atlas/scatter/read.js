@@ -10,14 +10,32 @@ const match=(hay,q)=>q.trim().split(/\s+/).every(w=>hay.includes(norm(w))),shelf
 const where=(v,p)=>t('《道藏》第 '+v+' 册　'+p+' 页','『道蔵』第'+v+'冊　'+p+'頁'),path=()=>new URLSearchParams(location.hash.slice(1)),href=o=>'#'+new URLSearchParams(o);
 const partKey=(r,i)=>r.partIds?.[i]||i+1,target=(r,i=0)=>href({plate:r.id,part:partKey(r,i)}), full=(v,p)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+src(v,p)+'">'+where(v,p)+' ↗</a>';
 const phrase=(r,u)=>r.caution?.includes(partKey(r,r.u.indexOf(u)))?'':r.joint?.[u?.[9]]||u?.[2]||'';
-const sameIndex=(r,u,w)=>r.u.findIndex(y=>phrase(r,y)===w&&(y[8]||y[0])!==(u[8]||u[0]));
-const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...Object.values(r.reclassified||{}).flatMap(x=>x.slice(2)),...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap((u,i)=>[u[1],u[2],u[3],phrase(r,u),r.id+"@"+partKey(r,i)])].join('|'));
+// Index exact transcriptions by their first printed segment, keeping stable IDs for links.
+const exactPhrases112=new Map();
+const leader=(row,i)=>{
+ const mark=row.u[i]?.[9];
+ return row.joint?.[mark]?row.u.findIndex(part=>part[9]===mark):i;
+};
+for(const row of rows)row.u.forEach((part,j)=>{
+ if(leader(row,j)!==j)return;
+ const word=phrase(row,part);
+ if(!word||norm(word).length<2)return;
+ if(!exactPhrases112.has(word))exactPhrases112.set(word,[]);
+ exactPhrases112.get(word).push({row,j,cut:part[8]||part[0]});
+});
+function textMatches(r,i,w){
+ const part=r.u[i];
+ if(!part||leader(r,i)!==i)return [];
+ const omit=r.opposite?.[partKey(r,i)]||[];
+ return (exactPhrases112.get(w)||[]).filter(({row,j,cut})=>row!==r&&cut!==(part[8]||part[0])&&!omit.some(([id,n])=>id===row.id&&n===partKey(row,j)));
+}
+const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...Object.entries(r.reclassified||{}).flatMap(([n,x])=>[r.id+"@"+n,...x.slice(2)]),...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap((u,i)=>[u[1],u[2],u[3],phrase(r,u),r.catalogPhrase?.[partKey(r,i)],r.id+"@"+partKey(r,i)])].join('|'));
 for(let r of rows)r.key=rowKey(r);
 // One entry per physical diagram. A shared diagram may occur under more than one heading.
 const platesByCut=new Map();
 for (const r of rows) r.u.forEach((u,i)=>{
  const key=u[8]||u[0],bucket=platesByCut.get(key)||[];
- bucket.push({u,r,i,key:norm([shelf(r),r.j,r.t,r.alias,r.p,r.id,u[1],u[2],u[3],phrase(r,u),r.id+'@'+partKey(r,i)].join('|'))});
+ bucket.push({u,r,i,key:norm([shelf(r),r.j,r.t,r.alias,r.p,r.id,u[1],u[2],u[3],phrase(r,u),r.catalogPhrase?.[partKey(r,i)],r.id+'@'+partKey(r,i)].join('|'))});
  platesByCut.set(key,bucket)
 });
 const cutIndex=Array.from(platesByCut.values());
@@ -60,8 +78,11 @@ function catalog(){
  if(tab==='med'){const ref=table.get(r[5][0]),isDiff=ref&&ref.ext&&ref.ext[3]!==ref.ext[5];return line(ref?target(ref):r[6],r[3],r[1]+' · '+t('卷','巻')+r[2]+'　'+r[0],ref?.groups?t('分字式对照','字式ごとの対照'):ref?(isDiff?t('分条有异','項目数に差'):t('原书对读','原典と対照')):t('查目录 ↗','目録 ↗'))}
  if(tab==='cat')return line(r[3],r[2],books[r[1]][0]+'　'+r[0],t('目录 ↗','目録 ↗'));
  if(tab==='prior'){const paired=linksByPrior.get(r[0]);return line('../index.html#loc='+encodeURIComponent(r[0]+'~0'),r[1],r[2],t('细读','詳しく'))+(paired?'<div class="related"><a href="'+target(paired)+'">'+esc(paired.t)+' · '+t('分图与附文','分図と傍注')+'</a></div>':'')}
- let i=q?r.u.findIndex((u,i)=>match(norm([shelf(r),r.t,r.j,u[1],u[2],u[3],phrase(r,u),r.id+'@'+partKey(r,i)].join('|')),q)):-1;
- let a=target(r,Math.max(i,0)),file=r.img||r.fr?.[0][0]||r.u[0]?.[0];
+ // The order on the page can be 1,20,2. Stable identifiers require equality.
+ const requestedKey=q.trim().split(/\s+/).map(norm).find(word=>/^s[0-9]+-[0-9]+-[a-f0-9]+@[0-9]+$/.test(word));
+ let i=q?r.u.findIndex((u,i)=>(!requestedKey||norm(r.id+"@"+partKey(r,i))===requestedKey)&&match(norm([shelf(r),r.t,r.j,u[1],u[2],u[3],phrase(r,u),r.catalogPhrase?.[partKey(r,i)],r.id+'@'+partKey(r,i)].join('|')),q)):-1;
+ const noteNumber=Object.keys(r.reclassified||{}).find(n=>norm(q)===norm(r.id+'@'+n));
+ let a=noteNumber?href({plate:r.id,part:noteNumber}):target(r,Math.max(i,0)),file=r.img||r.fr?.[0][0]||r.u[0]?.[0];
  if(!local)return line(a,r.t,sv(r)+' · '+where(r.v,r.p),typ(r));
  return '<a class="tile" href="'+a+'"><picture>'+(file?'<img loading="lazy" src="images/'+file+'" alt="'+esc(r.t)+'">':'')+(!r.img?'<span class="flag">'+(r.fr?t('续刻','続き図'):t('分图','分図'))+'</span>':'')+'</picture><b>'+esc(r.t)+'</b><small>'+esc(sv(r))+' · '+r.p+'</small></a>'
  }).join('');
@@ -165,7 +186,7 @@ function plate(r,f){
   root.innerHTML=head+'<p class="note">'+t('此处另列，不计入聚形部件。','この箇所は別に記録し、聚形符の構成要素には数えない。')+'</p><div class="related"><a href="'+target(r)+'">'+t('原书分图','原書の分図')+'</a>'+full(r.v,page)+'</div>';return
  }
  const i=Math.min(r.u.length-1,Math.max(0,r.partIds?r.partIds.indexOf(requested):requested-1)),u=r.u[i],p=u?.[3]||r.p,other=r.rel.map(([id,basis])=>{let v=table.get(id);return '<a href="'+target(v)+'">'+esc(v.t)+' · '+esc(sv(v))+'</a>'}).join('');
- const w=phrase(r,u),same=w&&norm(w).length>=2?rows.filter(k=>k!==r&&sameIndex(k,u,w)>=0&&!(r.opposite?.[partKey(r,i)]||[]).some(([id,n])=>id===k.id&&n===partKey(k,sameIndex(k,u,w)))):[];
+ const w=phrase(r,u),same=textMatches(r,i,w);
  let html='<small>'+esc(sv(r))+'</small><h1>'+esc(r.t)+'</h1>';
  let ref=u?.[11]&&table.get(u[10]),wholeRow=ref||r;
  if(f.has('source')&&local){
@@ -191,6 +212,12 @@ function plate(r,f){
  if(local){if(u)html+='<p class="note">'+esc(t(u[6],u[7]))+'</p>';html+='<div class="section"><div class="caption">'+t('图版校记','図版注記')+'</div><p class="note">'+esc(t(r.note,r.ja))+'</p>'+full(r.v,r.p)+'</div>'}
  const witness=r.witness,gloss=r.gloss?.[partKey(r,i)];
  if(!local&&gloss)html+='<p class="note" data-proof><small>'+ (gloss[0]==='parallel'?t('参照异卷聚形','別巻の聚形符を参照'):gloss[0]==='estimate'?t('聚形位置推定','聚形符での位置の推定'):t('聚形位置待考','聚形符での位置は未詳'))+'</small><br>'+esc(t(gloss[1],gloss[2]))+'</p>';
+ const phrase01=r.catalogPhrase?.[partKey(r,i)];
+ if(phrase01){
+  const other=r.u.findIndex((z,h)=>h!==i&&r.catalogPhrase[partKey(r,h)]===phrase01);
+  html+='<div class="quote"><small>'+t('目录散形01合录附文','目録の散形01にまとめて記された注')+'</small>　'+esc(phrase01)+'</div>';
+  if(other>=0)html+='<div class="related"><a href="'+target(r,other)+'">'+esc(t('对读','対照'))+' · '+esc(r.u[other][2])+'</a></div>';
+ }
  if(witness){
    const reference=(url,txt)=>'<a class="source" rel="noopener noreferrer" target="_blank" href="'+esc(url)+'">'+esc(txt)+' ↗</a>';
    if(!local)html+='<p class="note" data-witness>'+esc(t(...witness.note))+'</p>';
@@ -204,6 +231,10 @@ function plate(r,f){
    if(links.length)html+='<div class="related" data-witness-refs>'+links.join('')+'</div>';
  }
  if(u?.[9]){
+ if(r.joint?.[u[9]]&&leader(r,i)!==i){
+   const head=leader(r,i);
+   html+='<div class="related"><a href="'+target(r,head)+'">'+t('合读起于分图 ','合読の先頭へ · 分図 ')+(head+1)+'</a></div>';
+ }
  if(r.joint?.[u[9]])html+='<div class="quote"><small>'+t('跨栏合读','段をまたぐ読解')+'</small>　'+esc(w)+'</div>';
  const siblings=r.u.map((x,k)=>[x,k]).filter(([x,k])=>x[9]===u[9]&&k!==i);
  if(siblings.length)html+='<div class="related">'+siblings.map(([x,k])=>'<a href="'+target(r,k)+'">'+t('断片对读','断片の対照')+' · '+x[3]+'　'+(k+1)+'</a>').join('')+'</div>'
@@ -229,7 +260,7 @@ function plate(r,f){
  if(checkedCaption){
    const id=r.id+'@'+partKey(r,i),[key,n]=checkedCaption[id===checkedCaption[0]?1:0].split('@'),otherRow=table.get(key);
    const otherPart=otherRow.partIds?otherRow.partIds.indexOf(+n):+n-1;
-   const j=same.findIndex(q=>q===otherRow&&sameIndex(q,u,w)===otherPart);
+   const j=same.findIndex(hit=>hit.row===otherRow&&hit.j===otherPart);
    if(j>=0)same.splice(j,1);
    html+='<div class="section" data-collation><small>'+t('异书附文对读','別書の注記と対照')+'</small><p class="note">'+esc(t(checkedCaption[2],checkedCaption[3]))+'</p><div class="related"><a href="'+target(otherRow,otherPart)+'">'+esc(otherRow.t)+' · '+t('分图 ','分図 ')+n+'</a></div></div>';
  }
@@ -239,7 +270,7 @@ function plate(r,f){
    html+='<section class="section" data-pairs><small>'+t('分图异同','分図の比較')+'</small>';
    for(const [k,n,z,j] of pairs){
     const x=table.get(k),q=x.partIds?x.partIds.indexOf(n):n-1;
-    const dup=same.findIndex(other=>other.id===k&&sameIndex(other,u,w)===q);if(dup>=0)same.splice(dup,1);
+    const dup=same.findIndex(hit=>hit.row===x&&hit.j===q);if(dup>=0)same.splice(dup,1);
     html+='<p class="note">'+esc(t(z,j))+'</p><div class="related"><a href="'+target(x,q)+'">'+esc(x.t)+' · '+esc(x.j)+' · '+t('分图 ','分図 ')+(q+1)+'</a></div>';
    }
    html+='</section>';
@@ -250,7 +281,7 @@ function plate(r,f){
  }
  const partners=r.opposite?.[partKey(r,i)]||[];
  if(partners.length&&((r.v===3&&r.p===622&&r.t.startsWith('七月誦經')&&partKey(r,i)==3)||(r.id==='S30-871-aa3239'&&partKey(r,i)==4)))html+='<p class="note">'+t('「五行回旋」在第 3 册第三图写作夹有小字的长折，在第 30 册第四图写作三层交叉。两处附文相同，图形有别。','「五行回旋」の図は、第3冊の第三図では小字を挟む長い折り返し、第30冊の第四図では三段の交差を示す。傍注は同じだが、形は異なる。')+'</p>';if(partners.length&&((r.v===3&&r.p===622&&r.t.startsWith('十月誦經'))||r.id==='S30-871-5529c2')&&[2,3].includes(+partKey(r,i)))html+='<p class="note">'+t('分叉的点列在第 3 册附「神變帝臺」，在第 30 册附「明炁九衢」。下方链接按附文对读，图形各异。','下で枝分かれする点列に、第3冊では「神變帝臺」、第30冊では「明炁九衢」とある。以下は形の異なる分図を傍注に沿って対照したもの。')+'</p>';if(partners.length)html+='<div class="section"><small>'+t('同题异书 · 分图对读','同題の別書 · 分図の対照')+'</small><div class="related">'+partners.map(([k,l])=>{const x=table.get(k),j=x.partIds?x.partIds.indexOf(l):l-1;return '<a class="partner" href="'+target(x,j)+'">'+esc(sv(x))+'<br>'+esc(x.u[j][2]||x.u[j][1])+'　'+t('分图 ','分図 ')+(j+1)+'</a>'}).join('')+'</div></div>';
- if(same.length)html+='<div class="section"><small>'+t('附文同文','同文の傍注')+' · '+esc(w)+'</small><div class="related">'+same.map(x=>'<a href="'+target(x,sameIndex(x,u,w))+'">'+esc(x.t)+' · '+x.p+'</a>').join('')+'</div></div>';
+ if(same.length)html+='<div class="section"><small>'+t('附文同文','同文の傍注')+' · '+esc(w)+'</small><div class="related">'+same.map(({row:x,j})=>'<a href="'+target(x,j)+'">'+esc(x.t)+' · '+x.p+(same.some(h=>h.row===x&&h.j!==j)?t(' · 分图 ',' · 分図 ')+(j+1):'')+'</a>').join('')+'</div></div>';
  root.innerHTML=html;
  if(local){
  let im=$('.whole img');if(!im)return;function size(){if(!im.naturalWidth||!im.isConnected)return;let a=im.closest('.whole'),k=Math.min(.87*a.clientWidth/im.naturalWidth,.89*a.clientHeight/im.naturalHeight);Object.assign(im.parentElement.style,{width:k*im.naturalWidth+'px',height:k*im.naturalHeight+'px'})}
