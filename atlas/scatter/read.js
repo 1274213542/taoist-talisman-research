@@ -9,7 +9,7 @@ const norm=s=>Array.from(String(s||'').normalize('NFKC').toLowerCase(),x=>m[x]||
 const match=(hay,q)=>q.trim().split(/\s+/).every(w=>hay.includes(norm(w))),shelf=r=>books[r.b][0],sv=r=>shelf(r)+'　'+r.j,src=(v,p)=>'https://homeinmists.ilotus.org/docs/S'+String(v).padStart(2,'0')+'.pdf#page='+p;
 const where=(v,p)=>t('《道藏》第 '+v+' 册　'+p+' 页','『道蔵』第'+v+'冊　'+p+'頁'),path=()=>new URLSearchParams(location.hash.slice(1)),href=o=>'#'+new URLSearchParams(o);
 const partKey=(r,i)=>r.partIds?.[i]||i+1,target=(r,i=0)=>href({plate:r.id,part:partKey(r,i)}), full=(v,p)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+src(v,p)+'">'+where(v,p)+' ↗</a>';
-const phrase=(r,u)=>r.joint?.[u?.[9]]||u?.[2]||'';
+const phrase=(r,u)=>r.caution?.includes(partKey(r,r.u.indexOf(u)))?'':r.joint?.[u?.[9]]||u?.[2]||'';
 const sameIndex=(r,u,w)=>r.u.findIndex(y=>phrase(r,y)===w&&(y[8]||y[0])!==(u[8]||u[0]));
 const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...Object.values(r.reclassified||{}).flatMap(x=>x.slice(2)),...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap((u,i)=>[u[1],u[2],u[3],phrase(r,u),r.id+"@"+partKey(r,i)])].join('|'));
 for(let r of rows)r.key=rowKey(r);
@@ -190,13 +190,15 @@ function plate(r,f){
  else html+=full(r.v,r.p)
  if(local){if(u)html+='<p class="note">'+esc(t(u[6],u[7]))+'</p>';html+='<div class="section"><div class="caption">'+t('图版校记','図版注記')+'</div><p class="note">'+esc(t(r.note,r.ja))+'</p>'+full(r.v,r.p)+'</div>'}
  const witness=r.witness,gloss=r.gloss?.[partKey(r,i)];
- if(!local&&gloss)html+='<p class="note" data-proof><small>'+ (gloss[0]==='estimate'?t('聚形位置推定','聚形符での位置の推定'):t('聚形位置待考','聚形符での位置は未詳'))+'</small><br>'+esc(t(gloss[1],gloss[2]))+'</p>';
+ if(!local&&gloss)html+='<p class="note" data-proof><small>'+ (gloss[0]==='parallel'?t('参照异卷聚形','別巻の聚形符を参照'):gloss[0]==='estimate'?t('聚形位置推定','聚形符での位置の推定'):t('聚形位置待考','聚形符での位置は未詳'))+'</small><br>'+esc(t(gloss[1],gloss[2]))+'</p>';
  if(witness){
    const reference=(url,txt)=>'<a class="source" rel="noopener noreferrer" target="_blank" href="'+esc(url)+'">'+esc(txt)+' ↗</a>';
    if(!local)html+='<p class="note" data-witness>'+esc(t(...witness.note))+'</p>';
    let links=[];
    if(witness.print){const [url,pgs]=witness.print;for(const pg of pgs)links.push(reference(url+'#page='+pg,t('明刊影像 ','明刊本 画像')+pg))}
    if(witness.entry)links.push(reference(witness.entry,t('目录首条','目録の冒頭項目')));
+   if(witness.electronic)links.push(reference(witness.electronic,t('电子录文','電子翻刻')));
+   if(witness.entries)for(const [n,url] of witness.entries)links.push(reference(url,t('目录 · 散形','目録・散形')+n));
    if(witness.transcript)links.push(reference(witness.transcript,t('Kanripo 转录','漢籍リポジトリ・翻刻')));
    if(witness.reading)links.push(reference(witness.reading,t('识典古籍','識典古籍')));
    if(links.length)html+='<div class="related" data-witness-refs>'+links.join('')+'</div>';
