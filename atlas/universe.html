@@ -21214,6 +21214,11 @@ function watch(){
   if(goingDirect&&curr!=='ev')goingDirect=false;
   let before=mode;mode=curr;
   if(auto)return;
+  // The entry page owns #section-map. Only deeper records get a frame history entry.
+  if(!step && window.frameElement?.dataset.section101==='map' &&
+    ((curr==='earth55'&&before==='start')||(curr==='start'&&before==='earth55'))){
+   steps[0]=save();return
+  }
   let prev=step-1;
   if(curr==='start')prev=0;
   const newRight47=before==='r3'&&curr==='r0'&&lastClick?.el?.hasAttribute('data-picked47');const goEarlier=!newRight47&&step>0&&(
