@@ -5,10 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080f1c"><meta name="robots" content="noindex,nofollow">
 <title>许愿终章 · 试看</title>
-<link rel="icon" href="data:,"><link rel="preload" href="../sky.jpg" as="image">
+<link rel="icon" href="data:,"><script>(()=>{let mode=new URL(location.href).searchParams.get('sky');try{if(!mode)mode=localStorage.draft55}catch{}
+ if(mode==='line'||mode==='color'){document.documentElement.dataset.draft55='line';document.querySelector('meta[name=theme-color]')?.setAttribute('content','#f7f9fc')}
+ })()</script>
 <link rel="stylesheet" href="review.css?v=89">
 <script defer src="review.js?v=89"></script>
-</head><body>
+<style>
+ :root {--top100:calc(env(safe-area-inset-top,0px) + 14px)}
+ @media(max-width:820px){:root{--top100:calc(env(safe-area-inset-top,0px) + 6px)}}
+ html #player .top{top:var(--top100);min-height:44px}
+ html[data-draft55=line]{
+   --fg:#162c4e;--base:#f7f9fc;--glass:#f7fbffba;--edge:#2340732e;--sub:#3a5371;color-scheme:light;
+   & body{background:var(--base);color:var(--fg)}
+   & .top:before{background:linear-gradient(#f7f9fcd1,transparent)}
+   & #transport:before{background:linear-gradient(to top,#f7f9fce0,transparent)}
+   & dialog,& :is(#status,#loading,#feedback){background:#fbfcfff0;color:var(--fg)}
+   & dialog::backdrop{background:#e2e8f260}
+   & :is(button,textarea,button svg,#grade svg,#grade[aria-pressed=true] svg,#name,#noteFor,#filters .count,.num,small,.what,.where){color:var(--fg);text-shadow:none}
+   & #pause,& #loading button,& #filters button[aria-pressed=true],& #list button[aria-current=true],& button:hover{background:#d8e6f8;color:#153258}
+   & :is(button,textarea):focus-visible{outline-color:#285982}
+   & :is(#keep,#edit)[aria-pressed=true],& .yes,& .mod{background:#cedeef;color:#12335a}
+   & .toggle{background:#bacce1}
+   & .toggle:after{background:#244569}
+   & .poster{background-color:#1b3453}
+ }
+</style></head><body>
 <main id="player" aria-label="许愿终章">
  <iframe id="stage" src="screen.html?v=b7ad91cc2f" title="用符与星空" aria-hidden="true" inert tabindex="-1"></iframe>
  <button class="cover" id="view" tabindex="-1" aria-label="隐藏控制栏" aria-pressed="false"></button>

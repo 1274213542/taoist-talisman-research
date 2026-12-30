@@ -20,7 +20,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=102&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=105&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -31,7 +31,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=102'+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=105'+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -514,7 +514,7 @@ function prepare81(){
  const v=flight81=document.createElement('iframe');
  v.title=labels[0].firstElementChild.textContent;
  v.inert=true;v.setAttribute('aria-hidden','true');v.setAttribute('data-lens81','');
- v.src=links[0].href;stage.replaceChildren(v);
+ asleep100=null;v.src=links[0].href;stage.replaceChildren(v);
  v.addEventListener('load',refresh,{once:true});
  return v
 }
@@ -655,23 +655,96 @@ function step(now){
  if(!revealed&&(!calm||(ready&&chosen>=0)))refresh()
 }
 function refresh(){if(!stream&&!revealed&&!routing81)stream=requestAnimationFrame(step)}
+
+// Speculation is limited to static same-origin items. Never send query text.
+const idle100=(()=>{
+ const hint=new Set(),net=()=>navigator.connection||navigator.mozConnection||navigator.webkitConnection||{};
+ function can(){
+   const n=net();
+   return /^https?:$/.test(location.protocol)&&!document.hidden&&!window.frameElement?.hasAttribute("data-wait100")&&navigator.onLine!==false&&!n.saveData&&
+     !/2g|3g/.test(n.effectiveType||'')&&!/cellular|none/.test(n.type||'')&&!(n.downlink!=null&&n.downlink<2)&&
+     !matchMedia('(prefers-reduced-data: reduce)').matches
+ }
+ function fast(){
+   const n=net();
+   // No large speculative requests on unknown or mobile networks.
+   return can()&&n.effectiveType==='4g'&&n.downlink>=8&&n.rtt<=150&&
+     (n.type==='wifi'||n.type==='ethernet'||(!n.type&&!navigator.userAgentData?.mobile&&matchMedia('(pointer:fine)').matches&&navigator.maxTouchPoints===0))&&
+     !(navigator.deviceMemory<4);
+ }
+ function later(ms,fn){
+   setTimeout(()=>{
+     if(!can())return;
+     const run=()=>{if(can())fn()};
+     if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:900});else run()
+   },ms)
+ }
+ function pre(src){
+   if(!src||!can())return;
+   const u=new URL(src,location.href);
+   if(u.origin!==location.origin||hint.has(u.href))return;
+   hint.add(u.href);
+   const l=document.createElement('link');
+   if(l.relList?.supports?.('prefetch')){
+     l.rel='prefetch';l.href=u.href;l.fetchPriority='low';l.onerror=()=>hint.delete(u.href);document.head.append(l)
+   }else if(/\.(?:png|jpg|webp)$/.test(u.pathname)){
+     const im=new Image();im.fetchPriority='low';im.decoding='async';im.onerror=()=>hint.delete(u.href);im.src=u.href
+   }
+ }
+ return {can,fast,later,pre}
+})();
+
+// On fast, memory-capable devices, retain one paused wish frame.
+// A second HTML request on iframe navigation is common after rel=prefetch.
+let asleep100=null;
+const missed100=new Set();
+function stage100(){
+ if(missed100.has(links[1].href))return;
+ if(!idle100.can()||chosen>=0||aim<0||flight81||routing81||navigator.deviceMemory<=2)return;
+ if(asleep100?.isConnected&&asleep100.src===links[1].href)return;
+ asleep100?.remove();
+ const v=asleep100=document.createElement('iframe');
+ v.inert=true;v.setAttribute('aria-hidden','true');v.tabIndex=-1;
+ v.style.display='none';v.setAttribute('data-wait100','');v.src=links[1].href;
+ // Keep broken speculative frames out of the entrance. Only a click can load this URL again.
+ const discard=()=>{
+   if(v!==asleep100)return;
+   missed100.add(v.src);asleep100=null;v.remove()
+ };
+ v.addEventListener('error',discard);
+ v.addEventListener('load',()=>{
+   if(v!==asleep100)return;
+   try{
+     const d=v.contentDocument;
+     if(d?.URL==='about:blank')return;
+     if(d?.querySelector('[data-cmd="a0"]')&&d.getElementById('haze'))return
+   }catch{}
+   discard()
+ });
+ stage.append(v)
+}
+function home100(){
+ idle100.later(710,stage100);
+ idle100.later(1960,()=>{if(chosen<0&&!routing81&&!flight81)idle100.pre('map-57742f16b81ed6.png')})
+}
+new MutationObserver(()=>{
+ if(asleep100?.isConnected&&asleep100.src!==links[1].href){
+   asleep100.remove();asleep100=null
+ }
+ home100()
+}).observe(links[1],{attributes:true,attributeFilter:['href']});
+addEventListener('load',home100,{once:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)home100()});
 let warmTimer;
 function warm(dir){
  clearTimeout(warmTimer);
- if(!dir||location.protocol==='file:'||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;
+ if(!dir||!idle100.can())return;
  if(dir<0){
   clearTimeout(park81);
   if(!reduced.matches)warmTimer=setTimeout(()=>{if(chosen<0&&aim<0)prepare81()},136);
   return
  }
- const a=links[1];
- if(a.dataset.warm===a.href)return;
- warmTimer=setTimeout(()=>{
-  if(chosen!==-1)return;
-  let hints=document.createElement('link');
-  hints.rel='prefetch';hints.as='document';hints.href=a.href;document.head.append(hints);
-  a.dataset.warm=a.href
- },265)
+ warmTimer=setTimeout(stage100,110)
 }
 function inPanel(X,Y){
  if(Y<cap||Y>H-pad||X<pad||X>W-pad)return false;
@@ -830,7 +903,10 @@ function enter(i,write){
  if(write)history.pushState({threshold80:i},'',i?'#enter-wish':'#enter-atlas');
  front.getAnimations().forEach(a=>a.cancel());
  if(i)drop81();
- const frame=i?document.createElement('iframe'):prepare81();
+ const parked100=i&&asleep100?.isConnected&&asleep100.src===links[i].href;
+ const frame=i?(parked100?asleep100:document.createElement('iframe')):prepare81();
+ if(!parked100)asleep100?.remove();
+ asleep100=null;
  const token=++swap;
  portal=frame;
  frame.title=labels[i].firstElementChild.textContent;
@@ -857,7 +933,14 @@ function enter(i,write){
   if(swap!==token)return;
   clearInterval(waiter);clearTimeout(brokenTimer);location.replace(destination)
  }
- if(i){frame.src=destination;stage.replaceChildren(frame)}
+ if(parked100){
+   frame.style.removeProperty('display');frame.removeAttribute('tabindex');frame.removeAttribute('data-wait100');
+   try{
+     const win=frame.contentWindow;
+     win.dispatchEvent(new win.Event('resume100'));
+     if(win.document.querySelector('[data-cmd="a0"]'))loaded()
+   }catch{}
+ }else if(i){frame.src=destination;stage.replaceChildren(frame)}
  else loaded();
  waiter=setInterval(()=>{
   if(token!==swap||ready)return;

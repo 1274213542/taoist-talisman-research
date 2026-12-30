@@ -1,3 +1,4 @@
+(()=>{const day100=document.documentElement.dataset.draft55==='line';
 /* Codex · 2026-12-29. The rendered, already inscribed plate is the emitter.
    Peel ink by source texel, in small groups following the swing of the cord. */
 window.riteScenes[4]=e=>{
@@ -68,7 +69,7 @@ window.riteScenes[4]=e=>{
    }
    if(keep>0){
      g.save();g.translate(X,Y);g.rotate(-a);
-     g.globalCompositeOperation='lighter';
+     g.globalCompositeOperation=day100?'source-over':'lighter';
      for(let s of [-1,1]){
        const line=max(8,Math.round(ly/6.5));
        for(let i=0;i<line;i++){
@@ -76,17 +77,17 @@ window.riteScenes[4]=e=>{
          glyph(g,i%2,s*(sin(i*.61+t)*2+1),k*ly,7.5,keep*(.57+.27*cos(k*4+t)),s<0?3:2)
        }
      }
-     glow(0,ly,11,'#cef4ff',.64*keep);
+     glow(0,ly,11,(day100?'#193d78':'#cef4ff'),.64*keep);
      if(!released){
        g.globalCompositeOperation='source-over';g.globalAlpha=1;
        g.drawImage(f<0?src:plate,-w/2,ly,w,h)
      }
      g.restore();
-     glow(X,Y,23,'#b7e5ff',.54*keep);glow(X,Y,4,'#f1f9ff',keep*.86)
+     glow(X,Y,23,(day100?'#193d78':'#b7e5ff'),.54*keep);glow(X,Y,4,(day100?'#193d78':'#f1f9ff'),keep*.86)
    }
    if(f>=0&&!released){
      spray=[];
-     g.globalCompositeOperation='lighter';
+     g.globalCompositeOperation=day100?'source-over':'lighter';
      for(const s of dust){
        const p=s.cell;if(f<p.birth)continue;
        if(s.t0<0){
@@ -99,7 +100,7 @@ window.riteScenes[4]=e=>{
        const b=f-s.t0,drag=exp(-2.1*b),q=(1-drag)/2.1;
        const x=s.x+s.vx*q+s.ax*b*b*.5,y=s.y+s.vy*q+s.ay*b*b*.5;
        const intensity=smooth(b/.088)*(.57+.36*s.k);
-       const shade=p.tone?'#ffb096':'#c6eeff';
+       const shade=p.tone?(day100?'#b34529':'#ffb096'):(day100?'#193d78':'#c6eeff');
        const vx=s.vx*drag+s.ax*b,vy=s.vy*drag+s.ay*b;
        spray.push({x,y,vx,vy,r:s.r,intensity,bit:s.bit,shade,sourceX:p.u,sourceY:p.v});
        glow(x,y,6*s.r,shade,intensity*.42);
@@ -111,3 +112,4 @@ window.riteScenes[4]=e=>{
  }
  return {draw,down,move,up,cancel,auto,emit(){released=true;return spray}}
 };
+})();

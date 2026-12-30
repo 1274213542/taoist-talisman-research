@@ -1,3 +1,4 @@
+(()=>{const day100=document.documentElement.dataset.draft55==='line';
 /* Codex · 2026-12-29 · Digital combustion. The emitter is sampled from each ink drawing. */
 window.binaryFire=(()=>{
  const cache=new WeakMap(),{sin,cos,max,min,floor,abs,pow,PI}=Math,cl=v=>min(1,max(0,v)),smooth=x=>(x=cl(x),x*x*(3-2*x));
@@ -27,7 +28,7 @@ window.binaryFire=(()=>{
    const sparks=Array.from({length:537},(_,i)=>({phase:rand(),u:rand(),z:rand(),k:rand(),b:i&1,f:rand()}));
    const flare=document.createElement('canvas');flare.width=flare.height=96;const a=flare.getContext('2d');
    const grad=a.createRadialGradient(48,48,0,48,48,48);
-   grad.addColorStop(0,'#ceeaff');grad.addColorStop(.10,'#99d0ffb5');grad.addColorStop(.39,'#70b0ea47');grad.addColorStop(1,'#4586c700');
+   grad.addColorStop(0,(day100?'#193d78':'#ceeaff'));grad.addColorStop(.10,(day100?'#325f9fb5':'#99d0ffb5'));grad.addColorStop(.39,(day100?'#4479b947':'#70b0ea47'));grad.addColorStop(1,(day100?'#4479b900':'#4586c700'));
    a.fillStyle=grad;a.fillRect(0,0,96,96);
    const bundle={c,g,data,hot,base,samples,sparks,flare};cache.set(src,bundle);return bundle
  }
@@ -47,7 +48,7 @@ window.binaryFire=(()=>{
     ctx.lineTo(w*.52,-h*.55);ctx.closePath();ctx.clip();ctx.drawImage(src,-w/2,-h/2,w,h);ctx.restore()
    }
    if(t<.29){ctx.restore();return}
-   ctx.globalCompositeOperation='lighter';
+   ctx.globalCompositeOperation=day100?'source-over':'lighter';
    function halo(cx,cy,rx,ry,a){if(a<.008)return;ctx.globalAlpha=cl(a);ctx.drawImage(flare,cx-rx,cy-ry,rx*2,ry*2)}
    const bits=window.codeSky.glyph;
    if(flame>.001){
@@ -75,6 +76,9 @@ window.binaryFire=(()=>{
       let b=cl(body*1.37)*cl(.81+h0*23)*cl((.89-a)*9)*cl((.488-abs(u))*13);
       hot[off]=b;
       let bright=cl((b-.32)*1.59),lume=bright*bright;
+      if(day100){
+       p[ix]=38+101*lume;p[ix+1]=87+99*bright;p[ix+2]=170+70*bright;p[ix+3]=floor(163*b*b+38*b);continue
+      }
       p[ix]=45+60*bright+11*lume;p[ix+1]=97+74*bright;p[ix+2]=166+66*bright;p[ix+3]=floor(118*b*b+50*b)
      }
     }
@@ -112,4 +116,5 @@ window.binaryFire=(()=>{
    }
    ctx.restore()
  }
+})();
 })();

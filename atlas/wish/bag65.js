@@ -1,3 +1,4 @@
+(()=>{const day100=document.documentElement.dataset.draft55==='line';
 /* Codex · 2026-12-29 · 入囊. Starlit threads. */
 window.riteScenes[7]=env=>{
  const {ctx,src,W,H,glow}=env,{min,max,sin,cos,PI,exp,abs,pow}=Math;
@@ -39,7 +40,7 @@ window.riteScenes[7]=env=>{
  function auto(){finish()}
  // Both gussets, the woven hem, the hanging cords and the lining use one
  // pattern. The last Bézier on each half ends at the same horizontal tangent.
- const palette=['#9edafb','#88b5e3','#bcc7ef','#9bdbec','#cbf6fc'];
+ const palette=[(day100?'#325f9f':'#9edafb'),(day100?'#325f9f':'#88b5e3'),(day100?'#193d78':'#bcc7ef'),(day100?'#325f9f':'#9bdbec'),(day100?'#126883':'#cbf6fc')];
  const ratio=min(2,max(1,ctx.canvas.width/W)),extent=a*4.8;
  const cloth=document.createElement('canvas');cloth.width=Math.ceil(extent*ratio);cloth.height=Math.ceil(a*5.76*ratio);
  const g=cloth.getContext('2d');g.scale(ratio,ratio);g.lineJoin=g.lineCap='round';
@@ -48,8 +49,8 @@ window.riteScenes[7]=env=>{
  }
  function line(p,c,alpha,w){g.globalAlpha=alpha;g.strokeStyle=c;g.lineWidth=w;g.stroke(p)}
  function shine(p,k=1){
-  line(p,'#679ee0',.09*k,.034);line(p,'#98ccec',.27*k,.017);
-  line(p,'#d5f6ff',.86*k,max(.0075,.67/a))
+  line(p,(day100?'#4479b9':'#679ee0'),.09*k,.034);line(p,(day100?'#325f9f':'#98ccec'),.27*k,.017);
+  line(p,(day100?'#193d78':'#d5f6ff'),.86*k,max(.0075,.67/a))
  }
  const bez=(p,q,r,s,v)=>p*(1-v)**3+3*q*v*(1-v)**2+3*r*v*v*(1-v)+s*v**3;
  function bit(x,y,b,opacity,size=.078,ink=3,turn=0){
@@ -129,7 +130,7 @@ window.riteScenes[7]=env=>{
   const lining=new Path2D();
   for(let i=0;i<=96;i++)lining.lineTo(...lip(i/48-1,-1));
   for(let i=96;i>=0;i--)lining.lineTo(...lip(i/48-1,1));
-  lining.closePath();g.fillStyle='#020d21';g.globalAlpha=.63;g.fill(lining);
+  lining.closePath();g.fillStyle=(day100?'#bcd3e9':'#020d21');g.globalAlpha=.63;g.fill(lining);
   shine(path(u=>lip(2*u-1,-1),96),.82);
   for(let j=0;j<38;j++)line(path(v=>pleat(j/18.5-1,v,-1),18),palette[j%5],.13,.005);
   const tucked=sm((dy-.36)/2.14)*sm((1.31-abs(dx))/.64);
@@ -141,7 +142,7 @@ window.riteScenes[7]=env=>{
   // Transparent warp. Density increases near the turns of the folded silk.
   g.save();g.clip(body);
   const wash=g.createLinearGradient(-1.03,0,1.03,0);
-  for(const [p,c] of [[0,'#8bc8fb51'],[.09,'#607fb32a'],[.27,'#0a163304'],[.72,'#15295205'],[.94,'#749bd72a'],[1,'#abdafa58']])wash.addColorStop(p,c);
+  for(const [p,c] of [[0,(day100?'#325f9f51':'#8bc8fb51')],[.09,(day100?'#4479b92a':'#607fb32a')],[.27,(day100?'#bcd3e904':'#0a163304')],[.72,(day100?'#bcd3e905':'#15295205')],[.94,(day100?'#4479b92a':'#749bd72a')],[1,(day100?'#325f9f58':'#abdafa58')]])wash.addColorStop(p,c);
   g.fillStyle=wash;g.globalAlpha=.82;g.fill(body);
   for(let j=-38;j<=38;j++){
    let x=sin(j*PI/76),h=.5+.5*cos(x*14.2);
@@ -151,7 +152,7 @@ window.riteScenes[7]=env=>{
   for(let j=-4;j<=4;j++){
    const x=j/4.5;
    shine(path(v=>pleat(x,v),24),.56);
-   line(path(v=>edge(x,v*.43),40),'#bad4ed',.20,.006)
+   line(path(v=>edge(x,v*.43),40),(day100?'#193d78':'#bad4ed'),.20,.006)
   }
   // A continuous doubled seam folds inward on each side and meets below the ink.
   for(let n=0;n<3;n++){
@@ -169,7 +170,7 @@ window.riteScenes[7]=env=>{
     const p=.56+.44*sin(7*j+n*5.453+t*1.1+s);
     const fade=sm(u/.09)*sm((.994-u)/.28);
     if(p>.37)bit(x,y,(n+j*j+(n>>1))&1,(.2+.51*p)*fade,.063+.027*p,(j%2)?12:2,.17*r*sin(u*5));
-    else{g.fillStyle='#b3dbff';g.globalAlpha=fade*.6;g.fillRect(x-.007,y-.007,.014,.014)}
+    else{g.fillStyle=(day100?'#325f9f':'#b3dbff');g.globalAlpha=fade*.6;g.fillRect(x-.007,y-.007,.014,.014)}
    }
   }
   g.restore();
@@ -179,8 +180,8 @@ window.riteScenes[7]=env=>{
   g.restore();
   ctx.save();ctx.globalAlpha=1-hide;
   ctx.drawImage(cloth,X-extent*.5,y0-2.94*a,cloth.width/ratio,cloth.height/ratio);ctx.restore();
-  glow(X+x*scale,y0+y*scale,a*1.26,'#8db4e9',(.21-.06*tucked)*(1-hide));
-  for(let s of [-1,1]){const [cx,cy]=clasp(s);glow(X+cx*scale,y0+cy*scale,.37*scale,'#9ee8ff',(inBag?.40:.18)*(1-hide))}
+  glow(X+x*scale,y0+y*scale,a*1.26,(day100?'#325f9f':'#8db4e9'),(.21-.06*tucked)*(1-hide));
+  for(let s of [-1,1]){const [cx,cy]=clasp(s);glow(X+cx*scale,y0+cy*scale,.37*scale,(day100?'#325f9f':'#9ee8ff'),(inBag?.40:.18)*(1-hide))}
  }
 
  // Particles leave the two drawstrings at the places where the knots tighten.
@@ -202,7 +203,7 @@ window.riteScenes[7]=env=>{
  }
  function silk(f){
   when=f;if(released67||f<=0||f>1.22)return;
-  points??=spin();ctx.save();ctx.globalCompositeOperation='lighter';
+  points??=spin();ctx.save();ctx.globalCompositeOperation=day100?'source-over':'lighter';
   for(let i=0;i<points.length;i++){
    const p=points[i],t=f-p.delay;if(t<=0)continue;
    let x=p.x+p.vx*t,y=p.y+p.vy*t,alpha=sm(t/.14)*(1-sm((f-.5)/.72))*(.43+.5*p.size),d=.68+1.42*p.size;
@@ -224,4 +225,5 @@ window.riteScenes[7]=env=>{
   resumePouch:s=>{if(s?.inBag){inBag=true;side=s.side;dy=2.51;hint()}}
  }
 };
+})();
 

@@ -1,3 +1,4 @@
+(()=>{const day100=document.documentElement.dataset.draft55==='line';
 /* Codex · 2026-12-30. 张贴 · twin shutters projected from their hinges. */
 window.riteScenes[3]=e=>{
  const {W,H,src,ctx:g,glow}=e,{sin,cos,min,max,abs,hypot,PI,exp}=Math;
@@ -43,7 +44,7 @@ window.riteScenes[3]=e=>{
  // brackets and door leaves. Coordinates follow the door height, not the screen.
  const unit=tall/400,TAU=2*PI,skin=[],embers=[],drop=[];
  const noise=()=>rand()+rand()+rand()-1.5;
- const white='#ecf4ff',blue='#90bded',ice='#c5dfef',gold='#ffe0ad',rose='#f4b481',iris='#b6bbee';
+ const white=(day100?'#193d78':'#ecf4ff'),blue=(day100?'#325f9f':'#90bded'),ice=(day100?'#193d78':'#c5dfef'),gold=(day100?'#bd592e':'#ffe0ad'),rose=(day100?'#bd592e':'#f4b481'),iris=(day100?'#325f9f':'#b6bbee');
  const pixel=min(2.4,max(1.25,g.canvas.width/W));
  const sky=document.createElement('canvas');
  const pad=269;
@@ -70,7 +71,7 @@ window.riteScenes[3]=e=>{
     sprinkle(x+(u-x)*t,y+(v-y)*t,br,ink,1,scatter);
    }
  }
- a.globalCompositeOperation='lighter';
+ a.globalCompositeOperation=day100?'source-over':'lighter';
  // Curved tile rows follow the pitch and foreshortening of each roof slope.
  const eave=(u,t)=>-210+56*(1-(1-t)**1.66)-u**3*(9+13*t)-19*t*u**11;
  for(const s of [-1,1]){
@@ -194,19 +195,19 @@ window.riteScenes[3]=e=>{
    // The galaxy behind the gap and the line of reflected light under it.
    g.globalCompositeOperation='source-over';
    const core=g.createRadialGradient(0,0,4,0,0,210);
-   core.addColorStop(0,'#030814');core.addColorStop(.78,'#070f24ab');core.addColorStop(1,'#0b112000');
+   core.addColorStop(0,(day100?'#dbe7f7':'#030814'));core.addColorStop(.78,(day100?'#bcd3e9ab':'#070f24ab'));core.addColorStop(1,(day100?'#bcd3e900':'#0b112000'));
    g.globalAlpha=alpha*.85;g.fillStyle=core;g.fillRect(-211,-211,422,422);
-   g.globalCompositeOperation='lighter';
-   glow(0,-18,123+100*open,'#859cf2',alpha*(.26+.24*open));
+   g.globalCompositeOperation=day100?'source-over':'lighter';
+   glow(0,-18,123+100*open,(day100?'#325f9f':'#859cf2'),alpha*(.26+.24*open));
    for(let j=0;j<5;j++){
      const r=8+14*j;
-     glow(0,2+(j-2)*34,r+12,'#93b6f4',alpha*(.29-.043*j)*(1-seal))
+     glow(0,2+(j-2)*34,r+12,(day100?'#325f9f':'#93b6f4'),alpha*(.29-.043*j)*(1-seal))
    }
    const gap=109*(1-c)+3;
    for(let j=0;j<95;j++){
     const q=embers[j],u=(q[6]+t*.092)%1;
     const x=.91*gap*cos(q[5])*u,y=-110+266*(1-u);
-    glow(x,y,1.1+q[2]*2.6,'#d8e1ff',alpha*(.4+.6*cos(t+q[5])**2)*sin(u*PI))
+    glow(x,y,1.1+q[2]*2.6,(day100?'#193d78':'#d8e1ff'),alpha*(.4+.6*cos(t+q[5])**2)*sin(u*PI))
    }
    // Luminous grains are projected onto the moving leaves. Star paths
    // near the centre bow away from the attached talisman as the doors part.
@@ -248,12 +249,12 @@ window.riteScenes[3]=e=>{
     const y=(tip?-137:-112)+u*(tip?115:285);
     const k=sin(PI*u)*alpha*(.23+.48*d.q);
     if(j%5===0)glyph(g,j&1,x,y,8.3,k*.55,14);
-    else glow(x,y,1.9+2.5*d.q,j%4?'#a4bafa':'#f8cd9b',k)
+    else glow(x,y,1.9+2.5*d.q,j%4?(day100?'#325f9f':'#a4bafa'):(day100?'#bd592e':'#f8cd9b'),k)
    }
    for(const s of [-1,1]){
-    glow(193*s,-142,24,'#fcc58f',alpha*(.33+.09*sin(2*t)));
-    glow(s*lightX*.96,178,24+12*open,'#a9c9f5',alpha*(.26+.12*sin(1.7*t)));
-    glow(s*122,-133,39,'#99bdff',alpha*(.19+.13*seal))
+    glow(193*s,-142,24,(day100?'#bd592e':'#fcc58f'),alpha*(.33+.09*sin(2*t)));
+    glow(s*lightX*.96,178,24+12*open,(day100?'#325f9f':'#a9c9f5'),alpha*(.26+.12*sin(1.7*t)));
+    glow(s*122,-133,39,(day100?'#325f9f':'#99bdff'),alpha*(.19+.13*seal))
    }
    g.restore()
  }
@@ -268,21 +269,21 @@ window.riteScenes[3]=e=>{
   const opacity=1-S((f-.09)/.83);
   if(opacity>.001){
    const entry=e.reduced||drag||settle||complete?1:S(t/.62),px=waiting?x:X,py=waiting?y:Y;
-   glow(px,py,th*(.96+.44*heat),'#a7bff2',(.07+.045*heat)*opacity);
+   glow(px,py,th*(.96+.44*heat),(day100?'#325f9f':'#a7bff2'),(.07+.045*heat)*opacity);
    g.save();g.translate(px,py);
    const z=1+(1-entry)*.51;g.scale(z,z);g.globalAlpha=opacity;g.drawImage(src,-tw/2,-th/2,tw,th);g.restore()
   }
   if(waiting)return;
   clock=f;if(released67)return;
-  g.save();g.globalCompositeOperation='lighter';
+  g.save();g.globalCompositeOperation=day100?'source-over':'lighter';
   for(let i=0;i<n;i++){
    const s=stars[i],power=S((f-s.lag)/.14)*(1-S((f-.83-.18*s.q)/.59));
    if(power<.008)continue;
    const [px,py]=place(s,f);
-   if(i%6===0)glow(px,py,8+10*s.q,'#93ddff',.58*power);
+   if(i%6===0)glow(px,py,8+10*s.q,(day100?'#325f9f':'#93ddff'),.58*power);
    if(i%7===0)glyph(g,i&1,px,py,4.5+s.q*4.5,power*.77,3);
    else{
-    g.globalAlpha=power*(.53+.37*s.q);g.fillStyle=i%3?'#c6f5ff':'#9eaeff';
+    g.globalAlpha=power*(.53+.37*s.q);g.fillStyle=i%3?(day100?'#193d78':'#c6f5ff'):(day100?'#325f9f':'#9eaeff');
     g.beginPath();g.arc(px,py,s.size*.62,0,2*PI);g.fill()
    }
   }
@@ -304,4 +305,5 @@ window.riteScenes[3]=e=>{
  function up(px,py){if(!drag)return;move(px,py);if(hit)auto();else{cancel();e.setHint('拖到门中央，松手贴上','扉の中央で指を離す')}}
  return {draw,down,move,up,cancel,auto,emit,post:{low,center:Y,height:th,roof:C-.57*tall}}
 };
+})();
 

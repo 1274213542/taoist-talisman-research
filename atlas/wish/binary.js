@@ -1,7 +1,8 @@
+(()=>{const day100=document.documentElement.dataset.draft55==='line';
 /* Codex 2026-12-29. Reusable depth-sampled type atlas and orbit projection. */
 (()=>{
  const PI=Math.PI,T=PI*2;
- const skins=['#84e3e6','#b4e6ff','#c7fff3','#d9f4ff','#e4fff8','#f2fcff','#ff94b9','#8cabff','#ec99ff','#6affcf','#ffd68b','#63dcff','#75afe4','#93c6f4','#c1e1ff','#ed9b83'];
+ const skins=[(day100?'#126883':'#84e3e6'),(day100?'#325f9f':'#b4e6ff'),(day100?'#126883':'#c7fff3'),(day100?'#193d78':'#d9f4ff'),(day100?'#126883':'#e4fff8'),(day100?'#193d78':'#f2fcff'),(day100?'#bd592e':'#ff94b9'),(day100?'#325f9f':'#8cabff'),(day100?'#6a56a6':'#ec99ff'),(day100?'#126883':'#6affcf'),(day100?'#bd592e':'#ffd68b'),(day100?'#1688b2':'#63dcff'),(day100?'#4479b9':'#75afe4'),(day100?'#325f9f':'#93c6f4'),(day100?'#193d78':'#c1e1ff'),(day100?'#bd592e':'#ed9b83')];
  const stamps=skins.map((color,i)=>[0,1].map(bit=>{
  let c=document.createElement('canvas');c.width=54;c.height=72;
  let g=c.getContext('2d');g.font='400 43px "SFMono-Regular",Menlo,Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;
@@ -22,7 +23,7 @@
  if(performance.now()-last>1600)mouse=[0,0];pos[0]+=(mouse[0]-pos[0])*.06;pos[1]+=(mouse[1]-pos[1])*.06;
  const end=document.body.classList.contains('acting'),reading=document.body.dataset.mode==='gallery'||document.body.dataset.mode==='action';
  let span=Math.hypot(W,H),num=Math.min(strata.length,Math.round(W*H/2000)+115);
- g.save();g.globalCompositeOperation='lighter';
+ g.save();g.globalCompositeOperation=day100?'source-over':'lighter';
  for(let i=0;i<num;i++){
   let [u,v,z,w,j,b]=strata[i],f=i%3,phase=u*T+t*(.013+.022*v)*(f===1?-1:1),front=(1+Math.sin(phase+f*1.7))*.5;
   let depth=.2*z+.8*front,rad=(.38+.11*f+.28*(w-.5)+Math.sin(phase*3+v)*.021);
@@ -40,4 +41,5 @@
  g.restore()
  }
  window.codeSky={glyph,sky};
+})();
 })();

@@ -2,7 +2,9 @@
 <!-- Codex • 2026-12-30 · Isolated original wish renderer -->
 <html lang="zh-Hans"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>星空</title>
+<script>
+ try{if(new URL(location.href).searchParams.get('sky')==='line'||(parent!==window&&parent.document.documentElement.dataset.draft55==='line'))document.documentElement.dataset.draft55='line'}catch{}
+ </script><title>星空</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../wish.css?v=2e8fa2e301">
 <style>
@@ -16,18 +18,25 @@ html,body{height:100%;min-height:0;overflow:hidden}
 #haze{z-index:0}
 @media(max-height:470px){#finish #blessing h2{font-size:22px}}
 #finish{isolation:isolate}
+html[data-draft55=line]{
+   &, & body, & .nebula {background:linear-gradient(152deg,#fafafa 3%,#f7f9fc 38%,#f4f7fc 69%,#fefefe 94%);color:#183656}
+   & .nebula:before, & .nebula:after{background:none}
+   & #haze{opacity:.42}
+   & #finish{background:transparent}
+   & #finish #blessing :is(h2,p){color:#173555;text-shadow:0 1px 4px #ffffff;font-weight:380}
+ }
 </style></head>
 <body class="acting" inert>
 <div class="nebula"></div><canvas id="haze"></canvas>
-<script src="../binary.js?v=cc5c98e"></script>
+<script src="../binary.js?v=105"></script>
 <script src="../ritual.js?v=5b5e6ca28c"></script>
-<script src="../fire65.js?v=cc5c98e"></script>
-<script src="../endings.js?v=92"></script>
-<script src="../effects.js?v=86"></script>
-<script src="../gate.js?v=93"></script>
-<script src="../chime.js?v=cc5c98e"></script>
-<script src="../water65.js?v=cc5c98e"></script>
-<script src="../bag65.js?v=3dba618b26"></script>
-<script src="../drink69.js?v=cc5c98e"></script>
+<script src="../fire65.js?v=105"></script>
+<script src="../endings.js?v=105"></script>
+<script src="../effects.js?v=105"></script>
+<script src="../gate.js?v=105"></script>
+<script src="../chime.js?v=105"></script>
+<script src="../water65.js?v=105"></script>
+<script src="../bag65.js?v=105"></script>
+<script src="../drink69.js?v=105"></script>
 <script src="../maker70.js?v=95"></script>
 <script src="grade.js?v=86"></script><script src="../optical.js?v=3c2d054d80"></script><script src="../lines91.js?v=02fa86f695"></script><script src="screen.js?v=94"></script></body></html>
