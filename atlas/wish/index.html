@@ -12,7 +12,7 @@
    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content','light')
  }
  if(key==='color'){p.searchParams.set('sky','line');try{history.replaceState(history.state,'',p)}catch{}}
-})();</script><link rel="stylesheet" href="../paper98.css?v=102"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+})();</script><link rel="stylesheet" href="../paper98.css?v=103"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="Codex"><meta name="date" content="2026-12-29"><style>html{background:#18212d;color-scheme:dark}*{scrollbar-color:#aab9cc66 transparent}html[data-loading74] body>header,html[data-loading74] main{visibility:hidden}
   @media(prefers-reduced-motion:no-preference){html[data-in74] body>header,html[data-in74] main{animation:arrive74 .36s ease-out} @keyframes arrive74{from{opacity:0}}}</style>
   <script>document.documentElement.dataset.loading74='';addEventListener('DOMContentLoaded',()=>{const d=document.documentElement;delete d.dataset.loading74;d.dataset.in74='';setTimeout(()=>delete d.dataset.in74,450)},{once:true})</script>
@@ -1881,11 +1881,12 @@ function routes71(src){
  }
  function draw(ctx,q,l,top,r,time){
    if(!live.length)return;
+   const paper=document.documentElement.dataset.draft55==='line';
    for(let j=0;j<live.length;j++){
      const i=live[j],n=i*4,age=q-when[i],v=grain[i],u=phase(age,-.009,.018+.018*v),wet=phase(age,.004,.044)*(1-phase(age,.05,.187)),settled=phase(q,.87,1);
-     out[n]=mix(154+u*(71+19*v)+wet*24,233,settled);
-     out[n+1]=mix(42+u*(32+20*v)+wet*50,92,settled);
-     out[n+2]=mix(29+u*(26+28*v)+wet*28,70,settled);
+     out[n]=mix(154+u*(71+19*v)+wet*24,paper?190:233,settled);
+     out[n+1]=mix(42+u*(32+20*v)+wet*50,paper?56:92,settled);
+     out[n+2]=mix(29+u*(26+28*v)+wet*28,paper?40:70,settled);
      out[n+3]=rgba[n+3]*u*(.81+.19*cl(v*1.4+phase(age,.056,.2)))
    }
    g.putImageData(pix,0,0);
@@ -2041,7 +2042,7 @@ function routes71(src){
 
  function paint(g,src){
    const w=src.width,h=src.height;
-   g.clearRect(0,0,w,h);g.drawImage(dye(src,'#e95c46'),0,0);
+   g.clearRect(0,0,w,h);g.drawImage(dye(src,document.documentElement.dataset.draft55==='line'?'#be3828':'#e95c46'),0,0);
    stamp(g,place({x:w/2,y:h/2,w,h}),face(current).mask)
  }
  function describe(){
@@ -2059,7 +2060,7 @@ function routes71(src){
   cv.setAttribute('aria-hidden','true');wrap.append(cv,caption,skip);document.body.append(wrap);
   const words=document.getElementById('words');
   document.body.dataset.inking='yes';words.inert=true;skip.focus({preventScroll:true});
-  const paper98=document.documentElement.dataset.draft55==='line',under98=paper98?dye(src,'#344457'):src;const impression=face(current),scribe=describe();const red=dye(src,'#e95c46'),path=routes71(src);wrap.dataset.routes=path.count;wrap.dataset.lanes=path.tracks;
+  const paper98=document.documentElement.dataset.draft55==='line',under98=paper98?dye(src,'#344457'):src;const impression=face(current),scribe=describe();const red=dye(src,paper98?'#be3828':'#e95c46'),path=routes71(src);wrap.dataset.routes=path.count;wrap.dataset.lanes=path.tracks;
   const glow=window.riteGlow(g),reduced=matchMedia('(prefers-reduced-motion:reduce)');
   let request=0,closing=false,base=performance.now(),W,H,D,changed=false,stage=-1,noteX,noteY,dock;
   const fit=c=>{const r=c.getBoundingClientRect();return{x:r.left+r.width*.5,y:r.top+r.height*.5,w:r.width,h:r.height}};
@@ -2088,9 +2089,9 @@ function routes71(src){
     const t=(now-base)*.001,dest=words.querySelector('.plate[aria-pressed=true] canvas');
     if(reduced.matches||t>=9.04||!wrap.isConnected||words.querySelector('.plate[aria-pressed=true][data-fail]'))return stop(true);
     const reveal=phase(t,8.28,9.02);
-    if(t>8.23&&!wrap.dataset.releasing){
+    if(t>(paper98?8.72:8.23)&&!wrap.dataset.releasing){
       wrap.dataset.releasing='1';
-      for(const e of words.children)if(e.id!=='rail')e.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:650,easing:'ease-out'});
+      for(const e of words.children)if(e.id!=='rail')e.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:paper98?312:650,easing:'ease-out'});
       document.body.dataset.inking='release'
     }
     const pad=min(W*.047,39),wide=W>=830||H<=510&&W>H;
@@ -2135,7 +2136,7 @@ function routes71(src){
     glow(ax,ay,focus*1.08,'#94362c',close*(.052+.072*impact));
     g.restore();}g.globalAlpha=1;
     if(elapsed<1){
-      g.globalAlpha=(1-.88*phase(t,.02,.6))*(1-phase(t,3.81,4.46));
+      g.globalAlpha=(1-(paper98?.39:.88)*phase(t,.02,.6))*(1-phase(t,3.81,4.46));
       g.drawImage(under98,l,top,r.w,r.h);
       path.draw(g,elapsed,l,top,r,t)
     }else{
@@ -5373,7 +5374,9 @@ function move(k,slip=0,initial=false){
    if(!b.isConnected||Number(b.dataset.abs)>4)return;
    const c=document.createElement('canvas');c.width=src.width;c.height=src.height;
    const brush=c.getContext('2d');brush.drawImage(src,0,0);
-   if(st.view==='action'&&st.proof)window.make70.paint(brush,src)
+   if(st.view==='action'&&st.proof){
+     window.make70.paint(brush,src);c.dataset.cinnabar='1'
+   }
    b.replaceChildren(c);
    if(b.getAttribute('aria-pressed')==='true')words.querySelector('[data-cmd=send],[data-cmd=pick]').disabled=false
   }catch{
@@ -5599,7 +5602,10 @@ function cmd(c){
 function positionSource69(e,reset=true){
  if(!e.target||e.target.id!=='source'||!e.target.open)return;
  const box=e.target.querySelector('.cite');if(reset)box.scrollTop=0;
- const r=e.target.querySelector('summary').getBoundingClientRect(),a=r.top,b=innerHeight-r.bottom;
+ const r=e.target.querySelector('summary').getBoundingClientRect();
+ const top=Math.max(0,el('site72')?.getBoundingClientRect().bottom||0,
+    document.querySelector('#words .browseTop')?.getBoundingClientRect().bottom||0);
+ const a=r.top-top,b=innerHeight-r.bottom;
  e.target.dataset.side=a>=b?'above':'below';
  e.target.style.setProperty('--space',Math.floor(Math.max(80,Math.max(a,b)-14))+'px');
  const x=r.x+r.width*.5,bw=Math.min(350,innerWidth-32);

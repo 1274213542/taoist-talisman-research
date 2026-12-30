@@ -163,3 +163,94 @@
    & #finish {color:#f4f7fa;--sub:#c6ced6;--ink81:#ecf3fc;--line:rgba(235,242,253,.36);--fill:rgba(218,232,252,.046)}
  }
 }
+/* The information line stays below the orbit, outside the navigation rail. */
+@layer daylight98 {
+ #cosmos #gstage #plateDeck:is([data-chart="8"],[data-chart="9"]):not(.zoomed,.readingArc) .plateMeta{
+   top:var(--caption99,77%)!important; left:50%!important;right:auto!important;bottom:auto!important;
+   translate:none!important;transform:translateX(-50%)!important;
+   display:flex!important;align-items:baseline!important;justify-content:center!important;
+   gap:4px 15px;flex-wrap:wrap;width:min(92%,650px)!important;
+   text-align:center!important;line-height:1.34!important;pointer-events:none;
+   & span,& b{display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;text-align:center!important;white-space:nowrap;margin:0!important;letter-spacing:.065em;font-weight:360!important}
+   & span{font-size:15px!important}
+   & b{font-size:12px!important;font-variant-numeric:tabular-nums}
+   & p{flex:0 0 auto!important;width:auto!important;margin:0!important;font-size:12px!important}
+   & p:empty{display:none!important}
+   @media(max-width:620px){
+     gap:4px 11px;
+     & span{font-size:14px!important}
+     & b{font-size:11.5px!important}
+     & p{flex-basis:100%}
+   }
+   @media(max-height:520px) and (orientation:landscape){
+     & span{font-size:12px!important}
+     & b{font-size:11px!important}
+     & p{display:none!important}
+   }
+ }
+ html[data-draft55=line] #cosmos #plateDeck .plateMeta {
+    &, & span {color:#142f52!important}
+    & :is(b,p,p span,small) {color:#3e5879!important}
+    & * {text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+ }
+}
+
+
+@layer daylight98 {
+ html[data-draft55=line][data-page98=wish] {
+   & body:is([data-mode=action],[data-mode=gallery]) main {
+      box-sizing:border-box;
+      min-height:100svh!important;
+      padding-block-start:calc(env(safe-area-inset-top,0px) + 80px)!important;
+      @media(max-width:760px){padding-block-start:calc(env(safe-area-inset-top,0px) + 64px)!important}
+      @media(max-height:510px) and (orientation:landscape){
+        padding-block-start:calc(env(safe-area-inset-top,0px) + 67px)!important;
+        padding-block-end:max(5px,env(safe-area-inset-bottom))!important
+      }
+   }
+   & #words :is(h1,h2,legend,.qual,button,summary,.tip,#how65,#how65 span,#how65 small,#caption p,.cite,.cite p,.methodRef,.makingSources),
+   & #auto70 :is(strong,span,span b), & #menu72 :is(button,a){
+     color:#172f4b!important; -webkit-text-fill-color:currentColor!important;
+     font-weight:400!important;text-shadow:none!important;
+   }
+   & #words :is(.qual,#how65 small,#caption p,summary,.cite p), & #auto70 span {
+     color:#314862!important;opacity:1!important
+   }
+   & #words #source {background:none!important;box-shadow:none!important}
+   & #words #source[open] .cite{
+      background:linear-gradient(145deg,#fff,#f1f6fd)!important;
+      color:#172f4b!important;border:1px solid #203d652b!important;
+      box-shadow:0 8px 36px #162e501a!important;opacity:1!important;
+   }
+   & #source[open] .cite :is(a,summary){color:#1e4c89!important;font-weight:430!important}
+   & #source[open] .cite :is(.methodRef,.makingSources){border-color:#233c5b33!important}
+   & #count i{background:#a0aebe!important;box-shadow:none!important}
+   & #count .here{background:#244c80!important}
+   & #words :is(.pill,.answers button,.write,nav button,.bar button){
+     box-shadow:inset 0 0 0 1px #3859824d!important
+   }
+   & #words #methods button[aria-pressed=true], & #words .commit:not([disabled]) {
+     background:#dce8f7!important;color:#102f54!important;
+     box-shadow:inset 0 0 0 1px #4569968f!important;font-weight:460!important;
+   }
+   & #words #methods button[aria-pressed=false]:hover{background:#edf3fb!important}
+   & :is(#words,#auto70,#menu72) :focus-visible{outline:2px solid #295088!important;outline-offset:3px}
+   & #rail .plate[aria-pressed=true]{filter:none!important}
+   & #rail .plate canvas[data-cinnabar] {filter:none!important;mix-blend-mode:normal!important}
+   & #auto70 :is(strong,strong em) {color:#952f23!important;font-weight:420!important}
+   & #auto70 button {font-weight:400!important}
+   & #finish {background-color:#071225!important}
+   & #finish :is(button,.riteHint,.riteTitle,#blessing p,#blessing h2){
+      color:#f4f8ff!important;-webkit-text-fill-color:currentColor!important;
+      font-weight:400!important;text-shadow:0 1px 6px #061321bd!important
+   }
+   & #words .commit:not(:disabled) {
+      background:#e1ecf9!important;color:#112f57!important;
+      box-shadow:inset 0 0 0 1px #32588c70!important
+   }
+   & #words :is(.write input,#answer){color:#162f53!important;font-weight:400!important}
+   & #words .write input::placeholder {color:#435875!important;opacity:1!important}
+   & #words :is(h1,h2) {font-weight:360!important}
+   & #words #how65>span {font-weight:380!important}
+ }
+}
