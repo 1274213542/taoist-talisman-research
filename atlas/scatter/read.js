@@ -19,7 +19,7 @@ const leader=(row,i)=>{
 for(const row of rows)row.u.forEach((part,j)=>{
  if(leader(row,j)!==j)return;
  const word=phrase(row,part);
- if(!word||norm(word).length<2)return;
+ if(!word||/[？□]/.test(word)||norm(word).length<2)return;
  if(!exactPhrases112.has(word))exactPhrases112.set(word,[]);
  exactPhrases112.get(word).push({row,j,cut:part[8]||part[0]});
 });
@@ -29,13 +29,20 @@ function textMatches(r,i,w){
  const omit=r.opposite?.[partKey(r,i)]||[];
  return (exactPhrases112.get(w)||[]).filter(({row,j,cut})=>row!==r&&cut!==(part[8]||part[0])&&!omit.some(([id,n])=>id===row.id&&n===partKey(row,j)));
 }
-const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...Object.entries(r.reclassified||{}).flatMap(([n,x])=>[r.id+"@"+n,...x.slice(2)]),...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap((u,i)=>[u[1],u[2],u[3],phrase(r,u),r.catalogPhrase?.[partKey(r,i)],r.id+"@"+partKey(r,i)])].join('|'));
+const searchReadings=(r,i)=>{
+ if(partKey(r,i)!==2)return '';
+ if(['S32-067-840311','S32-067-ff1367'].includes(r.id))return '飛仙捉疾|飛仙捷疾';
+ if(['S32-052-b3d7f0','S32-052-dc4bba'].includes(r.id))return '飛天捉疾|飛天捷疾|飛天提疾';
+ if(['S31-714-8e7038','S31-714-2aad31'].includes(r.id))return '飛天捉疾|飛天捷疾';
+ return '';
+};
+const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...Object.entries(r.reclassified||{}).flatMap(([n,x])=>[r.id+"@"+n,...x.slice(2)]),...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap((u,i)=>[u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[partKey(r,i)],r.id+"@"+partKey(r,i)])].join('|'));
 for(let r of rows)r.key=rowKey(r);
 // One entry per physical diagram. A shared diagram may occur under more than one heading.
 const platesByCut=new Map();
 for (const r of rows) r.u.forEach((u,i)=>{
  const key=u[8]||u[0],bucket=platesByCut.get(key)||[];
- bucket.push({u,r,i,key:norm([shelf(r),r.j,r.t,r.alias,r.p,r.id,u[1],u[2],u[3],phrase(r,u),r.catalogPhrase?.[partKey(r,i)],r.id+'@'+partKey(r,i)].join('|'))});
+ bucket.push({u,r,i,key:norm([shelf(r),r.j,r.t,r.alias,r.p,r.id,u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[partKey(r,i)],r.id+'@'+partKey(r,i)].join('|'))});
  platesByCut.set(key,bucket)
 });
 const cutIndex=Array.from(platesByCut.values());
@@ -80,7 +87,14 @@ function catalog(){
  if(tab==='prior'){const paired=linksByPrior.get(r[0]);return line('../index.html#loc='+encodeURIComponent(r[0]+'~0'),r[1],r[2],t('细读','詳しく'))+(paired?'<div class="related"><a href="'+target(paired)+'">'+esc(paired.t)+' · '+t('分图与附文','分図と傍注')+'</a></div>':'')}
  // The order on the page can be 1,20,2. Stable identifiers require equality.
  const requestedKey=q.trim().split(/\s+/).map(norm).find(word=>/^s[0-9]+-[0-9]+-[a-f0-9]+@[0-9]+$/.test(word));
- let i=q?r.u.findIndex((u,i)=>(!requestedKey||norm(r.id+"@"+partKey(r,i))===requestedKey)&&match(norm([shelf(r),r.t,r.j,u[1],u[2],u[3],phrase(r,u),r.catalogPhrase?.[partKey(r,i)],r.id+'@'+partKey(r,i)].join('|')),q)):-1;
+ let i=q?r.u.findIndex((u,i)=>(!requestedKey||norm(r.id+"@"+partKey(r,i))===requestedKey)&&match(norm([shelf(r),r.t,r.j,u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[partKey(r,i)],r.id+'@'+partKey(r,i)].join('|')),q)):-1;
+ // Search the inscription on each fragment before using its combined reading.
+ if(q&&!requestedKey&&r.joint){
+   const head=norm([shelf(r),r.j,r.t,r.id].join('|'));
+   const terms=q.trim().split(/\s+/).map(norm).filter(w=>w.length>=2&&!head.includes(w));
+   const local=terms.length?r.u.findIndex(u=>terms.every(w=>norm(u[2]).includes(w))):-1;
+   if(local>=0)i=local;
+ }
  const noteNumber=Object.keys(r.reclassified||{}).find(n=>norm(q)===norm(r.id+'@'+n));
  let a=noteNumber?href({plate:r.id,part:noteNumber}):target(r,Math.max(i,0)),file=r.img||r.fr?.[0][0]||r.u[0]?.[0];
  if(!local)return line(a,r.t,sv(r)+' · '+where(r.v,r.p),typ(r));
@@ -186,7 +200,7 @@ function plate(r,f){
   root.innerHTML=head+'<p class="note">'+t('此处另列，不计入聚形部件。','この箇所は別に記録し、聚形符の構成要素には数えない。')+'</p><div class="related"><a href="'+target(r)+'">'+t('原书分图','原書の分図')+'</a>'+full(r.v,page)+'</div>';return
  }
  const i=Math.min(r.u.length-1,Math.max(0,r.partIds?r.partIds.indexOf(requested):requested-1)),u=r.u[i],p=u?.[3]||r.p,other=r.rel.map(([id,basis])=>{let v=table.get(id);return '<a href="'+target(v)+'">'+esc(v.t)+' · '+esc(sv(v))+'</a>'}).join('');
- const w=phrase(r,u),same=textMatches(r,i,w);
+ const w=phrase(r,u),same=w&&!/[？□]/.test(w)?textMatches(r,i,w):[];
  let html='<small>'+esc(sv(r))+'</small><h1>'+esc(r.t)+'</h1>';
  let ref=u?.[11]&&table.get(u[10]),wholeRow=ref||r;
  if(f.has('source')&&local){
