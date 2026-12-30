@@ -20,7 +20,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=105&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=106&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -31,7 +31,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=105'+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=106'+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -828,11 +828,13 @@ function route81(id,write=true){
  routing81=id;chosen=0;gesture=null;front.inert=true;front.setAttribute('aria-busy','true');
  front.setAttribute('data-await81',id);a.setAttribute('aria-current','location');
  const v=portal=prepare81(),start=performance.now();stage.style.transform='';
+ if(id==='map')v.dataset.section101='map';
+ const mapReady=()=>id==='map'&&v.contentWindow?.enterSection81&&!v.contentDocument?.documentElement.hasAttribute('data-arriving49');
  let applied=0,readyAt=0;
  const update=now=>{
   if(serial!==cancel81||v!==portal)return;
   let gap=now-start;
-  if(!applied&&isLive81(v)){
+  if(!applied&&(mapReady()||isLive81(v))){
    releaseCamera81();
    const win=v.contentWindow;
    if(typeof win.enterSection81!=='function'){location.replace(a.href);return}
@@ -867,10 +869,12 @@ function route81(id,write=true){
     if(id==='map')d.getElementById('earth55App')?.addEventListener('close',returnToGate,{once:true});
     if(id==='menu'){
      const drawer=d.getElementById('navA');
+     d.defaultView.entryMenu101=returnToGate;
+     if(!drawer.contains(d.activeElement))drawer.querySelector('.cap46 [data-go=menu]')?.focus({preventScroll:true});
      const back=e=>{if(e.target===drawer||e.target.closest('#navA .coverA,#navA .cap46 [data-go=menu]')){e.stopImmediatePropagation();e.preventDefault();returnToGate()}};
      const key=e=>{if(e.key==='Escape'&&!drawer.hidden){e.stopImmediatePropagation();e.preventDefault();returnToGate()}};
      d.defaultView.addEventListener('click',back,true);d.defaultView.addEventListener('keydown',key,true);
-     const cleanup=new MutationObserver(()=>{if(drawer.hidden){cleanup.disconnect();d.defaultView?.removeEventListener('click',back,true);d.defaultView?.removeEventListener('keydown',key,true)}});
+     const cleanup=new MutationObserver(()=>{if(drawer.hidden){cleanup.disconnect();if(d.defaultView)delete d.defaultView.entryMenu101;d.defaultView?.removeEventListener('click',back,true);d.defaultView?.removeEventListener('keydown',key,true)}});
      cleanup.observe(drawer,{attributeFilter:['hidden']})
     }
     if(id==='lookup'){
@@ -889,6 +893,34 @@ function route81(id,write=true){
   requestAnimationFrame(update)
  };
  requestAnimationFrame(update)
+}
+// Borrow the existing live frame only after a clear intent to open the menu.
+{
+ const menu101=topBar.querySelector('[data-target=menu]');
+ let intent101=0;const warmed101=new WeakSet();
+ const park101=ms=>{
+  const v=flight81;
+  if(!v||!warmed101.has(v)||chosen>=0||routing81||aim<0)return;
+  clearTimeout(park81);
+  park81=setTimeout(()=>{
+    if(v===flight81&&v!==portal&&chosen<0&&!routing81&&aim>=0)drop81()
+  },ms)
+ };
+ const ready101=()=>{
+  clearTimeout(intent101);
+  if(chosen>=0||routing81||flight81||reduced.matches||!idle100.fast())return;
+  warmed101.add(prepare81());park101(4000)
+ };
+ const plan101=()=>{
+  clearTimeout(intent101);intent101=setTimeout(ready101,120)
+ };
+ const release101=()=>{clearTimeout(intent101);park101(1800)};
+ menu101?.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')plan101()});
+ let tab101=-Infinity;
+ topBar.addEventListener('keydown',e=>{if(e.key==='Tab')tab101=performance.now()});
+ menu101?.addEventListener('focus',()=>{if(performance.now()-tab101<230&&menu101.matches(':focus-visible'))plan101()});
+ menu101?.addEventListener('pointerdown',e=>{if(e.isPrimary&&!e.button&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey)ready101()});
+ for(const type of ['blur','pointerleave','pointercancel'])menu101?.addEventListener(type,release101)
 }
 topBar.addEventListener('click',e=>{
  const a=e.target.closest('a');if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
