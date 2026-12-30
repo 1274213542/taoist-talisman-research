@@ -30,10 +30,10 @@ window.folio102=(()=>{
  }
  const pending=new Map(),initial=key();
  let photograph=null;
- const prepared103=new WeakMap();
+ const prepared103=new WeakMap(),decoded103=new WeakSet();
  function prime103(){
    const im=photograph;
-   if(!im||!im.naturalWidth||!initial||key()!==initial||!window.tables74?.rec||prepared103.has(im))return;
+   if(!im||!decoded103.has(im)||!im.complete||!im.naturalWidth||!initial||key()!==initial||!window.tables74?.rec||prepared103.has(im))return;
    const r=window.tables74.rec.find(o=>o.id===initial);
    if(!r||r.fullOnly||['viet','m343','m304','m305'].includes(r.id))return;
    const box=r.box||[0,0,1,1];
@@ -96,7 +96,7 @@ window.folio102=(()=>{
       if(!data?.docs?.[k]||!data.url?.[k])return null;
       if(initial===k&&key()===k&&/^media\/[a-z0-9_-]+\.(?:webp|jpg|png)$/i.test(data.url[k])){
         const im=photograph=new Image();im.decoding='async';im.fetchPriority='high';im.src=data.url[k];
-        im.decode().then(prime103,()=>{});
+        im.decode().then(()=>{decoded103.add(im);prime103()},()=>{});
       }
       return data
     }).catch(()=>null).finally(()=>clearTimeout(timer));
@@ -14828,7 +14828,7 @@ function figures94(q,w,pts,opacity,mini){
    const readiness=ease42(seed?.isImage?.035:.14,seed?.isImage?.6:.93,mix);
    p.full=!!(readiness>.65&&p.alpha>.36&&edge52>.54&&room>=.50);
    p.pick=p.full&&!busy;
-   if(field&&lift?.id===id&&!motion.matches&&!paused){
+   if(field&&lift?.id===id&&room>=.50&&!motion.matches&&!paused){
      p.unfold103=ease42(0,430,now103-lift.since);
      if(p.unfold103<.77)p.full=p.pick=false;
      p.alpha=Math.max(p.alpha,.58*edge52)
