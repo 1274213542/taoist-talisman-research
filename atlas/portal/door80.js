@@ -20,7 +20,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=118&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=119&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -31,7 +31,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=118'+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=119'+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -255,6 +255,9 @@ function compile(){
  const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(a);
  let loc={};for(let key of ['arrival87','leftView','rightView','params','motion','size','fog','bridge81'])loc[key]=gl.getUniformLocation(program,key);
  return f=>{
+  if(chosen===0&&part>=1&&slope===0&&f.bridge>=1){
+   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);return
+  }
   gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
   gl.viewport(0,0,sky.width,sky.height);
   for(let i=0;i<2;i++){
@@ -352,7 +355,7 @@ function foreground(frame){
     const strength=power*(1-sm(frame.fly87,.12,.67))*(1-sm(abs(u),.115,.43))*(.53+.45*sin(a+now*(.57+b.z)));
     if(j%23===0&&strength>.06){
      c.globalAlpha=.88*strength;c.fillStyle=j%3?'#f1cde9':'#fff4ce';
-     c.font=(8+4*b.b)*min(2.7,v.scale**.8)+'px Menlo,Consolas,monospace';c.fillText(j%2?'1':'0',bx,by)
+     c.font=(Math.round((8+4*b.b)*min(2.7,v.scale**.8)*2)/2)+'px Menlo,Consolas,monospace';c.fillText(j%2?'1':'0',bx,by)
     }else point(c,bx,by,(1.7+6*b.h**5)*scale*min(2,v.scale),strength*.94,j%2?3:2)
    }
   }else{
@@ -509,13 +512,25 @@ function drop81(){
 }
 function prepare81(){
  clearTimeout(park81);
- if(flight81?.isConnected&&flight81.src===links[0].href)return flight81;
+ if(flight81?.isConnected&&flight81.src===links[0].href){
+   try{delete flight81.contentWindow.parked119}catch{}
+   return flight81
+ }
  drop81();
  const v=flight81=document.createElement('iframe');
  v.title=labels[0].firstElementChild.textContent;
  v.inert=true;v.setAttribute('aria-hidden','true');v.setAttribute('data-lens81','');
  asleep100=null;v.src=links[0].href;stage.replaceChildren(v);
- v.addEventListener('load',refresh,{once:true});
+ v.dataset.preview119='';
+ const discard=()=>{if(v===flight81&&v!==portal&&chosen<0&&!routing81)drop81()};
+ v.addEventListener('error',discard,{once:true});
+ v.addEventListener('load',()=>{
+   try{
+     const d=v.contentDocument;
+     if(d?.URL!=='about:blank'&&!d?.getElementById('gbar'))discard()
+   }catch{discard()}
+   refresh()
+ });
  return v
 }
 function isLive81(v){
@@ -527,6 +542,12 @@ function isLive81(v){
 function travel81(f,now){
  f.bridge=0;
  if(!flight81||chosen===1)return;
+ // A transparent, unselected preview has no visible movement to render.
+ if(sceneAt81&&chosen<0&&aim>=0&&soft[0]<.09){
+   try{flight81.contentWindow.parked119=true}catch{}
+   return
+ }
+ try{if(flight81.contentWindow.parked119)delete flight81.contentWindow.parked119}catch{}
  if(!sceneAt81&&isLive81(flight81))sceneAt81=now;
  const v=positions[0],m=reduced.matches?1:sm(f.voyage,.025,.937);
  const dx=(v.x-W*.5)*(1-m),dy=(v.y-H*.5)*(1-m);
@@ -540,16 +561,16 @@ function travel81(f,now){
  try{
   const win=flight81.contentWindow;
   win.dolly81=camera;
-  const titles=on?sm(f.voyage,.815,.992):0;
-  if(titles>0)win.document.documentElement.style.setProperty('--titles81',String(titles))
+  if(on&&f.voyage>.74&&!win.document.documentElement.hasAttribute('data-show119'))
+    win.document.documentElement.setAttribute('data-show119','')
  }catch{}
 }
 function releaseCamera81(){
  if(flight81)try{
   const win=flight81.contentWindow;
-  delete win.dolly81;
+  delete win.parked119;delete win.dolly81;
   win.document.documentElement.removeAttribute('data-flight81');
-  win.document.documentElement.style.removeProperty('--titles81');
+  win.document.documentElement.removeAttribute('data-show119');
   flight81.removeAttribute('data-lens81')
  }catch{}
  stage.style.transform=''
@@ -568,8 +589,9 @@ function pose(now){
  const journey=chosen===0;
  const elapsed=max(0,since-waitForMist);
  // While the network catches up, the lens can open but cannot outrun the live scene.
- const drift=.238*(1-exp(-elapsed/574));
- const t=journey&&!smooth?1360*mix(drift,1,liveAt?sm(now-liveAt,0,1640):0):elapsed;
+ const drift=.39*(1-exp(-elapsed/524));
+ const landing=liveAt?sm(now-liveAt,0,flightDuration119):0;
+ const t=journey&&!smooth?1360*mix(drift,1,landing):elapsed;
  const voyage=smooth?0:sm(t,20,1360);
  const wishing=chosen===1&&!smooth;
  const fly87=wishing?sm(t,0,1610):0;
@@ -594,7 +616,7 @@ function pose(now){
  const zoom=1+voyage**2*(journey?2.73:.092);
  const centerY=.432;
  let screenFade=liveAt?sm(now-liveAt,0,smooth?1:570):0;
- if(journey&&liveAt&&!smooth)screenFade=sm(now-liveAt,940,1640);
+ if(journey&&liveAt&&!smooth)screenFade=sm(now-liveAt,flightDuration119*.52,flightDuration119);
  if(wishing)screenFade=sm(open87,.59,1);
  const f={fly87,open87,voyage,turn,speed,travel:3.06*sm(t,70,1780)+max(0,t-1600)*.00029,
   iris:0,flare:0};
@@ -636,6 +658,7 @@ function pose(now){
 }
 
 
+let flightDuration119=1260,confirm119=null;
 let waitForMist=0,ready=false,swap=0,waiter=0,brokenTimer=0,loading=false;
 function step(now){
  stream=0;if(revealed||routing81)return;
@@ -650,7 +673,11 @@ function step(now){
  lean=mix(lean,aim,easeIn);if(abs(aim-lean)<.00015)lean=aim;
  px=mix(px,x,calm?1:1-exp(-dt*4.5));py=mix(py,y,calm?1:1-exp(-dt*4.5));
  if(!calm)phase+=dt;
- if(ready&&!liveAt&&now-launched>(calm?0:(chosen===0?0:768)+waitForMist))liveAt=now;
+ if(chosen===0&&!ready&&portal===flight81)confirm119?.();
+ if(ready&&!liveAt&&now-launched>(calm?0:(chosen===0?0:768)+waitForMist)){
+   liveAt=now;
+   flightDuration119=max(860,1280-.39*max(0,now-launched-waitForMist))
+ }
  pose(now);
  if(!revealed&&(!calm||(ready&&chosen>=0)))refresh()
 }
@@ -698,9 +725,9 @@ const idle100=(()=>{
 // A second HTML request on iframe navigation is common after rel=prefetch.
 let asleep100=null;
 const missed100=new Set();
-function stage100(){
+function stage100(pressed=false){
  if(missed100.has(links[1].href))return;
- if(!idle100.can()||chosen>=0||aim<0||flight81||routing81||navigator.deviceMemory<=2)return;
+ if(!idle100.can()||chosen>=0||(!pressed&&aim<0)||flight81||routing81||navigator.deviceMemory<=2)return;
  if(asleep100?.isConnected&&asleep100.src===links[1].href)return;
  asleep100?.remove();
  const v=asleep100=document.createElement('iframe');
@@ -724,7 +751,13 @@ function stage100(){
  stage.append(v)
 }
 function home100(){
- idle100.later(710,stage100);
+ // Prime one real context on a known fast unmetered connection. A move to
+ // Make a Wish wins even if the atlas is still loading.
+ idle100.later(240,()=>{
+   if(chosen<0&&aim===0&&!gesture&&!asleep100&&!flight81&&!routing81&&idle100.fast()&&!reduced.matches)
+     prepare81()
+ });
+ idle100.later(1050,()=>{if(!flight81&&aim>=0)stage100()});
  idle100.later(1960,()=>{if(chosen<0&&!routing81&&!flight81)idle100.pre('map-57742f16b81ed6.png')})
 }
 new MutationObserver(()=>{
@@ -741,10 +774,14 @@ function warm(dir){
  if(!dir||!idle100.can())return;
  if(dir<0){
   clearTimeout(park81);
-  if(!reduced.matches)warmTimer=setTimeout(()=>{if(chosen<0&&aim<0)prepare81()},136);
+  if(!reduced.matches)warmTimer=setTimeout(()=>{if(chosen<0&&aim<0)prepare81()},68);
   return
  }
- warmTimer=setTimeout(stage100,110)
+ warmTimer=setTimeout(()=>{
+   if(aim<=0||chosen>=0||routing81)return;
+   if(flight81&&idle100.can())drop81();
+   stage100()
+ },170)
 }
 function inPanel(X,Y){
  if(Y<cap||Y>H-pad||X<pad||X>W-pad)return false;
@@ -779,7 +816,13 @@ front.addEventListener('pointerleave',e=>{
 });
 front.addEventListener('pointerdown',e=>{
  if(chosen>=0)return;
- if(!inPanel(e.clientX,e.clientY)||e.pointerType==='mouse')return;
+ if(!inPanel(e.clientX,e.clientY))return;
+ if(e.isPrimary&&!e.button&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.target.closest('a')===links[0]&&idle100.can())prepare81();
+ if(e.isPrimary&&!e.button&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.target.closest('a')===links[1]&&idle100.can()){
+   if(flight81)drop81();
+   stage100(true)
+ }
+ if(e.pointerType==='mouse')return;
  if(!e.isPrimary){gesture=null;activate(0);blockClick=performance.now()+570;return}
  const k=links.indexOf(e.target.closest('a'));
  if(k<0)return;
@@ -828,13 +871,14 @@ function route81(id,write=true){
  routing81=id;chosen=0;gesture=null;front.inert=true;front.setAttribute('aria-busy','true');
  front.setAttribute('data-await81',id);a.setAttribute('aria-current','location');
  const v=portal=prepare81(),start=performance.now();stage.style.transform='';
+ v.removeAttribute('data-preview119');
  if(id==='map')v.dataset.section101='map';
  const mapReady=()=>id==='map'&&v.contentWindow?.enterSection81&&!v.contentDocument?.documentElement.hasAttribute('data-arriving49');
  let applied=0,readyAt=0;
  const update=now=>{
   if(serial!==cancel81||v!==portal)return;
   let gap=now-start;
-  if(!applied&&(mapReady()||isLive81(v))){
+  if(!applied&&(mapReady()||isLive81(v))&&typeof v.contentWindow?.enterSection81==="function"){
    releaseCamera81();
    const win=v.contentWindow;
    if(typeof win.enterSection81!=='function'){location.replace(a.href);return}
@@ -946,15 +990,21 @@ function enter(i,write){
  asleep100=null;
  const token=++swap;
  portal=frame;
+ if(!i)frame.removeAttribute('data-preview119');
  frame.title=labels[i].firstElementChild.textContent;
  frame.inert=true;frame.setAttribute('aria-hidden','true');
- waitForMist=reduced.matches?0:(i?285:510)*(1-soft[i]);chosen=i;gesture=null;launched=performance.now();aim=i?1:-1;
+ waitForMist=reduced.matches?0:(i?285:90)*(1-soft[i]);chosen=i;gesture=null;launched=performance.now();aim=i?1:-1;
  front.inert=true;front.setAttribute('aria-busy','true');
+ if(!i&&!reduced.matches)for(const layer of [sky,stars]){
+   // Match both ends exactly. Overscan is limited to the middle of the move.
+   layer.animate([{transform:'scale(1)'},{transform:'scale(1.065)',offset:.58},{transform:'scale(1)'}],
+     {id:'lens119',duration:1550,easing:'cubic-bezier(.21,.48,.56,.99)'})
+ }
  function loaded(){
   if(token!==swap||ready||!frame.isConnected)return;
   if(!i&&!isLive81(frame))return;
   if(i&&!reduced.matches)try{frame.contentDocument.documentElement.style.setProperty('--land87','0')}catch{}
-  ready=true;clearInterval(waiter);clearTimeout(brokenTimer);refresh()
+  ready=true;confirm119=null;clearInterval(waiter);clearTimeout(brokenTimer);refresh()
  }
  frame.addEventListener('load',()=>{
   if(token!==swap)return;
@@ -978,7 +1028,8 @@ function enter(i,write){
      if(win.document.querySelector('[data-cmd="a0"]'))loaded()
    }catch{}
  }else if(i){frame.src=destination;stage.replaceChildren(frame)}
- else loaded();
+ else {confirm119=loaded;loaded()}
+ if(ready){refresh();return}
  waiter=setInterval(()=>{
   if(token!==swap||ready)return;
   try{
@@ -998,7 +1049,8 @@ function finish(){
  clearInterval(waiter);clearTimeout(brokenTimer);
 }
 function restore(focus){
- const old=chosen,anchor81=fromHeader81;fromHeader81=null;unroute81();swap++;clearInterval(waiter);clearTimeout(brokenTimer);
+ for(const layer of [sky,stars])for(const a of layer.getAnimations())if(a.id==='lens119')a.cancel();
+ const old=chosen,anchor81=fromHeader81;fromHeader81=null;confirm119=null;unroute81();swap++;clearInterval(waiter);clearTimeout(brokenTimer);
  const backFrame=portal;drop81();clearTimeout(warmTimer);
  soft[0]=soft[1]=0;
  if(backFrame&&focus&&!reduced.matches){
