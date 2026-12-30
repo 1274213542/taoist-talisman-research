@@ -20,7 +20,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=120&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=121&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -31,7 +31,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=120'+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=121'+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -547,13 +547,17 @@ function travel81(f,now){
    try{flight81.contentWindow.parked119=true}catch{}
    return
  }
- try{if(flight81.contentWindow.parked119)delete flight81.contentWindow.parked119}catch{}
+ try{
+   const win=flight81.contentWindow;
+   if(passage120&&sceneAt81&&f.voyage>.32&&isLive81(flight81))win.parked119=true;
+   else if(win.parked119)delete win.parked119
+ }catch{}
  if(!sceneAt81&&isLive81(flight81))sceneAt81=now;
  const v=positions[0],m=reduced.matches?1:sm(f.voyage,.025,.937);
  const dx=(v.x-W*.5)*(1-m),dy=(v.y-H*.5)*(1-m);
  stage.style.transform='translate3d('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px,0)';
  if(passage120){
-   passage120.draw(now,f.voyage);
+   if(f.voyage>.32)passage120.draw(now,f.voyage);
    if(f.voyage>.5){f.bridge=sm(f.voyage,.50,.89)}
  }
  if(!sceneAt81)return;
@@ -592,11 +596,9 @@ function pose(now){
  const since=chosen>=0?max(0,now-launched):0;
  const journey=chosen===0;
  const elapsed=max(0,since-waitForMist);
- // While the network catches up, the lens can open but cannot outrun the live scene.
- const drift=.39*(1-exp(-elapsed/524));
- const landing=liveAt?sm(now-liveAt,0,flightDuration119):0;
- const t=journey&&!smooth?1360*mix(drift,1,landing):elapsed;
- const voyage=smooth?0:sm(t,20,1360);
+ // Keep the camera advancing through the full 1.61 s approach without a second ease.
+ const t=elapsed;
+ const voyage=smooth?0:sm(t,journey?0:20,journey?1610:1360);
  const wishing=chosen===1&&!smooth;
  const fly87=wishing?sm(t,0,1610):0;
  const open87=wishing&&liveAt?sm(now-liveAt,0,999):0;
@@ -620,7 +622,7 @@ function pose(now){
  const zoom=1+voyage**2*(journey?2.73:.092);
  const centerY=.432;
  let screenFade=liveAt?sm(now-liveAt,0,smooth?1:570):0;
- if(journey&&liveAt&&!smooth)screenFade=sm(now-liveAt,flightDuration119*.52,flightDuration119);
+ if(journey&&liveAt&&!smooth)screenFade=sm(now-liveAt,768,flightDuration119);
  if(wishing)screenFade=sm(open87,.59,1);
  const f={fly87,open87,voyage,turn,speed,travel:3.06*sm(t,70,1780)+max(0,t-1600)*.00029,
   iris:0,flare:0};
@@ -683,7 +685,7 @@ function step(now){
  if(chosen===0&&!ready&&portal===flight81)confirm119?.();
  if(chosen===0&&!calm&&!liveAt&&now-launched>=waitForMist){
    liveAt=launched+waitForMist;
-   flightDuration119=840
+   flightDuration119=768+999
  }
  if(chosen===0&&!calm&&!ready&&!passage120&&now-launched>=245){
    passage120=begin120();
@@ -1278,7 +1280,7 @@ const desk39=[[.492,.452],[.285,.395],[.782,.287],[.717,.62],[.339,.668],[.346,.
    if(!reduce)digits(g,wide,tall,cx,cy,.62*log(state.zoom)+.6*v,clock,.27,white?6:0);
    state.sites=q;drawn++;
    box.style.opacity='1';back.style.opacity=labelAlpha;
-   if(v>.83)arm()
+   if(v>.83&&+front.style.opacity<.46)arm()
  }
  function zoom(scale,x,y){
   if(!state.focus)state.focus=nearest(x,y,true)?.id||'';
@@ -1345,7 +1347,7 @@ function handoff120(now){
  const flight=passage120;
  if(!flight)return;
  flight.draw(now,1);
- front.style.opacity='0';
+ if(front.style.opacity!=='0')front.style.opacity='0';
  if(!ready||flight.state.grab)return;
  const cv=portal?.contentDocument?.getElementById('nebula');
  if(!isLive81(portal))return;
@@ -1370,12 +1372,12 @@ function enter(i,write){
  if(!i)frame.removeAttribute('data-preview119');
  frame.title=labels[i].firstElementChild.textContent;
  frame.inert=true;frame.setAttribute('aria-hidden','true');
- waitForMist=reduced.matches?0:(i?285:90)*(1-soft[i]);chosen=i;gesture=null;launched=performance.now();aim=i?1:-1;
+ waitForMist=reduced.matches?0:285*(1-soft[i]);chosen=i;gesture=null;launched=performance.now();aim=i?1:-1;
  front.inert=true;front.setAttribute('aria-busy','true');
  if(!i&&!reduced.matches)for(const layer of [sky,stars]){
    // Match both ends exactly. Overscan is limited to the middle of the move.
    layer.animate([{transform:'scale(1)'},{transform:'scale(1.065)',offset:.58},{transform:'scale(1)'}],
-     {id:'lens119',duration:1550,easing:'cubic-bezier(.21,.48,.56,.99)'})
+     {id:'lens119',duration:1767,easing:'cubic-bezier(.21,.48,.56,.99)'})
  }
  function loaded(){
   if(token!==swap||ready||!frame.isConnected)return;

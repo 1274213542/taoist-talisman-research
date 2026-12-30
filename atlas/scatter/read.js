@@ -92,7 +92,9 @@ function catalog(){
  if(q&&!requestedKey&&r.joint){
    const head=norm([shelf(r),r.j,r.t,r.id].join('|'));
    const terms=q.trim().split(/\s+/).map(norm).filter(w=>w.length>=2&&!head.includes(w));
-   const local=terms.length?r.u.findIndex(u=>terms.every(w=>norm(u[2]).includes(w))):-1;
+   const literal=terms.join('');
+   const exact=literal?r.u.findIndex(u=>norm(u[2])===literal):-1;
+   const local=exact>=0?exact:terms.length?r.u.findIndex(u=>terms.every(w=>norm(u[2]).includes(w))):-1;
    if(local>=0)i=local;
  }
  const noteNumber=Object.keys(r.reclassified||{}).find(n=>norm(q)===norm(r.id+'@'+n));
