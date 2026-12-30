@@ -138,6 +138,14 @@ function plate(r,f){
   const uses=platesByCut.get(u[8]||u[0]).filter(a=>a.r!==r||a.i!==i);
   if(uses.length)html+='<div class="section"><small>'+t('此分图另见','分図の別掲箇所')+'</small><div class="related">'+uses.map(a=>'<a href="'+target(a.r,a.i)+'">'+esc(a.r.t)+' · '+(a.i+1)+'</a>').join('')+'</div></div>';
  }
+ const checkedCaption=[["S32-068-887694@11", "S10-617-28012d@5", "第32册第67页的「二十八宿」层层叠横，左下拖出一笔。第10册第617页的图笔画交叉，向两侧回环。两处都提到二十八宿，不能互推在聚形中的位置。", "第32冊67頁の「二十八宿」は横画が重なり、左下に一画が伸びる。第10冊617頁では線が交差し、左右に輪を描く。どちらにも二十八宿とあるが、一方の位置を他方の聚形符に当てはめることはできない。"], ["S30-394-b186a6@9", "S26-887-4d9f2a@15", "第30册「遠捉符」以折线连七点。「貪巨祿文廉武破」列在「陽日」下，另列「陰日」。第26册「火鈴符」为回环曲笔，七字在左列。此处只对读两图共有的七字。", "第30冊の「遠捉符」では折れ線が七点を結ぶ。「貪巨祿文廉武破」は「陽日」の下にあり、「陰日」は別に記される。第26冊の「火鈴符」では線が輪を描き、七字は左の列にある。ここでは両図に共通する七字を対照する。"], ["S10-635-8147d0@4", "S32-068-e9f4ca@3", "第10册「氣字治病符」的横画中段有缺墨。「開天門」旁另有一字，待考。第32册「大火鈴符」在「開天門」上方画一竖，向右折出。两图的折角有别。", "第10冊の「氣字治病符」では横画の途中に墨のかすれがある。「開天門」のそばにもう一字あるが、判読できない。第32冊の「大火鈴符」では「開天門」の上に縦画があり、下端で右へ折れる。"]].find(x=>x.slice(0,2).includes(r.id+'@'+partKey(r,i)));
+ if(checkedCaption){
+   const id=r.id+'@'+partKey(r,i),[key,n]=checkedCaption[id===checkedCaption[0]?1:0].split('@'),otherRow=table.get(key);
+   const otherPart=otherRow.partIds?otherRow.partIds.indexOf(+n):+n-1;
+   const j=same.findIndex(q=>q===otherRow&&sameIndex(q,u,w)===otherPart);
+   if(j>=0)same.splice(j,1);
+   html+='<div class="section" data-collation><small>'+t('异书附文对读','別書の注記と対照')+'</small><p class="note">'+esc(t(checkedCaption[2],checkedCaption[3]))+'</p><div class="related"><a href="'+target(otherRow,otherPart)+'">'+esc(otherRow.t)+' · '+t('分图 ','分図 ')+n+'</a></div></div>';
+ }
  const partners=r.opposite?.[partKey(r,i)]||[];
  if(partners.length&&((r.v===3&&r.p===622&&r.t.startsWith('七月誦經')&&partKey(r,i)==3)||(r.id==='S30-871-aa3239'&&partKey(r,i)==4)))html+='<p class="note">'+t('「五行回旋」在第 3 册第三图写作夹有小字的长折，在第 30 册第四图写作三层交叉。两处附文相同，图形有别。','「五行回旋」の図は、第3冊の第三図では小字を挟む長い折り返し、第30冊の第四図では三段の交差を示す。傍注は同じだが、形は異なる。')+'</p>';if(partners.length&&((r.v===3&&r.p===622&&r.t.startsWith('十月誦經'))||r.id==='S30-871-5529c2')&&[2,3].includes(+partKey(r,i)))html+='<p class="note">'+t('分叉的点列在第 3 册附「神變帝臺」，在第 30 册附「明炁九衢」。下方链接按附文对读，图形各异。','下で枝分かれする点列に、第3冊では「神變帝臺」、第30冊では「明炁九衢」とある。以下は形の異なる分図を傍注に沿って対照したもの。')+'</p>';if(partners.length)html+='<div class="section"><small>'+t('同题异书 · 分图对读','同題の別書 · 分図の対照')+'</small><div class="related">'+partners.map(([k,l])=>{const x=table.get(k),j=x.partIds?x.partIds.indexOf(l):l-1;return '<a class="partner" href="'+target(x,j)+'">'+esc(sv(x))+'<br>'+esc(x.u[j][2]||x.u[j][1])+'　'+t('分图 ','分図 ')+(j+1)+'</a>'}).join('')+'</div></div>';
  if(same.length)html+='<div class="section"><small>'+t('附文同文','同文の傍注')+' · '+esc(w)+'</small><div class="related">'+same.map(x=>'<a href="'+target(x,sameIndex(x,u,w))+'">'+esc(x.t)+' · '+x.p+'</a>').join('')+'</div></div>';
