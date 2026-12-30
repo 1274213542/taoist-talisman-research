@@ -20,18 +20,18 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=107&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=108&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
- document.documentElement.lang=jp?'ja':'zh-Hans';
+ document.documentElement.lang=jp?'ja':'zh-Hans';document.querySelector('#nav80 .insignia')?.setAttribute('aria-label',jp?'ホーム':'首页');
  links[0].setAttribute('aria-label',jp?'Database 符図誌を開く':'Database 打开符图志');
  links[1].setAttribute('aria-label',jp?'Make a Wish 願いを託す':'Make a Wish 写下心愿');
  labels[0].firstElementChild.textContent=jp?'符図誌':'符图志';
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=107'+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v=108'+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -848,14 +848,19 @@ function route81(id,write=true){
       ['years','index','lab'].includes(id)?!d.getElementById('gpaper').hidden:true;
     if(shown||now-applied>1750)readyAt=now
   }
-  const progress=readyAt?(calm?1:sm(now-readyAt,0,694)):0;
+  const map101=id==='map';
+  const progress=readyAt?(calm?1:sm(now-readyAt,0,map101?300:694)):0;
+  if(map101&&readyAt&&v.inert){
+    v.inert=false;v.removeAttribute('aria-hidden');
+    front.style.pointerEvents='none';
+  }
   const move=calm?0:sm(gap,0,460);
   const tilt=1-progress;
   front.style.opacity=String(1-progress);
   // Keep navigation at the same coordinates and move only the view below it.
   if(!calm){
-   stage.style.filter=progress>0&&progress<1?'blur('+(8*tilt).toFixed(2)+'px)':'';
-   stage.style.transform=progress>0&&progress<1?'scale('+(1-.022*tilt)+')':'';
+   stage.style.filter=!map101&&progress>0&&progress<1?'blur('+(8*tilt).toFixed(2)+'px)':'';
+   stage.style.transform=!map101&&progress>0&&progress<1?'scale('+(1-.022*tilt)+')':'';
    front.style.setProperty('--leave81',String(move));
   }
   if(progress>=1){
@@ -866,7 +871,7 @@ function route81(id,write=true){
      const locale=d.documentElement.dataset.lang9;
      window.chooseEntry81(locale)
     };
-    if(id==='map')d.getElementById('earth55App')?.addEventListener('close',returnToGate,{once:true});
+    if(id==='map'){const globe=d.getElementById('earth55App');if(!globe?.open){returnToGate();return}globe.addEventListener('close',returnToGate,{once:true})}
     if(id==='menu'){
      const drawer=d.getElementById('navA');
      d.defaultView.entryMenu101=returnToGate;
@@ -1003,7 +1008,7 @@ function restore(focus){
  }else stage.replaceChildren();
  waitForMist=0;portal=null;ready=false;liveAt=0;chosen=-1;
  lean=aim=focus&&!anchor81&&old>=0?old?1:-1:0;px=py=x=y=tick=blockClick=0;gesture=null;
- revealed=false;front.hidden=false;front.inert=false;front.removeAttribute('aria-busy');front.style.opacity='1';
+ revealed=false;front.hidden=false;front.inert=false;front.style.removeProperty('pointer-events');front.removeAttribute('aria-busy');front.style.opacity='1';
  localise();resize();pose(performance.now());
  if(focus&&old>=0)(anchor81||links[old]).focus({preventScroll:true});
  refresh()

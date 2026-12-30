@@ -80,6 +80,7 @@
      row.style.cssText='display:block;overflow-wrap:anywhere;word-break:normal;line-break:strict;text-wrap:balance';return row});
     el.replaceChildren(...rows)
   };
+  if(el.matches('#blessing h2')&&fits(0,text.length,width(0,text.length))){el.textContent=text;return}
   if(cn){
     const chunks=text.match(/[^，]+，?/gu)||[];
     let i=0;
