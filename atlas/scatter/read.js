@@ -197,6 +197,7 @@ function plate(r,f){
    let links=[];
    if(witness.print){const [url,pgs]=witness.print;for(const pg of pgs)links.push(reference(url+'#page='+pg,t('明刊影像 ','明刊本 画像')+pg))}
    if(witness.entry)links.push(reference(witness.entry,t('目录首条','目録の冒頭項目')));
+   if(witness.transcript)links.push(reference(witness.transcript,t('Kanripo 转录','漢籍リポジトリ・翻刻')));
    if(witness.reading)links.push(reference(witness.reading,t('识典古籍','識典古籍')));
    if(links.length)html+='<div class="related" data-witness-refs>'+links.join('')+'</div>';
  }
