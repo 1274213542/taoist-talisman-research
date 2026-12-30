@@ -4,13 +4,14 @@ let ja=new URLSearchParams(location.search).get('lang')==='ja', t=(z,j)=>ja?j:z;
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const table=new Map(rows.map(r=>[r.id,r])),alias='灵靈宝寶图圖书書门門开開闭閉户戶阴陰阳陽气氣气炁医醫总總隐隱净淨观觀历歷东東传傳张張龙龍号號凤鳳护護镇鎮应應摄攝诀訣录錄录籙箓籙里裏国國纬緯发發将將转轉画畫钟鐘狱獄断斷灭滅补補体體火火点點书書飞飛经經无無会會祸禍双雙形形单單线線横橫为為辟闢页頁冲衝显顯岁歲真眞宝寳云雲华華秘祕药藥处處帝帝驱驅杀殺缚縛压壓师師猫貓净淨灾災坏壞钩鉤车車枢樞链鏈锁鎖节節长長寿壽恶惡黑黑咒呪将將总緫鉴鑑炼鍊猪豬遗遺缠纏简簡请請山山应応礼禮礼礼广廣龟龜络絡炼煉变變气気阴陰阳陽上上灯燈救救东東领領济濟顺順节節地地丰豐种種众衆福福分分乐樂';
 const m={"並":"并","來":"来","俱":"具","個":"个","倫":"伦","側":"侧","備":"备","傳":"传","傷":"伤","傾":"倾","儀":"仪","億":"亿","兇":"凶","兌":"兑","兒":"儿","內":"内","兩":"两","則":"则","剛":"刚","劉":"刘","劍":"剑","動":"动","勝":"胜","勞":"劳","勢":"势","勳":"勋","匱":"匮","參":"参","問":"问","啓":"启","喫":"吃","單":"单","嘔":"呕","噓":"嘘","嚴":"严","國":"国","圍":"围","圓":"圆","圖":"图","執":"执","報":"报","塊":"块","塗":"涂","塵":"尘","墮":"堕","壘":"垒","壯":"壮","壽":"寿","夢":"梦","奧":"奥","奪":"夺","婁":"娄","嬰":"婴","宮":"宫","實":"实","寧":"宁","寶":"宝","將":"将","尋":"寻","對":"对","導":"导","屍":"尸","屢":"屡","層":"层","帥":"帅","師":"师","帶":"带","廟":"庙","廣":"广","廻":"回","張":"张","強":"强","彎":"弯","後":"后","復":"复","徹":"彻","惡":"恶","愛":"爱","慶":"庆","應":"应","懸":"悬","懼":"惧","戰":"战","戶":"户","捲":"卷","掛":"挂","採":"采","撚":"捻","擁":"拥","擔":"担","據":"据","擲":"掷","攝":"摄","攢":"攒","斬":"斩","斷":"断","昇":"升","時":"时","暘":"旸","暢":"畅","暫":"暂","曆":"历","曇":"昙","書":"书","會":"会","東":"东","條":"条","梟":"枭","業":"业","極":"极","榮":"荣","樂":"乐","標":"标","樞":"枢","樣":"样","橋":"桥","機":"机","橢":"椭","橫":"横","欄":"栏","歲":"岁","歷":"历","歸":"归","殘":"残","殺":"杀","氣":"气","決":"决","沒":"没","沖":"冲","涼":"凉","淨":"净","淪":"沦","淵":"渊","渦":"涡","滄":"沧","滅":"灭","滌":"涤","滯":"滞","滿":"满","漢":"汉","漿":"浆","潛":"潜","潤":"润","潰":"溃","澤":"泽","濁":"浊","濟":"济","瀆":"渎","瀝":"沥","灑":"洒","灝":"灏","為":"为","烏":"乌","無":"无","煉":"炼","煙":"烟","煥":"焕","熒":"荧","熱":"热","燈":"灯","燒":"烧","營":"营","燦":"灿","爛":"烂","爲":"为","狀":"状","獄":"狱","獨":"独","獸":"兽","現":"现","瑋":"玮","璣":"玑","環":"环","瓊":"琼","產":"产","畢":"毕","畫":"画","疊":"叠","瘧":"疟","癘":"疠","癩":"癞","癲":"癫","發":"发","盡":"尽","監":"监","盤":"盘","盧":"卢","眞":"真","眾":"众","祿":"禄","禍":"祸","禦":"御","禪":"禅","禮":"礼","稟":"禀","種":"种","稱":"称","穀":"谷","積":"积","穢":"秽","窮":"穷","竅":"窍","竇":"窦","竈":"灶","竪":"竖","筆":"笔","箇":"个","節":"节","範":"范","簡":"简","籙":"箓","紀":"纪","紅":"红","紋":"纹","納":"纳","純":"纯","細":"细","終":"终","組":"组","結":"结","絕":"绝","絡":"络","統":"统","絳":"绛","絶":"绝","經":"经","綠":"绿","綱":"纲","網":"网","緑":"绿","線":"线","緣":"缘","編":"编","縊":"缢","縛":"缚","縫":"缝","縱":"纵","總":"总","繞":"绕","續":"续","纏":"缠","羅":"罗","羣":"群","習":"习","聖":"圣","聲":"声","聽":"听","脈":"脉","脫":"脱","腎":"肾","腦":"脑","腳":"脚","腸":"肠","膽":"胆","臟":"脏","臨":"临","臺":"台","與":"与","興":"兴","舉":"举","華":"华","萬":"万","蒼":"苍","蓋":"盖","蔣":"蒋","蕩":"荡","薩":"萨","蘇":"苏","處":"处","虛":"虚","號":"号","蟄":"蛰","蟲":"虫","蠱":"蛊","蠻":"蛮","衆":"众","術":"术","衛":"卫","衝":"冲","補":"补","複":"复","見":"见","視":"视","親":"亲","覺":"觉","觀":"观","計":"计","訖":"讫","記":"记","訣":"诀","詔":"诏","誅":"诛","誥":"诰","誦":"诵","說":"说","請":"请","諸":"诸","謁":"谒","謠":"谣","謹":"谨","證":"证","識":"识","護":"护","讀":"读","變":"变","豎":"竖","貞":"贞","負":"负","貪":"贪","貫":"贯","貴":"贵","賊":"贼","賜":"赐","質":"质","趙":"赵","跡":"迹","蹤":"踪","車":"车","軍":"军","軒":"轩","軸":"轴","輔":"辅","輕":"轻","輝":"辉","輦":"辇","輪":"轮","輿":"舆","轄":"辖","轅":"辕","轉":"转","辭":"辞","辯":"辩","迴":"回","連":"连","遊":"游","運":"运","過":"过","達":"达","遙":"遥","遠":"远","遷":"迁","遺":"遗","還":"还","鄉":"乡","鄧":"邓","鄰":"邻","醜":"丑","醫":"医","釋":"释","鈎":"钩","鈴":"铃","鉞":"钺","鉤":"钩","銀":"银","錄":"录","錫":"锡","鍊":"炼","鎔":"镕","鎖":"锁","鎮":"镇","鐘":"钟","鐵":"铁","鑄":"铸","鑑":"鉴","钁":"䦆","長":"长","門":"门","閉":"闭","開":"开","間":"间","闔":"阖","闕":"阙","關":"关","陣":"阵","陰":"阴","陳":"陈","陽":"阳","際":"际","隨":"随","隱":"隐","雙":"双","離":"离","難":"难","雲":"云","電":"电","霧":"雾","靂":"雳","靈":"灵","靜":"静","韋":"韦","韓":"韩","響":"响","頁":"页","頂":"顶","順":"顺","須":"须","領":"领","頭":"头","題":"题","顔":"颜","願":"愿","顛":"颠","類":"类","顱":"颅","風":"风","飛":"飞","飲":"饮","養":"养","餘":"余","馬":"马","馳":"驰","駕":"驾","騁":"骋","騰":"腾","騶":"驺","驅":"驱","驍":"骁","驕":"骄","驚":"惊","驛":"驿","體":"体","鬱":"郁","鮮":"鲜","鳳":"凤","鷹":"鹰","麗":"丽","黃":"黄","點":"点","齊":"齐","齋":"斋","齒":"齿","齡":"龄","龍":"龙","龐":"庞"};for(let i=0;i<alias.length;i+=2)m[alias[i+1]]=alias[i];Object.assign(m,{戸:'户',霊:'灵',図:'图',関:'关',辟:'辟',闢:'闢',属:'属',弥:'弥',発:'发',辺:'边',嶽:'岳',壱:'一',圓:'圆',圏:'圈',國:'国',産:'产',誅:'诛',腎:'肾',膽:'胆',腸:'肠',歸:'归',湯:'汤',畢:'毕',紅:'红',驚:'惊',緑:'绿',靈:'灵',陰:'阴',竪:'竖',師:'师',飛:'飞',捉:'捉',變:'变',書:'书',匱:'匮',罡:'罡',劍:'剑',東:'东',鷄:'鸡',兩:'两',竅:'窍',鏈:'链',勅:'敕',敕:'敕',勑:'敕',凶:'凶',霊:'灵',巻:'卷',帥:'帅',帯:'带',護:'护',武:'武',総:'总',浄:'净',覚:'觉',伝:'传',薬:'药',陽:'阳',呪:'咒',図:'图',体:'体',発:'发',経:'经',鎮:'镇',気:'气',読:'读',顕:'显',焼:'烧',帰:'归',仏:'佛',竜:'龙',黒:'黑',東:'东',関:'关',絶:'绝',昇:'升',隠:'隐'});
+Object.assign(m,{'變':'变','釋':'释','獄':'狱','靈':'灵','鈴':'铃','闕':'阙','煉':'炼'});
 const norm=s=>Array.from(String(s||'').normalize('NFKC').toLowerCase(),x=>m[x]||x).join('').replace(/[　\s·《》「」]/g,'');
 const match=(hay,q)=>q.trim().split(/\s+/).every(w=>hay.includes(norm(w))),shelf=r=>books[r.b][0],sv=r=>shelf(r)+'　'+r.j,src=(v,p)=>'https://homeinmists.ilotus.org/docs/S'+String(v).padStart(2,'0')+'.pdf#page='+p;
 const where=(v,p)=>t('《道藏》第 '+v+' 册　'+p+' 页','『道蔵』第'+v+'冊　'+p+'頁'),path=()=>new URLSearchParams(location.hash.slice(1)),href=o=>'#'+new URLSearchParams(o);
 const partKey=(r,i)=>r.partIds?.[i]||i+1,target=(r,i=0)=>href({plate:r.id,part:partKey(r,i)}), full=(v,p)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+src(v,p)+'">'+where(v,p)+' ↗</a>';
 const phrase=(r,u)=>r.joint?.[u?.[9]]||u?.[2]||'';
 const sameIndex=(r,u,w)=>r.u.findIndex(y=>phrase(r,y)===w&&(y[8]||y[0])!==(u[8]||u[0]));
-const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap((u,i)=>[u[1],u[2],u[3],phrase(r,u),r.id+"@"+partKey(r,i)])].join('|'));
+const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...Object.values(r.reclassified||{}).flatMap(x=>x.slice(2)),...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap((u,i)=>[u[1],u[2],u[3],phrase(r,u),r.id+"@"+partKey(r,i)])].join('|'));
 for(let r of rows)r.key=rowKey(r);
 // One entry per physical diagram. A shared diagram may occur under more than one heading.
 const platesByCut=new Map();
@@ -43,7 +44,7 @@ function catalog(){
  const draw=()=>{
  let n=Math.max(0,Math.floor(+path().get('p')||0)),w=24;
  let url=(tab,p)=>href({q,book:b,tab,p});
- const cuts=cutIndex.map(uses=>uses.find(h=>(!b||shelf(h.r)===b)&&match(h.key,q))).filter(Boolean);
+ const cuts=cutIndex.map(uses=>uses.find(h=>(!b||shelf(h.r)===b)&&match(h.key,q)&&q.trim().split(/\s+/).every(w=>!/^s[0-9]+-[0-9]+-[a-f0-9]+@[0-9]+$/i.test(w)||norm(h.r.id+"@"+partKey(h.r,h.i))===norm(w)))).filter(Boolean);
  let directory=medical.filter((x,i)=>(!b||x[1]===b)&&match(groupKey[i],q));let leaves=queue.filter(x=>(!b||books[x[0]][0]===b)&&match(norm(books[x[0]][0]+' '+x[1]),q));let groups=rows.filter(r=>(!b||shelf(r)===b)&&match(r.key,q)),refs=cat.filter((x,i)=>(!b||books[x[1]][0]===b)&&match(basecat[i],q)),old=prior.filter(x=>(!b||x[4]===b)&&match(norm(x.join('|')),q));
  $('nav').innerHTML=[['plate',t('图组','図版'),groups.length],['cuts',t('分图','分図'),cuts.length],...(local?[['prior',t('原库细读','既存の図版'),old.length],['leaf',t('原书逐页','原書の各頁'),leaves.length],['med',t('散形题组','散形の項目'),directory.length],['cat',t('外部目录','外部目録'),refs.length]]:[])].map(([k,v,len])=>'<a '+(tab===k?'aria-current="page"':'')+' href="'+url(k,0)+'">'+v+'　'+len+'</a>').join('');
  const list=tab==='cuts'?cuts:tab==='med'?directory:tab==='leaf'?leaves:tab==='cat'?refs:tab==='prior'?old:groups; n=Math.min(n,Math.max(0,Math.ceil(list.length/w)-1));
@@ -70,8 +71,28 @@ function catalog(){
  $('input').oninput=query;$('select').onchange=query;draw()
 }
 function frame(b){return b?'<span class="frame" style="left:'+100*b[0]+'%;top:'+100*b[1]+'%;width:'+100*(b[2]-b[0])+'%;height:'+100*(b[3]-b[1])+'%"></span>':''}
+const readings={
+ 'S10-215-ddd17c':['第131页目录与第215页题签对读，第四字释为「變」。','131頁の目録と215頁の題を照合し、四字目を「變」と読んだ。'],
+ 'S10-404-406d2c':['本卷分列六图。王契真本把前四图的左右两部分分列，合计十图。可据附文对读，连圈方向有别。','本巻では六図。王契真本では最初の四図が左右に分かれ、計十図となる。傍注によって対照できるが、輪の向きは異なる。'],
+ 'S31-150-69befc':['本卷分列十图。《靈寶玉鑑》卷三十八将前八处分为四图，另两图各自单列。','本巻では十図。『靈寶玉鑑』巻三十八では八か所を四図にまとめ、残りの二図を別々に示す。'],
+ 'S10-616-7df92e':['上栏末两图另有附文。中栏十三图中，首图框内一横中断，未见将框分成四格的中竖。','上段末の二図にはそれぞれ注がある。中段十三図の最初の枠内では横画が途切れ、四つに区切る縦画は見えない。'],
+ 'S30-037-eead7f':['第36页「尸狗伏矣」属正文。栏末半圆与第37页合图相接。两处另列，分图共六处。','36頁の「尸狗伏矣」は本文で、段末の半円は37頁の全体図に続く。この二か所を別に記録し、分図を六点とした。'],
+ 'S30-102-b86623':['跨页的「勅」合读。另书的「煉」下注「此字吞服」，分开记录后，聚形可比九组。','頁をまたぐ「勅」は一字として読む。「此字吞服」と注のある「煉」を別に記録すると、聚形符と対照できるのは九組となる。'],
+ 'S30-387-c11133':['上栏末的两片分别接中栏开头的两片。「昊天玉皇」与「上帝敕」分处两栏。','上段末の二片は中段冒頭の二片にそれぞれ続く。「昊天玉皇」と「上帝敕」は段をまたいでいる。'],
+ 'S29-571-77d40e':['四笔在分图中纵列，在合图中横列。第二与第四笔附文相同，暂不指定左右位置。','分図では縦に、全体図では横に四画が並ぶ。二番目と四番目の注が同じため、左右の対応は保留した。'],
+ 'S30-366-af7651':['分图有两枚带竖墨点，合图中只有一枚清晰可辨，未定其对应关系。','分図に縦画を伴う墨点が二つある。全体図では一つしか明瞭に見えず、どちらに当たるかは未詳。'],
+ 'S29-573-899cc9':['卷一百六十三也有此题。两卷分图各异，按题对读。','巻百六十三にもこの題がある。分図は異なるため、題を手掛かりに対照した。']
+};
+
 function plate(r,f){
  const requested=parseInt(f.get('part'))||partKey(r,0);
+ const old=r.reclassified?.[requested];
+ if(old){
+  const [side,page,z,j]=old, x=r.side?.[side];
+  let head='<small>'+esc(sv(r))+'</small><h1>'+esc(r.t)+'</h1><p class="caption">'+esc(t(z,j))+'</p>';
+  if(local&&x)head+='<div class="related"><a class="marginal" href="'+href({plate:r.id,source:'side'+side})+'"><img alt="" src="images/'+x[3]+'">'+where(r.v,page)+'</a></div>';
+  root.innerHTML=head+'<p class="note">'+t('此处另列，不计入聚形部件。','この箇所は別に記録し、聚形符の構成要素には数えない。')+'</p><div class="related"><a href="'+target(r)+'">'+t('原书分图','原書の分図')+'</a>'+full(r.v,page)+'</div>';return
+ }
  const i=Math.min(r.u.length-1,Math.max(0,r.partIds?r.partIds.indexOf(requested):requested-1)),u=r.u[i],p=u?.[3]||r.p,other=r.rel.map(([id,basis])=>{let v=table.get(id);return '<a href="'+target(v)+'">'+esc(v.t)+' · '+esc(sv(v))+'</a>'}).join('');
  const w=phrase(r,u),same=w&&norm(w).length>=2?rows.filter(k=>k!==r&&sameIndex(k,u,w)>=0&&!(r.opposite?.[partKey(r,i)]||[]).some(([id,n])=>id===k.id&&n===partKey(k,sameIndex(k,u,w)))):[];
  let html='<small>'+esc(sv(r))+'</small><h1>'+esc(r.t)+'</h1>';
@@ -101,7 +122,9 @@ function plate(r,f){
  const siblings=r.u.map((x,k)=>[x,k]).filter(([x,k])=>x[9]===u[9]&&k!==i);
  if(siblings.length)html+='<div class="related">'+siblings.map(([x,k])=>'<a href="'+target(r,k)+'">'+t('断片对读','断片の対照')+' · '+x[3]+'　'+(k+1)+'</a>').join('')+'</div>'
  }
- if(local&&r.side?.length)html+='<div class="section"><small>'+t('题签与旁笔','題と書き添え')+'</small><div class="related">'+r.side.map(([pg,bb,txt,key],k)=>'<a class="marginal" href="'+at('side'+k)+'"><img src="images/'+key+'" alt="">'+esc(txt||t('原题','原題'))+' · '+pg+'</a>').join('')+'</div></div>';
+ if(local&&r.side?.length&&!r.reclassified)html+='<div class="section"><small>'+t('题签与旁笔','題と書き添え')+'</small><div class="related">'+r.side.map(([pg,bb,txt,key],k)=>'<a class="marginal" href="'+at('side'+k)+'"><img src="images/'+key+'" alt="">'+esc(txt||t('原题','原題'))+' · '+pg+'</a>').join('')+'</div></div>';
+ if(r.reclassified)html+='<div class="section"><small>'+t('原页辨读','原頁の読解')+'</small><div class="related">'+Object.entries(r.reclassified).map(([n,[,pg,z,j]])=>'<a class="amend" href="'+href({plate:r.id,part:n})+'">'+esc(t(z,j))+' · '+pg+'</a>').join('')+'</div>';
+ if(!local&&readings[r.id])html+='<p class="note">'+esc(t(...readings[r.id]))+'</p>';
  if(local&&r.old)html+='<div class="related"><a href="../index.html#loc='+r.old+'~0">'+t('原库细读','既存の図版を開く')+'</a></div>';
  if(!local&&r.pgs?.length)html+='<div class="related">'+r.pgs.filter(z=>z!==r.p&&z!==p).map(z=>full(r.v,z)).join('')+'</div>';
  if(local&&r.ext&&r.groups)html+='<div class="section"><small>'+t('目录对照','目録との対照')+'</small><p class="note">'+t('目录题作「天剛大聖符」，仅分列「剛」十三笔与「大」三笔。','目録の題は「天剛大聖符」。「剛」の十三画と「大」の三画のみを個別に収録している。')+'</p><a class="source" href="'+esc(r.ext[1])+'" target="_blank" rel="noreferrer">'+esc(r.ext[0])+' ↗</a></div>';
@@ -109,13 +132,14 @@ function plate(r,f){
  if(local&&r.cite)html+='<div class="section"><small>'+t('目录对照','目録との対照')+'</small><p>'+esc(r.cite[1])+'</p><a class="source" href="'+esc(r.cite[2])+'" target="_blank" rel="noreferrer">'+esc(r.cite[0])+' · '+esc(ja?measureLabel(r.cite[3]):r.cite[3])+' ↗</a></div>';
  if(r.bundle)html+='<div class="related"><a href="'+href({q:r.bundle,book:shelf(r),tab:'plate'})+'">'+esc(r.bundle)+' · '+t('全组','一覧')+'</a></div>';
  if(r.t.startsWith('三十六天符·'))html+='<div class="related"><a href="'+href({q:'三十六天符',book:shelf(r),tab:'plate'})+'">'+t('三十六天符全组','三十六天符の一覧')+'</a></div>';
- if(other)for(let basis of new Set(r.rel.map(v=>v[1])))html+='<div class="section"><small>'+crossLabel(basis)+'</small><div class="related">'+r.rel.filter(v=>v[1]===basis).map(([id])=>{const v=table.get(id);return '<a href="'+target(v)+'">'+esc(v.t)+' · '+esc(sv(v))+'</a>'}).join('')+'</div></div>';
+ const alts=r.rel.filter(([id])=>!['S10-404-406d2c','S31-150-69befc'].includes(r.id)||!r.opposite?.[partKey(r,i)]?.some(e=>e[0]===id));
+ if(other)for(let basis of new Set(alts.map(v=>v[1])))html+='<div class="section"><small>'+crossLabel(basis)+'</small><div class="related">'+alts.filter(v=>v[1]===basis).map(([id])=>{const v=table.get(id);return '<a href="'+target(v)+'">'+esc(v.t)+' · '+esc(sv(v))+'</a>'}).join('')+'</div></div>';
  if(u){
   const uses=platesByCut.get(u[8]||u[0]).filter(a=>a.r!==r||a.i!==i);
   if(uses.length)html+='<div class="section"><small>'+t('此分图另见','分図の別掲箇所')+'</small><div class="related">'+uses.map(a=>'<a href="'+target(a.r,a.i)+'">'+esc(a.r.t)+' · '+(a.i+1)+'</a>').join('')+'</div></div>';
  }
  const partners=r.opposite?.[partKey(r,i)]||[];
- if(partners.length)html+='<div class="section"><small>'+t('同题异书 · 分图对读','同題の別書 · 分図の対照')+'</small><div class="related">'+partners.map(([k,l])=>{const x=table.get(k),j=x.partIds?x.partIds.indexOf(l):l-1;return '<a class="partner" href="'+target(x,j)+'">'+esc(sv(x))+' · '+esc(x.u[j][1])+'</a>'}).join('')+'</div></div>';
+ if(partners.length)html+='<div class="section"><small>'+t('同题异书 · 分图对读','同題の別書 · 分図の対照')+'</small><div class="related">'+partners.map(([k,l])=>{const x=table.get(k),j=x.partIds?x.partIds.indexOf(l):l-1;return '<a class="partner" href="'+target(x,j)+'">'+esc(sv(x))+'<br>'+esc(x.u[j][2]||x.u[j][1])+'　'+t('分图 ','分図 ')+(j+1)+'</a>'}).join('')+'</div></div>';
  if(same.length)html+='<div class="section"><small>'+t('附文同文','同文の傍注')+' · '+esc(w)+'</small><div class="related">'+same.map(x=>'<a href="'+target(x,sameIndex(x,u,w))+'">'+esc(x.t)+' · '+x.p+'</a>').join('')+'</div></div>';
  root.innerHTML=html;
  if(local){
