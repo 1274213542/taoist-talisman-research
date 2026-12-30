@@ -10015,13 +10015,15 @@ const decode119=(()=>{
      const chunks=Object.create(null);
      return await new Promise(resolve=>{
        const fail=()=>resolve(null);
-       timer=setTimeout(fail,32000);
+       // A network or decoding error must leave the archive retryable.
+       // Only an unavailable worker may fall back to a script request.
+       timer=setTimeout(()=>resolve(false),32000);
        worker.onerror=e=>{e.preventDefault();fail()};
-       worker.onmessageerror=fail;
+       worker.onmessageerror=()=>resolve(false);
        worker.onmessage=e=>{
          const data=e.data;
          if(data===true)return resolve(chunks);
-         if(!data)return fail();
+         if(data===false)return resolve(false);
          const [key,type,v]=data;
          if(type==='text')chunks[key]=v;
          else if(type==='array')(chunks[key]??=[]).push(...v);
@@ -10072,6 +10074,7 @@ const decode119=(()=>{
    if(window.edition76&&accept())return Promise.resolve(true);
    task=(async()=>{
      const data=await (scheduled119||decode119(url));scheduled119=null;
+     if(data===false)return false;
      if(data&&a.background){
        try{
          await a.background(data);
@@ -10154,6 +10157,7 @@ if(!window.folio102.initial&&!window.annotations76.sync&&!document.hidden&&navig
   if(window.read9Ready75)return Promise.resolve(true);
   if(task)return task;
   task=window.annotations76.decode119(src).then(data=>{
+   if(data===false){task=null;return false}
    if(data?.lex&&data?.appendix&&data?.cards){
      Object.assign(hot,data);window.read9Ready75=true;task=null;return true
    }
