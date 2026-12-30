@@ -14731,7 +14731,11 @@ function lift103(room,p,pin=true){
 function turn103(origin,dx,dy){
  const room=dial103();if(!room)return;
  if(origin.bit103){lift103(room,origin.bit103,false);origin.bit103=null}
- if(room.focus?.pin)room.focus.until=Math.min(room.focus.until,performance.now()+800);
+ // A static camera should never animate a returned plate across the next tap.
+ if(room.focus?.pin){
+   if(motion.matches||paused)room.focus=null;
+   else room.focus.until=Math.min(room.focus.until,performance.now()+800)
+ }
  room.sweep+=Math.hypot(dx,dy)/Math.max(90,origin.orbit93.r);
  room.changed=true;room.serial++;
 }
@@ -14741,7 +14745,11 @@ function fieldZoom103(delta,point,pinch){
  if(!room||!delta)return false;
  const now=performance.now();
  if(!pinch&&now-room.wheel>215){
-   room.scroll=digit103(...point)||nearest(...point)||null;
+   // Keep the ID under the cursor if the orbital layout advanced between hover and wheel.
+   const last=room.hover;
+   const caught=last&&last.serial===room.serial&&now-last.t<340&&Math.hypot(last.x-point[0],last.y-point[1])<5;
+   room.scroll=caught?{...last.item,x:point[0],y:point[1]}:digit103(...point)||nearest(...point)||null;
+   room.hover=null;
    room.serial++
  }
  if(!pinch)room.wheel=now;
@@ -14749,7 +14757,7 @@ function fieldZoom103(delta,point,pinch){
  if(item?.full&&!tab&&delta>0){
    if(wheel55(delta,point,pinch,true,item.id))return true
  }
- if(delta<0){room.serial++;if(room.focus)room.focus.until=Math.min(room.focus.until,now+800)}
+ if(delta<0){room.serial++;if(motion.matches||paused)room.focus=null;else if(room.focus)room.focus.until=Math.min(room.focus.until,now+800)}
  if(delta<0&&viewZ<=.65){enter(deep);return true}
  if(delta>0&&item&&!item.full)lift103(room,item);
  room.sweep+=Math.abs(delta)*.68;
@@ -14783,7 +14791,7 @@ function figures94(q,w,pts,opacity,mini){
        if(field.lit){for(const id of field.lit)field.seen.set(id,field.turn);field.lit.clear()}
        field.turn=turn;field.changed=true;field.lastTurn=clock55
      }
-     if(field.focus&&now103>=field.focus.until)field.focus=null
+     if(field.focus&&!motion.matches&&!paused&&now103>=field.focus.until)field.focus=null
    }
  }
  const lift=field?.focus,discover=field?.changed;
@@ -14811,7 +14819,7 @@ function figures94(q,w,pts,opacity,mini){
      h=blend(h,Math.max(h*1.14,mini?54:68),e)
    }
    if(promoted&&lift.pin&&!active&&!busy){
-     const pull=1-ease42(lift.until-800,lift.until,now103);
+     const pull=motion.matches||paused?1:1-ease42(lift.until-800,lift.until,now103);
      p.x=blend(p.x,lift.x,pull);p.y=blend(p.y,lift.y,pull)
    }
    const edge52=ease42(yMin-17,yMin+h*.23,p.y)*(1-ease42(yMax-h*.21,yMax+12,p.y))
@@ -17140,7 +17148,9 @@ paper41.fetchPriority='low';warm51.sheet(paper41,'media/paper48.png');
   if(e.pointerType!=='touch'){
    if(e.pointerType==='mouse'&&!e.buttons)graze93(x,y);
    if(lens42&&overview>1.63){const pick=hit42(x,y);focus43(pick);hot42=pick?.id||'';CV.style.cursor=pick?'pointer':'grab';return}
-   if(digit103(x,y)){hot=-1;CV.style.cursor='zoom-in';return}
+   const over103=digit103(x,y),field103=dial103();
+   if(field103)field103.hover=over103?{item:over103,x,y,t:performance.now(),serial:field103.serial}:null;
+   if(over103){hot=-1;CV.style.cursor='zoom-in';return}
    let p=nearest(x,y);CV.style.cursor=p?'pointer':'grab';if(deep){hot=p?.i??-1;focus43(p)}else hoverG(p?.id||'')
   }
  };
@@ -17187,7 +17197,7 @@ CV.addEventListener('lostpointercapture',e=>{if(fingers.has(e.pointerId))CV.onpo
 CV.onpointercancel=()=>{
  const room=dial103();if(room){room.serial++;room.pair=null;room.wheel=-Infinity}
  grip95=false;grasp56=null;brake93();CV.style.cursor='grab';held43=null;if(micro55)micro55.grab=null;hot=-1;hot42="";fingers.clear();drag0=null;vx=vy=0;settle42()};
-CV.onpointerleave=e=>{brush93=null;hot=-1;hot42='';if(micro55)micro55.over=-1;mouse55.st=-1;hoverG('')};
+CV.onpointerleave=e=>{const room=dial103();if(room)room.hover=null;brush93=null;hot=-1;hot42='';if(micro55)micro55.over=-1;mouse55.st=-1;hoverG('')};
  ST.addEventListener('wheel',e=>{
   if(window.atlasScene?.nowLive()||U.hidden||!P.hidden||tide.isOpen())return;e.preventDefault();if(busy)return;
   if(line94()&&e.target===CV&&document.activeElement!==CV)CV.focus({preventScroll:true});
