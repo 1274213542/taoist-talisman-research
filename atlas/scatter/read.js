@@ -48,6 +48,19 @@ for (const r of rows) r.u.forEach((u,i)=>{
  platesByCut.set(key,bucket)
 });
 const cutIndex=Array.from(platesByCut.values());
+// A stable number and all accompanying terms must describe one part or one note.
+const partToken=w=>/^s[0-9]+-[0-9]+-[a-f0-9]+@[0-9]+$/.test(w);
+function numberedResult(r,key,terms){
+ const id=r.id.toLowerCase();
+ if(!key.startsWith(id+'@'))return false;
+ const n=Number(key.split('@')[1]);
+ if(id+'@'+n!==key)return false;
+ const head=norm([id,shelf(r),r.j,r.t,r.alias,r.p].join('|'));
+ const note=r.reclassified?.[n], i=r.u.findIndex((u,j)=>partKey(r,j)===n);
+ if(!note&&i<0)return false;
+ const u=r.u[i],value=norm((note?note.slice(1,4):[u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[n]]).join('|'));
+ return terms.every(w=>w===key||(!partToken(w)&&(head.includes(w)||value.includes(w))));
+}
 const groupKey=medical.map(x=>norm(x[0]+'|'+x[1]+'|'+x[2]+'|'+x[3]));
 const basecat=cat.map(x=>norm(x[0]+'|'+books[x[1]][0]+'|'+x[2]));
 const linksByPrior=new Map(rows.filter(r=>r.old).map(r=>[r.old,r]));
@@ -64,6 +77,17 @@ function back(){if(history.state?.depth)history.back();else if(path().has('plate
 $('#prev').onclick=back;document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();back()}});
 $('#lang').onclick=()=>{keep();ja=!ja;let url=new URL(location.href);url.searchParams.set('lang',ja?'ja':'zh');history.replaceState(history.state,'',url);render(true)};
 document.addEventListener('click',e=>{let a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();let str=a.getAttribute('href');if(a.closest('.tray,.inline')){let l=$('.tray')?.scrollLeft||0;history.replaceState({...here(),left:l},'',str);render(true,true)}else go(str)});
+function splitHits(r,q){
+ const words=q.trim().split(/\s+/).map(norm).filter(Boolean);
+ if(words.length<2||words.some(partToken))return [];
+ const common=norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,r.p,...(r.pgs||[]),...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1])].join('|'));
+ const rest=words.filter(w=>!common.includes(w));
+ if(rest.length<2)return [];
+ const slots=r.u.map((u,i)=>norm([u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[partKey(r,i)]].join('|')));
+ if(slots.some(t=>rest.every(w=>t.includes(w))))return [];
+ const hits=[...new Set(rest.map(w=>slots.findIndex(t=>t.includes(w))))];
+ return hits.includes(-1)?[]:hits;
+}
 function catalog(){
  let f=path(),q=f.get('q')??new URLSearchParams(location.search).get('q')??'',b=f.get('book')||'',tab=f.get('tab')||'plate';
  if(!local&&tab!=='cuts')tab='plate';
@@ -71,8 +95,9 @@ function catalog(){
  const draw=()=>{
  let n=Math.max(0,Math.floor(+path().get('p')||0)),w=24;
  let url=(tab,p)=>href({q,book:b,tab,p});
- const cuts=cutIndex.map(uses=>uses.find(h=>(!b||shelf(h.r)===b)&&match(h.key,q)&&q.trim().split(/\s+/).every(w=>!/^s[0-9]+-[0-9]+-[a-f0-9]+@[0-9]+$/i.test(w)||norm(h.r.id+"@"+partKey(h.r,h.i))===norm(w)))).filter(Boolean);
- let directory=medical.filter((x,i)=>(!b||x[1]===b)&&match(groupKey[i],q));let leaves=queue.filter(x=>(!b||books[x[0]][0]===b)&&match(norm(books[x[0]][0]+' '+x[1]),q));let groups=rows.filter(r=>(!b||shelf(r)===b)&&match(r.key,q)),refs=cat.filter((x,i)=>(!b||books[x[1]][0]===b)&&match(basecat[i],q)),old=prior.filter(x=>(!b||x[4]===b)&&match(norm(x.join('|')),q));
+ const terms=q.trim().split(/\s+/).map(norm),stable=terms.find(partToken),conflict=stable&&terms.some(w=>w!==stable&&partToken(w));
+ const cuts=conflict?[]:cutIndex.map(uses=>uses.find(h=>(!b||shelf(h.r)===b)&&(!stable||h.r.id.toLowerCase()+'@'+partKey(h.r,h.i)===stable)&&terms.every(w=>h.key.includes(w)))).filter(Boolean);
+ let directory=medical.filter((x,i)=>(!b||x[1]===b)&&match(groupKey[i],q));let leaves=queue.filter(x=>(!b||books[x[0]][0]===b)&&match(norm(books[x[0]][0]+' '+x[1]),q));let groups=rows.filter(r=>(!b||shelf(r)===b)&&(stable?numberedResult(r,stable,terms):match(r.key,q))),refs=cat.filter((x,i)=>(!b||books[x[1]][0]===b)&&match(basecat[i],q)),old=prior.filter(x=>(!b||x[4]===b)&&match(norm(x.join('|')),q));
  $('nav').innerHTML=[['plate',t('图组','図版'),groups.length],['cuts',t('分图','分図'),cuts.length],...(local?[['prior',t('原库细读','既存の図版'),old.length],['leaf',t('原书逐页','原書の各頁'),leaves.length],['med',t('散形题组','散形の項目'),directory.length],['cat',t('外部目录','外部目録'),refs.length]]:[])].map(([k,v,len])=>'<a '+(tab===k?'aria-current="page"':'')+' href="'+url(k,0)+'">'+v+'　'+len+'</a>').join('');
  const list=tab==='cuts'?cuts:tab==='med'?directory:tab==='leaf'?leaves:tab==='cat'?refs:tab==='prior'?old:groups; n=Math.min(n,Math.max(0,Math.ceil(list.length/w)-1));
  let line=(h,a,b,c)=>'<a class="record" href="'+esc(h)+'"><span>'+esc(a)+'<small>'+esc(b)+'</small></span><small>'+esc(c)+'</small></a>';
@@ -107,9 +132,25 @@ function catalog(){
      if(at>=0&&!r.u.some((u,j)=>j!==at&&norm(u[2])===word))i=at;
    }
  }
- const noteNumber=Object.keys(r.reclassified||{}).find(n=>norm(q)===norm(r.id+'@'+n));
+ // Allow an exact single-character inscription to take precedence over a longer substring.
+ if(q&&!requestedKey){
+   const terms=q.trim().split(/\s+/).map(norm),letters=terms.filter(w=>/^\p{Script=Han}$/u.test(w));
+   if(letters.length===1&&!(i>=0&&norm(r.u[i][2])===norm(q)&&norm(q).length>1)){
+     const single=letters[0],head=norm([shelf(r),r.t,r.alias,r.j,r.id,r.p].join('|'));
+     const at=r.u.findIndex(u=>norm(u[2])===single);
+     if(at>=0&&terms.every(w=>w===single||head.includes(w))&&!r.u.some((u,j)=>j!==at&&norm(u[2])===single))i=at;
+   }
+ }
+ const noteNumber=Object.keys(r.reclassified||{}).find(n=>requestedKey===norm(r.id+'@'+n));
+ if(requestedKey&&!noteNumber)i=r.u.findIndex((u,j)=>norm(r.id+'@'+partKey(r,j))===requestedKey);
+ const split=i<0&&!noteNumber&&q?splitHits(r,q):[];
+ if(split.length)i=split[0];
  let a=noteNumber?href({plate:r.id,part:noteNumber}):target(r,Math.max(i,0)),file=r.img||r.fr?.[0][0]||r.u[0]?.[0];
- if(!local)return line(a,r.t,sv(r)+' · '+where(r.v,r.p),typ(r));
+ if(!local){
+   const nums=split.map(j=>j+1);
+   const detail=nums.length?t('分见于分图 '+nums.join('、'),'分図'+nums.join('・')+'に分かれて記載'):typ(r);
+   return line(a,r.t,sv(r)+' · '+where(r.v,r.p),detail)
+ }
  return '<a class="tile" href="'+a+'"><picture>'+(file?'<img loading="lazy" src="images/'+file+'" alt="'+esc(r.t)+'">':'')+(!r.img?'<span class="flag">'+(r.fr?t('续刻','続き図'):t('分图','分図'))+'</span>':'')+'</picture><b>'+esc(r.t)+'</b><small>'+esc(sv(r))+' · '+r.p+'</small></a>'
  }).join('');
  $('#listing').innerHTML=(tab==='med'?'<p class="note">'+t('按原典、卷次和题名查找。目录的部件编号与原书分图的次序可能不同。','書名、巻次、題名から検索。目録の番号と原書の分図の順序は異なる場合があります。')+'</p>':'')+(tab==='cat'?'<p class="note">'+t('医疗主题目录。条目可指单独分图，未逐条与原页归并。','医療関係の目録。分図単位の記載を含む。原典との照合は継続中。')+'</p>':'')+(tiles?((tab==='plate'||tab==='leaf'||tab==='cuts')&&local?'<div id="grid">'+tiles+'</div>':tiles):'<p class="sub">'+t('未找到对应条目','該当する資料はありません')+'</p>')+(list.length>w?'<footer>'+(n?'<a href="'+url(tab,n-1)+'">'+t('上一页','前へ')+'</a>':'')+(n+1)+' / '+Math.ceil(list.length/w)+(n+1<Math.ceil(list.length/w)?'<a href="'+url(tab,n+1)+'">'+t('下一页','次へ')+'</a>':'')+'</footer>':'');
