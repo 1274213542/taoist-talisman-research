@@ -37,11 +37,16 @@
      const low=innerHeight<=510&&innerWidth>innerHeight;
      const w=round(low?rw:min(innerWidth,max(rw*1.13,min(innerWidth,step*5.9))));
      const u=min(1.38,max(.73,min(innerHeight/830,innerWidth/(innerWidth<=760?390:1100))));
-     // The centre stays by the foot of the selected seal. Keep the rise clear of the caption.
-     const curve=low?min(rh*.112,rw*.083):min(w*.102,rh*.29,118*u);
+     // Reserve air below the unhovered, full-size plate even during a switch.
+     // Use the stable layout boxes, not the moving canvas or its amount of ink.
+     const caption=document.getElementById('caption');
+     const foot=rh*(innerWidth<=760||low?1.026:1.057);
+     const room=low||!caption?0:caption.offsetTop-rail.offsetTop-foot;
+     const gap=low?min(16,rh*.078):room>0?min(38,room*.51,rh*.109):rh*.099;
+     const curve=low?min(rh*.058,rw*.052):min(w*.102,rh*.29,118*u);
      const pad=round(min(92*u,max(31,rh*.29))),h=round(curve+2*pad+8);
      const d=min(2,devicePixelRatio||1,sqrt(1150000/(w*h)));
-     plane.style.top=(round(rh*(low?.822:1.012))-pad)+'px';
+     plane.style.top=(round(foot+gap)-pad)+'px';
      dirty=false;
      if(W===w&&H===h&&D===d&&tone===paper()&&bend===curve&&U===u)return true;
      W=w;H=h;D=d;U=u;Y=pad;bend=curve;tone=paper();colors=tone?ink:sky;
@@ -93,8 +98,8 @@
        const q=2*(p-Math.floor(p))-1;
        const k=gain(q);if(k<.005)continue;
        const tw=.5+.5*sin(t*(.62+s.z*1.4)+s.tw);
-       const y=arc(q)+s.y+sin(t*.73+s.tw)*U*(1.4+2*s.z)-
-         (s.stream?energy*U*(6+22*s.z)*(.64+.36*cos(s.tw+q*5)):0);
+       const y=arc(q)+s.y*(.36+.64*smooth(abs(q)*2.25))+sin(t*.73+s.tw)*U*(1.4+2*s.z)-
+         (s.stream?energy*U*(4+13*s.z)*(.64+.36*cos(s.tw+q*5)):0);
        const x=mid*(1+q),r=s.r*(1+.36*energy);
        const a=k*min(1,(.32+.56*tw+.25*energy)*(tone?.91:1));
        g.globalAlpha=a;g.fillStyle=colors[s.col];
