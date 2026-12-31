@@ -93,6 +93,15 @@ body,button,input,a,h1,h2,summary{font-weight:350;font-synthesis:none}
 .answers button{padding:7px 13px;font-size:16px;white-space:normal}
 body:not([data-mode=start]) .answers{display:flex;max-width:490px}
 body:not([data-mode=start]) .answers button{padding-inline:24px}
+@media(max-width:760px){
+ body[data-mode=start] #words .answers button{padding-inline:3px;letter-spacing:.01em}
+ body[data-mode=topic] #words .answers button{padding-inline:15px;max-width:100%;text-wrap:balance}
+}
+@media(max-height:670px){
+ body:is([data-mode=start],[data-mode=topic]) #words .answers{gap:7px}
+ body:is([data-mode=start],[data-mode=topic]) #words .answers button{min-height:44px}
+ body[data-mode=start] #words #petition{margin-top:18px}
+}
 #petition{width:min(100%,396px);margin:31px auto 0;position:relative}
 .write{display:flex;align-items:center;gap:13px;padding:3px 4px 3px 20px;min-height:54px}
 .write svg{color:#d0dae6}.write input{font-size:16px;min-width:0;flex:1;width:100px;outline:0;color:white}
@@ -793,15 +802,15 @@ html body #earth55App .e55header{grid-template-columns:89px minmax(0,1fr) auto 1
    background:currentColor!important;mask:var(--home83) no-repeat center/contain;-webkit-mask:var(--home83) no-repeat center/contain
  }
  html body :is(#head81,#site72,.mapPair81,#hist .tfline,#proof .tfline,.evTop,.section45){column-gap:0!important}
- html body :is(#step83:not([hidden]),#site72 .back,#finish>[data-cmd=again]:not([hidden]),#tidal #hist .navLens[data-fn=back],#tidal #proof .navLens[data-fn=dismiss],#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close]){
+ html body :is(#step83:not([hidden]),#site72 .back,#auto70>[data-cmd=back],#finish>[data-cmd=again]:not([hidden]),#tidal #hist .navLens[data-fn=back],#tidal #proof .navLens[data-fn=dismiss],#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close]){
    display:grid!important;place-items:center!important;flex:0 0 44px!important;height:44px!important;width:44px!important;min-width:44px!important;
    padding:0!important;margin:0!important;appearance:none!important;box-sizing:border-box!important;font-size:0!important;
    color:inherit!important;background:none!important;box-shadow:none!important;cursor:pointer!important;border:0!important;border-radius:50%!important;
    touch-action:manipulation;transition:opacity .2s ease
  }
- html body :is(#step83,#site72 .back,#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])>*{display:none!important}
- html body :is(#step83,#site72 .back,#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::before{content:none!important}
- html body :is(#step83,#site72 .back,#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::after{
+ html body :is(#step83,#site72 .back,#auto70>[data-cmd=back],#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])>*{display:none!important}
+ html body :is(#step83,#site72 .back,#auto70>[data-cmd=back],#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::before{content:none!important}
+ html body :is(#step83,#site72 .back,#auto70>[data-cmd=back],#finish>[data-cmd=again],#tidal .tfline .navLens,#earth55App #e55close,#evBox .evTop [data-e=close],#quickX .section45 [data-q=close])::after{
    content:""!important;display:block!important;position:static!important;width:22px!important;height:22px!important;
    background:currentColor!important;opacity:.94!important;transform:none!important;
    mask:var(--arrow83) no-repeat center/contain;-webkit-mask:var(--arrow83) no-repeat center/contain
@@ -829,8 +838,8 @@ html body #earth55App .e55header{grid-template-columns:89px minmax(0,1fr) auto 1
 }
 html body #site72 .back{margin-right:0!important}
 html body #auto70 #prepEntry83,html body #finish #endEntry81{position:absolute!important;left:var(--sides81)!important;right:auto!important;top:var(--top81)!important;color:#eaf1fa!important;z-index:8}
-html body #finish>[data-cmd=again]{left:calc(var(--sides81) + var(--name83))!important;right:auto!important;top:var(--top81)!important}
-html body #auto70>button:not(.entry81),html body #finish>button:not(.entry81,[data-cmd=again]){top:var(--top81)!important;right:var(--sides81)!important}
+html body #auto70>[data-cmd=back],html body #finish>[data-cmd=again]{left:calc(var(--sides81) + var(--name83))!important;right:auto!important;top:var(--top81)!important}
+html body #auto70>button:not(.entry81,[data-cmd=back]),html body #finish>button:not(.entry81,[data-cmd=again]){top:var(--top81)!important;right:var(--sides81)!important}
 html body[data-inking] #site72 {visibility:hidden!important}
 html body #quickX[open] button[data-q=close],html body #quickX[open] #searchEntry81{color:inherit!important}
 html body #earth55App .e55header{
@@ -2342,14 +2351,14 @@ window.riteStart=function(layer,src,from,mode,label,ja,reduced,reveal){
  let W,H,D,scene,id=null,fired=null,done=false,raf,start=performance.now(),last=start,closing=false,fadeIn,pressed=false;
  function setHint(zh,jp){const s=ja?jp:zh;if(hint.textContent!==s){hint.textContent=s;canvas.setAttribute('aria-label',s+(ja?'。Enterキーでも操作できます。':'。也可按回车键完成。'))}}
  function end(){
-  if(done||closing)return;layer.style.removeProperty('--peak');done=true;skip.hidden=true;back.hidden=true;
+  if(done||closing)return;layer.style.removeProperty('--peak');done=true;skip.hidden=true;
   if(reduced){canvas.style.opacity='0';title.hidden=hint.hidden=true}
   reveal()
  }
  function complete(){
   if(fired!==null||closing)return;
   fired=performance.now();layer.classList.add('fulfilled');canvas.tabIndex=-1;canvas.setAttribute('aria-disabled','true');
-  back.hidden=true;back.removeAttribute('data-cmd');if(!reduced){skip.hidden=false;skip.focus({preventScroll:true})}
+  if(!reduced){skip.hidden=false;skip.focus({preventScroll:true})}
   else requestAnimationFrame(end)
  }
  function cancel(){if(id!==null){id=null;if(fired===null)scene?.cancel()}}
@@ -3279,7 +3288,8 @@ function routes71(src){
   const skip=document.createElement('button');skip.type='button';skip.textContent=ja?'スキップ':'跳过';
   const caption=document.createElement('div'),title=document.createElement('strong'),info=document.createElement('span');
   caption.setAttribute('role','status');caption.setAttribute('aria-atomic','true');caption.append(title,info);
-  cv.setAttribute('aria-hidden','true');wrap.append(cv,caption,skip);document.body.append(wrap);
+  const prev=document.createElement('button');prev.type='button';prev.dataset.cmd='back';prev.setAttribute('aria-label',ja?'戻る':'返回');
+  cv.setAttribute('aria-hidden','true');wrap.append(cv,caption,skip,prev);document.body.append(wrap);
   const words=document.getElementById('words');
   document.body.dataset.inking='yes';words.inert=true;skip.focus({preventScroll:true});
   const blueInk134=dye(src,'#344457');let paper98=document.documentElement.dataset.draft55==='line',under98;const impression=face(current),scribe=describe();const vermilion134=[dye(src,'#e95c46'),dye(src,'#be3828')],path=route100(src);wrap.dataset.routes=path.count;wrap.dataset.lanes=path.tracks;
@@ -6062,15 +6072,15 @@ window.semantic75=(()=>{
    .replace(/(?:已经|もう)[^。；，,]{0,9}(?:卒業しました|毕业了|考完了|面试完了|上岸了)/g,'');
  const cues=[
  [0,/考上|考试|录取|受験|考研|考过|上岸|考入/],[1,/答辩|学业|背过|强记|忘词|记不住|忘光|全忘|忘了词|想不起|记牢|記憶/],[2,/简历|履历|投了.{0,4}家|工作机会|面试|面接|内定|录用|转正|求职|找.{0,4}工作|工作.{0,4}着落|就活|求職|offer/],
- [3,/老板.{0,5}赏识|上司.{0,5}赏识|升职|晋升|加薪|涨薪|昇進/],[4,/去小人|防小人|背地|穿小鞋|背后.{0,5}(?:说|编|搞|害|议论)|造谣|背刺|坏话|坏心|挑拨|排挤|使绊|抢功|甩锅|陰口|悪口/],
- [5,/和好|和睦|家和|吵架|冷战|闹矛盾|仲直り|争吵/],[6,/官司|诉讼|纠纷|讲理|公道/],[8,/盗贼|小偷|防盗|入室|偷走|失窃|进贼/],
+ [3,/拜见|拜访|合作顺利|会面顺利|面会|協力|老板.{0,5}赏识|上司.{0,5}赏识|升职|晋升|加薪|涨薪|昇進/],[4,/去小人|防小人|背地|穿小鞋|背后.{0,5}(?:说|编|搞|害|议论)|造谣|背刺|坏话|坏心|挑拨|排挤|使绊|抢功|甩锅|陰口|悪口/],
+ [5,/好感|恋爱|姻缘|恋愛|良縁|好意|夫妻|夫婦|和好|和睦|家和|吵架|冷战|闹矛盾|仲直り|争吵/],[6,/官司|诉讼|纠纷|讲理|公道/],[8,/盗贼|小偷|防盗|入室|偷走|失窃|进贼/],
  [9,/生意|商売|财源|店铺|开张|客源|订单|开店/],[10,/存钱|积蓄|存款|破财|攒下/],[11,/梦见|做梦|失眠|睡|好眠|入眠|噩梦|恶梦|驚醒|梦魇|眠れ|悪夢|嫌な夢|怖い夢|悪い夢|よく眠|ぐっすり/],
  [12,/惊恐|慌张|心慌|惊惧|焦虑/],[13,/离别|悲伤|心碎|失恋|流泪|思念/],[14,/迷茫|迷惘|拿不定|做决定|犹豫/],
- [15,/迁居|搬家|搬进|搬到|乔迁|入宅|引っ?越|引越|住进新/],[16,/出行|旅途|出差|远行|遠行|出远门|帰省|出门|在路上|一路|抵达|旅の|旅行|旅立ち/],[17,/护身|随身|護身|带在身上|锦囊/],
+ [15,/迁居|搬家|搬进|搬到|乔迁|入宅|引っ?越|引越|住进新/],[16,/登山|徒步|山歩き|出行|旅途|出差|远行|遠行|出远门|帰省|出门|在路上|一路|抵达|旅の|旅行|旅立ち/],[17,/护身|随身|護身|带在身上|锦囊/],
  [18,/邪祟|驱邪|辟邪|驱魔|祛邪|驱鬼|魔よけ/],[19,/火灾|失火|着火|防火|火事|火災/],[20,/雷电|打雷|雷雨|風雷|落雷/],
  [21,/长寿|健康|长命|安康|康宁|少生病|健康|長寿/],[22,/怀孕|怀上|想要.{0,2}(?:宝宝|孩子)|安胎|求子|妊娠|子宝/],[23,/分娩|顺产|安产|生产顺利|生产平安|安産/],[24,/宝宝|孩子|子供|子ども/],
  [25,/求雨|祈雨|旱|盼雨|下场雨|雨乞/],[26,/放晴|晴天|天晴|雨停|停雨|晴れ/],[27,/庄稼|收成|丰收|作物|豊作/],[28,/养蚕|蚕室|蚕茧|蠶/],
- [29,/牲畜|六畜|鸡鸭|牛羊|家畜/],[30,/蚊|老鼠|虫害|鼠患/],[31,/本命年|太岁|太歲/],[32,/天下太平|世界和平|停战|战乱|平和/],[33,/水井|井水|井沸|锅灶/],
+ [29,/牲畜|六畜|鸡鸭|牛羊|家畜/],[30,/ネズミ|ねずみ|鼠患|蚊|老鼠|虫害|鼠害/],[31,/本命年|太岁|太歲/],[32,/天下太平|世界和平|停战|战乱|平和/],[33,/酿酒|酿造|酒造り|井戸|水井|井水|井沸|锅灶/],
  [34,/动土|开工建房|方位|地基/],[35,/解厄|霉运|倒霉|消灾|灾厄/],[36,/怪事|异象|怪声/],[37,/疫病|传染|瘟疫/],[38,/病痛|生病|腹痛|头痛|发热|腰痛|背痛|肚子疼|胃疼|胃痛|頭痛/],[39,/丧事|葬礼|丧礼|安葬/]
  ];
  const context=q=>{
@@ -6099,8 +6109,10 @@ window.semantic75=(()=>{
    if(r.id===4&&/小人|穿小鞋|背刺|坏话|抢功|造谣|排挤|扣在.{0,3}头上|背.{0,1}黑锅/.test(q))weight+=1.6;
    const active=hits>0||weight>0||!!rule&&rule.score>=1.45;
    const score=(semantic-.43)*7+weight+Math.min(.85,hits*.6)+(rule?Math.min(.74,.15*rule.score):0);
-   return {...r,semantic,score:active?Math.max(score,1.46):score,active}
-  }).sort((a,b)=>b.score-a.score);
+   // On a cold or offline encoder the confidence floor can otherwise
+   // put a generic earlier row above a more specific phrase.
+   return {...r,semantic,score:active?Math.max(score,1.46):score,active,raw136:score}
+  }).sort((a,b)=>b.score-a.score||b.raw136-a.raw136);
   const parts=q.split(/也希望|同时希望|还想|并且|另外还|也想|也要|同时|还希望|また、|そして|したいし|[，,。](?=想|希望|愿|也|还)/).filter(Boolean);
   if(parts.length>1){
    let separate=parts.map(part=>context(part)[0]??lex.analyze(part)[0]?.id).filter(id=>id!=null);
@@ -6157,6 +6169,12 @@ window.semantic75=(()=>{
  };
  const analyze=s=>norm(s)===last?stored:rank(norm(s));
  const pins=[
+  [30,/ネズミ|ねずみ|老鼠|鼠患|鼠害/,961],[30,/蚊/,1383],
+  [1,/明心|理解を深め|读书专注/,621],[1,/经书|经学|経典/,604],
+  [5,/好感|好意|恋爱|姻缘|恋愛|良縁|喜欢的人|好きな人/,1394],
+  [5,/全家|一家|家庭|家人|家族|阖家|家和/,62],
+  [3,/合作|协作|協力|力を合わせ/,1399],[3,/拜见|会面|面会|拜访/,1398],
+  [33,/酿造|酿酒|酒造り/,1409],[21,/筋骨|丈夫な体/,1407],[16,/山歩き/,107],
   [0,/考|录取|入试|上岸/,'DZ10-06-p23-4'],[1,/记|忘|背|学|忆|复习|想不起/,'DZ10-06-p23-4'],
   [2,/工作|求职|履历|面试|投|聘|转正|简历|内定|面接|就活|offer/,'DZ16-06-p55-4'],
   [4,/小人|背|黑锅|坏话|是非|流言|甩锅|排挤|穿小鞋|パワハラ/,4],
@@ -6180,19 +6198,16 @@ window.semantic75=(()=>{
    const fam=[[/头痛|头疼|頭痛/,'頭痛'],[/腹痛|肚子痛|肚子疼/,'腹痛'],[/胃痛|胃疼/,'胃痛'],[/发热|寒热/,'寒熱'],[/腰痛/,'腰痛'],[/背痛/,'背痛'],[/瘧|疟/,'瘧'],[/温病/,'溫病'],[/伤寒/,'傷寒'],[/下痢|腹泻/,'下痢']].find(([re])=>re.test(q));
    if(fam){const exact=r.ids.filter(n=>src[n].name.includes(fam[1]));if(exact.length)return {...r,ids:exact,reason:r.label}}
   }
-  const order=byMeaning(r,q),list=order.includes(front)?[front,...order.filter(n=>n!==front)]:order;
+  const order=byMeaning(r,q),list=order.includes(front)?[front,...order.filter(n=>n!==front)]:order.slice();
   list.sort((a,b)=>Number(!!src[b].publicImage)-Number(!!src[a].publicImage));return {...r,ids:list,reason:r.label}
  }
 
- // Small semantic index before typing. The 45 MiB encoder waits for sustained
- // idle on an explicitly fast connection, or for actual text entry.
+ // Small semantic index before typing. Reserve the 45 MiB encoder for text entry.
  const warmModel100=()=>{
    idle100.later(940,()=>{
      if(document.body.dataset.mode==='start'&&!window.glosses68)idle100.pre('semantic75-0e10bb0c223c22bc.js')
    });
-   idle100.later(3400,()=>{
-     if(idle100.fast()&&document.body.dataset.mode==='start'&&typeof Worker!=='undefined')semantic75.warm()
-   })
+   // The full encoder is only needed when someone starts writing.
  };
  addEventListener('load',warmModel100,{once:true});
  addEventListener('resume100',warmModel100,{once:true});
@@ -6778,7 +6793,7 @@ window.addEventListener('paperchange',e=>{day100=e.detail==='line'});
 (()=>{const el=id=>document.getElementById(id),field=el("haze"),words=el("words"),nav=el("path"),books=window.wishImages;const params=new URLSearchParams(location.search);let ja=params.get('lang')==='ja';
 const origin=history.length;const returnAtlas=true;
 if(returnAtlas){
- const home=document.querySelector('header a');home.href='../universe.html?sky='+document.documentElement.dataset.draft55;
+ const home=document.querySelector('header a');home.href='../universe.html?v=136&sky='+document.documentElement.dataset.draft55;
  home.setAttribute('aria-label',ja?'宇宙に戻る':'返回宇宙');
  let via=false;
  try{let link=JSON.parse(sessionStorage.getItem('atlas.wish61.return'));via=params.get('from')==='atlas'&&!!link?.url&&/\/atlas\/(?:index\.html|universe\.html)?$/.test(new URL(link.url).pathname)}catch{}
@@ -6822,18 +6837,63 @@ const st={view:'start',typed:'',group:-1,row:-1,k:0,method:0,via:'topic',phrase:
 let composing=false,stopFx=null,stamp=0;
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-const groupBtns=(g=categories.map((_,i)=>i))=>'<div class="answers">'+g.map(i=>btn('a'+i,tr(categories[i]))).join('')+'</div>';
-const sourceRow72=()=>st.via==='write'?(st.resume72||suggest(st.row,st.typed)):rows[st.row],row=()=>grouped72(sourceRow72()),key=()=>row().ids[st.k],shelf=()=>books[key()];
+// Reader-facing selections reuse existing intent ids, sources, wording and endings.
+const topics136=[...categories,['家人','家族'],['出行','旅と外出'],['起居','暮らし']];
+const facets136=new Map();
+function narrow136(code,base,zh,jp,select){
+ const r=rows[base],ids=Array.isArray(select)?select.filter(n=>r.ids.includes(n)):r.ids.filter(n=>select.test(books[n].name));
+ if(ids.some(n=>books[n].publicImage))facets136.set(code,{...r,ids,label:[zh,jp]})
+}
+narrow136(40,1,'牢记所学','覚えたことを忘れない',[80]);
+narrow136(41,1,'读书明心','理解を深める',[621,604]);
+narrow136(42,3,'会面顺利','面会がうまくいく',/見官長|見貴人|進見君王|見令長/);
+narrow136(43,3,'合作顺利','力を合わせる',[1399,35]);
+narrow136(44,3,'所请如愿','願いが聞き入れられる',/見公王求事|見刺史求事/);
+narrow136(45,5,'赢得好感','好意を寄せてもらう',[1394]);
+narrow136(46,5,'夫妻和睦','夫婦円満',[56]);
+narrow136(47,5,'阖家和睦','家族の仲を深める',[2,62]);
+narrow136(48,7,'家人平安','家族の無事',[39,747,738]);
+narrow136(49,9,'生活宽裕','暮らしにゆとりを',[10,37]);
+narrow136(50,11,'远离噩梦','悪夢を遠ざける',/斷惡夢符|惡夢/);
+narrow136(51,16,'登山平安','山歩きの安全',[107]);
+narrow136(52,17,'出门护身','外出時のお守り',[1117,1129,1140]);
+narrow136(53,21,'强健筋骨','丈夫な体',[1407]);
+narrow136(54,21,'延年益寿','長寿を願う',/長生|延年/);
+narrow136(55,30,'避蚊虫','虫よけ',[1383,1384,1385,1386,1387,1046,1047]);
+narrow136(56,30,'防鼠患','ネズミよけ',/鼠怪符/);
+narrow136(57,33,'酿造顺利','酒や醤の仕込み',[1409]);
+narrow136(58,33,'水井平安','井戸の無事',/井怪符/);
+narrow136(59,38,'头痛缓解','頭痛が和らぐ',/頭痛/);
+narrow136(60,38,'肠胃安适','おなかの調子が整う',/腹痛|腹脹|胃痛/);
+narrow136(61,38,'腰背舒缓','腰や背中の痛みが和らぐ',/腰痛|背痛/);
+narrow136(62,38,'寒热消退','熱や寒気が引く',/寒熱|煩熱/);
+const groups136=[
+ [0,1,40,41],[2,3,42,43,44],[5,45,4,6],[7,15,8,34,19,20,36],[9,49,10],[11,50,12,13,14],
+ [17,18,31,32,35],[21,53,54,37,38,59,60,61,62],[25,26,27,28,29],
+ [48,47,46,22,23,24,39],[16,51,52],[33,57,58,30,55,56]
+];
+const find136=i=>facets136.get(i)||rows[i];
+const groupBtns=(g=[0,1,4,2,9,5,6,10,7,3,11,8])=>'<div class="answers">'+g.map(i=>btn('a'+i,tr(topics136[i]))).join('')+'</div>';
+const sourceRow72=()=>st.via==='write'?(st.resume72||suggest(st.row,st.typed)):find136(st.choice136??st.row),row=()=>grouped72(sourceRow72()),key=()=>row().ids[st.k],shelf=()=>books[key()];
 function navTo(view,data={},replace=false){
  if(!['gallery','action'].includes(view)||typeof data.row==='number')delete st.resume72;
 
- if(view!=='action'){st.alts72={};st.prep=false;st.proof=0}Object.assign(st,data,{view});const state={w61:true,jp72:ja,depth:(history.state?.depth||0)+(replace?0:1),view,group:st.group,row:st.row,k:st.k,method:st.method,prep:st.prep,proof:st.proof,impression:st.impression,alts72:st.alts72,via:st.via,hint81:st.hint81,phrase:st.phrase};
+ if(view!=='action'){st.alts72={};st.prep=false;st.proof=0}Object.assign(st,data,{view});const state={w61:true,jp72:ja,depth:(history.state?.depth||0)+(replace?0:1),view,group:st.group,row:st.row,choice136:st.choice136,k:st.k,method:st.method,prep:st.prep,proof:st.proof,impression:st.impression,alts72:st.alts72,via:st.via,hint81:st.hint81,phrase:st.phrase};
  if(st.via==='write'&&['gallery','action'].includes(view))state.resume72=sourceRow72();
  history[replace?'replaceState':'pushState'](state,'');render()
 }
-function rewind(){if(st.view==='start')return;history.back()}
+let returning136=false;
+function rewind(){
+ if(returning136||st.view==='start'||!history.state?.w61||!(history.state.depth>0))return;
+ returning136=true;history.back()
+}
+addEventListener('pageshow',()=>{returning136=false});
 function remember(){history.replaceState({...history.state,alts72:st.alts72,k:st.k,method:st.method},'')}
-function chooseRow(x,via){navTo('gallery',{group:rows[x].group,row:x,k:0,via,hint81:window.wishTone81(x,via==='write'?st.typed:'',st.view==='clarify')})}
+function chooseRow(choice,via){
+ const r=find136(choice),x=r.id;
+ navTo('gallery',{group:via==='topic'?st.group:rows[x].group,row:x,choice136:choice,k:0,via,
+  hint81:window.wishTone81(x,via==='write'?st.typed:'',st.view==='clarify')})
+}
 
 const cache=new Map(),sheets100=new Map();
 function sheet100(url,priority){
@@ -7012,7 +7072,7 @@ async function ink(n,priority='auto'){
 window.renderWishInk=ink;
 
 // One same-origin sheet per category. The same WebP can hold several plates.
-const first100=categories.map((_,idx)=>rows.find(r=>r.group===idx)).filter(Boolean);
+const first100=groups136.slice(0,3).map(group=>find136(group[0]));
 function ahead100(list,state,group){
  const seen=new Set();
  for(const row of list){
@@ -7028,7 +7088,7 @@ addEventListener('resume100',()=>ahead100(first100,'start'),{once:true});
 // Press, hover, or focus a question to prepare that one canvas.
 
 function lead83(i){
- const row=rows[i];
+ const row=find136(i);
  if(!row||!idle100.can())return;
  const n=grouped72(row).ids[0];
  if(books[n]?.publicImage)ink(n,'low').catch(()=>{})
@@ -7053,7 +7113,7 @@ function start(){
         window.stageWish100(input.value)
     },260)
  }
- input.addEventListener('focus',()=>{if(idle100.can())semantic75.warm()},{once:true});
+ input.addEventListener('input',()=>{if(idle100.can()&&input.value.trim())semantic75.warm()},{once:true});
  input.oncompositionstart=()=>{composing=true;clearTimeout(draftTimer)};
  input.oncompositionend=()=>{composing=false;st.typed=input.value;schedule100()};
  input.oninput=e=>{st.typed=input.value;el('answer').textContent='';input.removeAttribute('aria-invalid');if(!e.isComposing)schedule100()};
@@ -7072,10 +7132,10 @@ function more(){
  (list.length?'<div class="answers">'+list.map(r=>btn('intent'+r.id,tr(r.label))).join('')+'</div>':groupBtns())+btn('back',t('改写心愿','書き直す'),'quiet')
 }
 function topic(){
- const leader=rows.find(r=>r.group===st.group);
- if(leader)lead83(leader.id);
- ahead100(rows.filter(r=>r.group===st.group&&r!==leader).slice(0,5),'topic',st.group);
- words.innerHTML='<h1>'+tr(categories[st.group])+'</h1><div class="answers">'+rows.filter(r=>r.group===st.group).map(r=>btn('b'+r.id,tr(r.label))).join('')+'</div>'+btn('back',t('换个主题','テーマを変える'),'quiet')
+ const list=groups136[st.group].filter(i=>find136(i));
+ lead83(list[0]);
+ ahead100(list.slice(1,4).map(find136),'topic',st.group);
+ words.innerHTML='<h1>'+tr(topics136[st.group])+'</h1><div class="answers">'+list.map(i=>btn('b'+i,tr(find136(i).label))).join('')+'</div>'+btn('back',t('换个主题','テーマを変える'),'quiet')
 }
 // Present a reading once. Preserve every independent source occurrence.
 function label72(d){return (d.reader72||d.name)+(d.aspect72?'　'+tr(d.aspect72):'')}
@@ -7319,8 +7379,23 @@ function method(n){st.method=n;remember();el('methods').querySelectorAll('button
 }
 const verses102={"0":[["愿你从容应考，顺利过关。","落ち着いて試験に臨み、合格できますように。"],["愿平日所学，考时都用得上。","試験で日頃の勉強が生かせますように。"],["愿你拿到考卷，心里就有底。","問題を見て、これならできると思えますように。"],["愿难题也能找到解法。","難しい問題も解き方がひらめきますように。"],["愿你答完最后一题，还有时间检查。","最後の一問まで解いて、見直す時間もありますように。"],["愿你考出平日的好水平。","本番でいつもの力を出し切れますように。"],["愿你的成绩如你所盼。","目標の点数に届きますように。"],["愿放榜那天，传来好消息。","合格発表の日に、うれしい知らせが届きますように。"]],"1":[["愿你静得下心，读得进书。","心静かに勉強に集中できますように。"],["愿你读到难处，也能豁然开朗。","分からなかったことが、ふと腑に落ちますように。"],["愿你读到好书，遇到良师。","よい本とよい先生に出会えますように。"],["愿新学的本领，越用越熟。","新しく学んだことが、使うたびに身につきますように。"],["愿你的好奇心，常有新发现相伴。","知りたいことを追いかけて、新しい発見ができますように。"],["愿你能把所学讲得明明白白。","学んだことを自分の言葉で分かりやすく伝えられますように。"],["愿你常有一起切磋的良伴。","一緒に学び、教え合える仲間に恵まれますように。"],["愿用功的日子，换来学业长进。","勉強に励んだ分だけ、力がつきますように。"]],"2":[["愿你遇到适合自己的工作。","自分に合う仕事に巡り会えますように。"],["愿你投出的简历，早有回音。","応募した先から、うれしい返事が届きますように。"],["愿面试时，你能自在地说出所想。","面接で気負わずに自分の思いを話せますように。"],["愿你的长处，恰是对方所求。","自分の強みと、相手の求めるものが合いますように。"],["愿有人赏识你积累的经验。","これまでの経験を買ってくれる人に出会えますように。"],["愿面试时，你能从容谈起自己的长处。","面接で、自分の良さを伝えられますように。"],["愿你找到能安心久留的地方。","安心して長く働ける職場が見つかりますように。"],["愿你如愿获聘，欢喜上任。","希望の職場に採用され、晴れやかに初日を迎えられますように。"]],"3":[["愿手头的事，从头到尾都顺利。","今の仕事が、最後まで順調に進みますように。"],["愿你的好主意有机会实现。","よいアイデアを形にする機会に恵まれますように。"],["愿共事的人彼此合拍。","一緒に働く人と息が合いますように。"],["愿你得心应手，也有新的长进。","仕事をうまくこなしながら、新しい力も身につきますように。"],["愿紧要关头，恰有得力帮手。","ここぞというときに、頼もしい助けが得られますように。"],["愿商谈顺利，合作长久。","商談がまとまり、末永いお付き合いになりますように。"],["愿你做出的成绩，得到应有的肯定。","仕事の成果が正当に評価されますように。"],["愿你有机会一展所长，担当重任。","得意なことを生かせる大役を任されますように。"]],"4":[["愿流言止于耳边，不扰你心。","うわさ話を耳にしても、心穏やかでいられますように。"],["愿你说过的话，不被曲解。","言葉の真意が、誤解なく伝わりますように。"],["愿无凭无据的话，无人再传。","根も葉もない話が広がりませんように。"],["愿与你来往的人，表里如一。","陰でも表でも変わらず誠実な人に恵まれますように。"],["愿你远离口舌，安心做事。","人のうわさに煩わされず、やることに打ち込めますように。"],["愿你不被卷入旁人的纷争。","人の争いに巻き込まれずにすみますように。"],["愿是非面前，有人肯听你说。","何かあったとき、言い分を聞いてくれる人がいますように。"],["愿你所做的一切，都有人公正看待。","自分のしたことを、公平に見てもらえますように。"]],"5":[["愿你与人相处，轻松自在。","人といるときも、自然体でいられますように。"],["愿你遇到聊得来的人。","話の合う人に出会えますように。"],["愿彼此珍惜的心意，都能传到。","お互いを大切に思う気持ちが伝わり合いますように。"],["愿偶有误会，也能一笑说开。","行き違いがあっても、笑って話し合えますように。"],["愿意见不同，仍能好好说话。","意見が違っても、穏やかに話せますように。"],["愿久未相见，再会依然亲近。","久しぶりに会っても、前と変わらず親しく話せますように。"],["愿你与亲近的人常有相聚的时光。","親しい人と過ごせる時間がたくさんありますように。"],["愿好缘分有个好开头，也能长久。","よいご縁に恵まれ、末永く続きますように。"]],"6":[["愿纷争有个公道的结果。","争いに公正な決着がつきますように。"],["愿双方都能安心说出原委。","双方が安心して事情を話せますように。"],["愿有争议的地方，早日查明。","争いのもとになった事実が早く明らかになりますように。"],["愿有公正的人从中调解。","公平な立場で間に入ってくれる人に恵まれますように。"],["愿各有难处，也能找到两全之策。","互いの事情をくみ、双方が納得できる道が見つかりますように。"],["愿该澄清的事，说得清也听得明。","誤解を解くための説明が、きちんと相手に届きますように。"],["愿谈妥的事，双方都能守约。","話し合いで決めたことを、お互いに守れますように。"],["愿风波平息，日子安稳如常。","もめごとが収まり、穏やかな日常が戻りますように。"]],"7":[["愿阖家平安，四季安康。","家族みんなが一年を通して健やかに過ごせますように。"],["愿家人出门顺遂，归来无恙。","家族が行く先々で無事に過ごし、元気に帰れますように。"],["愿一家人常能围坐吃饭。","家族そろって食卓を囲める日がたくさんありますように。"],["愿相隔再远，也常有平安的消息。","遠く離れていても、元気な便りが届きますように。"],["愿风雨来时，家中安然。","雨風の強い日も、家族が無事でいられますように。"],["愿你所住之处，安稳舒心。","住まいが心からくつろげる場所でありますように。"],["愿家里老少，日日有笑声。","家族みんなの笑い声が毎日聞こえますように。"],["愿一家人日间无忧，夜里安睡。","家族が昼は心穏やかに、夜はぐっすり眠れますように。"]],"8":[["愿出门安心，归来一切安好。","留守の間も、家に何事もありませんように。"],["愿随身之物，出门归来一样不少。","大事な持ち物を一つもなくさず、家に帰れますように。"],["愿人来人往处，钱物无失。","人混みでも、お金や持ち物を盗まれませんように。"],["愿远行归来，家中一切如旧。","長く家を空けても、留守宅が無事でありますように。"],["愿旅途平顺，行李无恙。","旅先で荷物をなくさず、無事に過ごせますように。"],["愿心爱之物，长久留在身边。","愛着のある品を、いつまでも手元に置いておけますように。"],["愿一时遗落的物件，能遇上好心人。","落とし物をしたときは、親切な人に拾ってもらえますように。"],["愿重要的东西，要用时就在原处。","大事なものが、必要なときにいつもの場所にありますように。"]],"9":[["愿财源广进，日子宽裕。","収入が増えて、暮らしにゆとりが生まれますように。"],["愿生意兴隆，常有新客。","商売が繁盛し、新しいお客さんに恵まれますように。"],["愿来过的客人，还想再来。","一度来たお客さんが、また足を運んでくれますように。"],["愿买卖双方都称心。","売る人も買う人も満足できる取引になりますように。"],["愿好货遇到知音，卖个好价钱。","品物のよさが伝わり、よい値で売れますように。"],["愿每一分付出，都有相称的收入。","働きに見合う収入が得られますように。"],["愿有长久的进项，淡季也安心。","安定した収入があり、閑散期も安心して過ごせますように。"],["愿和气生财，好生意做得长久。","人の和に恵まれ、商売が末永く栄えますように。"]],"10":[["愿辛苦攒下的钱，守得住。","こつこつ貯めたお金を大切に守れますように。"],["愿每月开销过后，都有结余。","毎月の支払いを済ませても、手元にお金が残りますように。"],["愿少些意外花销，多些余裕。","思わぬ出費が少なく、家計にゆとりがありますように。"],["愿要紧时有钱可用。","いざというときに使える蓄えがありますように。"],["愿你花得称心，也攒得如意。","好きなことにお金を使いながら、貯金もできますように。"],["愿大笔开销都有着落，无须借贷。","大きな支払いも、借りずにまかなえますように。"],["愿钱款往来，分毫无损。","お金のやり取りで損をせずにすみますように。"],["愿为心愿攒的钱，如期攒足。","目標の金額を、予定どおりに貯められますように。"]],"11":[["愿今夜一躺下，就有睡意。","今夜は横になるとすぐに眠くなりますように。"],["愿夜深人静，心也清静。","夜が更けるころには、心も静まりますように。"],["愿放下白天的事，踏实睡一觉。","昼間のことを忘れて、ぐっすり眠れますように。"],["愿今夜的梦，醒来还想回味。","目が覚めても思い出したくなるような夢を見られますように。"],["愿半夜偶醒，也能安然再睡。","夜中に目が覚めても、またすんなり眠れますように。"],["愿一夜好眠，晨光里自然醒来。","ぐっすり眠って、朝の光で自然に目覚められますように。"],["愿无论睡在哪里，都像在家一样安稳。","どこにいても、わが家のように安心して眠れますように。"],["愿睡足一觉，醒来神清气爽。","たっぷり眠って、すっきり目覚められますように。"]],"12":[["愿此刻能安心地松一口气。","今、ほっとひと息つけますように。"],["愿纵有惊吓，也能很快定下心来。","驚くことがあっても、すぐに落ち着けますように。"],["愿心里不安时，有人陪你说说话。","心細いとき、話し相手がいてくれますように。"],["愿独处的时候，也能感到安心。","一人でいるときも安心して過ごせますように。"],["愿等待消息的日子，心里安定。","知らせを待つ間も、穏やかな気持ちでいられますように。"],["愿走到陌生的地方，也不慌张。","初めての場所でも、慌てずに過ごせますように。"],["愿夜幕落下，心头也有安宁。","日が暮れても、心安らかに過ごせますように。"],["愿你随时都有个安心歇脚的地方。","いつでも安心してひと休みできる場所がありますように。"]],"13":[["愿心头的愁，今夜轻些。","今夜は心の重荷が軽くなりますように。"],["愿思念里也有暖意。","懐かしさに心が温まりますように。"],["愿想说话时，有人静静听。","話したいとき、聞いてくれる人がいますように。"],["愿独处时也能心安。","ひとりの時間も心安らかに過ごせますように。"],["愿回想往事时，还记得笑容。","懐かしい笑顔を思い出せますように。"],["愿难过时，身边有个依靠。","つらいときに、頼れる人がそばにいますように。"],["愿你能自在地哭，也开怀地笑。","泣きたいときに泣き、心から笑えますように。"],["愿明天有件让你欢喜的小事。","明日は小さな喜びに出会えますように。"]],"14":[["愿心底的疑问有个明白的答案。","心に残る疑問が解けますように。"],["愿你看清最珍视的事。","大切にしたいものが見えてきますように。"],["愿你有余裕，把事情想清楚。","納得のいくまで考える時間がありますように。"],["愿犹豫时，有人一语点明。","迷ったとき、よい助言に恵まれますように。"],["愿众说纷纭时，仍听得见心声。","周りの声に惑わされず、本心を見つめられますように。"],["愿下一步往哪里走，心里有数。","次の一歩をどこへ踏み出すか、見えてきますように。"],["愿做决定时，心里踏实。","自分で納得して決められますように。"],["愿往后回想，仍庆幸这次选择。","いつか、選んでよかったと思えますように。"]],"15":[["愿搬家顺利，行李完好。","引っ越しの荷物が無事に届きますように。"],["愿新居的第一夜，安稳好眠。","新居での最初の夜、ぐっすり眠れますように。"],["愿新家有一角，正合你心意。","新しい家にお気に入りの場所ができますように。"],["愿在新住处，遇见好邻居。","引っ越し先でよい隣人に恵まれますように。"],["愿新家附近，有你喜欢的风景。","新居の近くで好きな景色に出会えますように。"],["愿新居常有饭香和笑声。","新居にごはんの香りと笑い声が満ちますように。"],["愿推开新家的门，就能松口气。","新しい家の扉を開けるたび、ほっとできますように。"],["愿新居四季舒适。","新しい家で一年中心地よく暮らせますように。"]],"16":[["愿启程顺利，一路顺风。","よい旅立ちになりますように。"],["愿沿途天气晴好，视野开阔。","道中はよく晴れて、遠くまで見渡せますように。"],["愿一路畅通，如期抵达。","順調に進み、予定どおり着けますように。"],["愿赶路之余，也有歇脚的好去处。","道すがら、ひと息つける場所が見つかりますように。"],["愿路上遇事，有人相助。","旅先で困ったとき、助けが得られますように。"],["愿走到哪里，都能报一声平安。","行く先々で、無事を知らせることができますように。"],["愿此行顺心，所办之事顺利。","道中無事で、旅の目的を果たせますように。"],["愿平安归来，带回一段好回忆。","よい思い出とともに、無事に帰れますように。"]],"17":[["愿平安常伴左右。","いつも無事でいられますように。"],["愿你出入平安，远近无忧。","近くへも遠くへも、安心して出かけられますように。"],["愿平日忙碌，也免磕碰受伤。","忙しい日も、けがなく過ごせますように。"],["愿身处陌生之地，依然安稳。","見知らぬ土地でも、無事に過ごせますように。"],["愿独自走夜路，也能一路平安。","夜道をひとりでも無事に歩けますように。"],["愿遇险时，来得及避开。","危険をとっさに避けられますように。"],["愿紧要关头，有人伸手相助。","いざというとき、助けの手が届きますように。"],["愿与牵挂的人，彼此无恙。","大切な人とお互い無事でいられますように。"]],"18":[["愿邪祟远离，日子清静。","災いを遠ざけ、穏やかに暮らせますように。"],["愿家门之内，不受侵扰。","家の中の安らぎが乱されませんように。"],["愿夜里安宁，梦中无惊。","夜は静かに、怖い夢を見ずに眠れますように。"],["愿夜再深，也能独处无惧。","夜更けもひとりで安心して過ごせますように。"],["愿心神安定，不为怪声所惊。","聞き慣れない音にも心を乱されませんように。"],["愿心中安定，不为怪谈所扰。","怖い話を耳にしても心が騒ぎませんように。"],["愿家中避邪迎福。","家に魔が寄りつかず、福が訪れますように。"],["愿所珍惜的人，也免受惊扰。","大切な人の平穏も守られますように。"]],"19":[["愿家中四季无火患。","一年を通じて、家が火災に遭いませんように。"],["愿一日三餐，灶上平安。","毎日の炊事で火の事故が起きませんように。"],["愿用火之人，免受灼伤。","火を扱う人がやけどをしませんように。"],["愿睡下时，炉火已熄，心里安稳。","火の始末を終えて、安心して眠れますように。"],["愿外出时，家中免受火患。","留守の間も、家が火事に遭いませんように。"],["愿天干风大时，也无火患。","乾いた風の強い日も、火事が起きませんように。"],["愿一街一巷，灯火平安。","この町のどの家も、火の難を免れますように。"],["愿山林草木，免遭野火。","野山の草木が火災から守られますように。"]],"20":[["愿风雷过境，人安屋稳。","嵐が過ぎても、人も家も無事でありますように。"],["愿雷声早歇，夜里好眠。","雷が早くやんで、ぐっすり眠れますように。"],["愿大风吹过，门窗完好。","強風でも戸や窓が無事でありますように。"],["愿雷雨来时，身边有处可避。","雷雨のとき、すぐに避難先が見つかりますように。"],["愿赶在风雨前，人人都能到家。","嵐が来る前に、みんな家に帰れますように。"],["愿家园免遭雷击。","住まいが落雷の被害に遭いませんように。"],["愿风过田间，庄稼不倒。","強い風が吹いても、作物が倒れませんように。"],["愿风雨过后，万家灯火依然明亮。","嵐のあとも、町の明かりが消えませんように。"]],"21":[["愿你岁岁安康，长享好时光。","いつまでも健やかに、長生きできますように。"],["愿三餐有味，夜里好眠。","ごはんをおいしく食べ、夜はよく眠れますように。"],["愿四季更替，身体安泰。","季節の変わり目も、元気に過ごせますように。"],["愿年岁添了，脚步依旧轻快。","年を重ねても、軽やかに歩けますように。"],["愿病痛少些，日子舒心。","体のつらさが和らぎ、楽に過ごせますように。"],["愿日日有精神，做喜欢的事。","毎日元気に好きなことを楽しめますように。"],["愿你与牵挂的人，常能健康相聚。","大切な人と、何度でも元気に会えますように。"],["愿年年有好身体，去看花开。","いつまでも元気に花見を楽しめますように。"]],"22":[["愿盼望的小生命，平安到来。","待ち望む赤ちゃんを無事に迎えられますように。"],["愿这份期盼，迎来好消息。","心待ちにしている知らせが届きますように。"],["愿小生命健康长成。","小さな命が健やかに育ちますように。"],["愿等待相见的日子，身心安好。","会える日まで、心身ともに健やかでありますように。"],["愿有人陪你一起期盼。","同じ願いを分かち合える人がいますように。"],["愿盼着孩子的日子里，夜夜好眠。","赤ちゃんを待つ間、毎晩よく眠れますように。"],["愿有天听见小小的心跳。","小さな鼓動が聞こえる日が来ますように。"],["愿怀中有个安睡的宝宝。","赤ちゃんを腕に抱いて、寝顔を見られますように。"]],"23":[["愿分娩顺利，母子平安。","母子ともに無事にお産を終えられますように。"],["愿临产时，身边有信得过的人。","お産のとき、信頼できる人がそばにいますように。"],["愿生产时少些疼痛。","お産の痛みが少しでも軽くすみますように。"],["愿迎接孩子时，心里安定。","穏やかな気持ちで出産を迎えられますように。"],["愿分娩时，你的意愿受到尊重。","お産の希望を尊重してもらえますように。"],["愿平安迎来一声响亮的啼哭。","元気な産声が聞けますように。"],["愿初次相见，满心欢喜。","赤ちゃんと初めて会う瞬間が喜びに満ちますように。"],["愿产后安心休养，恢复顺利。","産後はゆっくり休めて、順調に回復しますように。"]],"24":[["愿孩子平安长大。","子どもが無事に育ちますように。"],["愿孩子吃得香，睡得甜。","おいしく食べて、ぐっすり眠れますように。"],["愿孩子自在玩耍，平安归来。","思いきり遊んで、けがなく帰れますように。"],["愿孩子身边常有人疼爱。","子どもが周りの人に愛されますように。"],["愿孩子遇到难处，敢开口求助。","困ったときに「助けて」と言えますように。"],["愿孩子在陌生的地方也能安心。","初めての場所でも安心して過ごせますように。"],["愿孩子有说有笑，身边有伴。","子どもに一緒に笑い合える仲間ができますように。"],["愿孩子四季少病，日日有精神。","一年中、病気をせず元気に過ごせますように。"]],"25":[["愿久旱之地，得一场甘霖。","日照りの続く土地に、恵みの雨が降りますように。"],["愿今夜檐下听得雨声。","今夜は軒先に雨音が聞こえますように。"],["愿雨水浸透泥土，润到根底。","土の奥まで雨がしみて、根に届きますように。"],["愿新播的种子，赶上及时雨。","まいたばかりの種に、折よく雨が降りますように。"],["愿雨落山间，溪水复流。","山に雨が降り、沢に流れが戻りますように。"],["愿一场好雨，蓄满池塘。","ひと雨で、ため池が水で満ちますように。"],["愿雨量恰好，滋润田地。","畑を潤す、ほどよい雨が降りますように。"],["愿清晨推窗，正逢好雨。","朝、窓を開けたら雨が降っていますように。"]],"26":[["愿檐下的雨声，今夜就停。","今夜は軒の雨音がやみますように。"],["愿明早推窗，满眼晴光。","朝、窓を開けたら晴れていますように。"],["愿云散以后，山也露出来。","雲が切れて、山が見えますように。"],["愿连日的阴雨，到今天为止。","降り続いた雨が今日で上がりますように。"],["愿午后能收起伞，好好走一走。","午後は傘を閉じて散歩できますように。"],["愿门前的小路早些晒干。","家の前の道が、日差しで乾きますように。"],["愿天光穿过云层，照进屋里。","雲間から部屋に光が差しますように。"],["愿今晚雨过，抬头有星。","今夜は雨が上がって、星が見えますように。"]],"27":[["愿播下的种子，齐齐发芽。","まいた種がそろって芽を出しますように。"],["愿春有好雨，秋有好收成。","春は雨に恵まれ、秋は豊作になりますように。"],["愿田里的庄稼，长得齐整。","作物がむらなく育ちますように。"],["愿这一季，穗穗饱满。","穂にぎっしりと実が入りますように。"],["愿收获时节，天公作美。","収穫の時期に晴天が続きますように。"],["愿一年的辛劳，换来满仓新粮。","一年の苦労が実り、蔵が穀物で満ちますように。"],["愿丰收的喜气，传遍乡里。","豊作の喜びが村じゅうに広がりますように。"],["愿收成足够过冬，也够来年留种。","冬の蓄えも来年の種も残せますように。"]],"28":[["愿桑树发新叶，正赶上蚕儿出壳。","桑が芽吹く頃に、蚕がかえりますように。"],["愿今年的桑叶，又嫩又足。","今年は柔らかな桑の葉が豊かに茂りますように。"],["愿蚕儿吃桑，满室沙沙作响。","蚕室に桑の葉を食む音が響きますように。"],["愿小蚕每次蜕皮都顺利。","蚕が無事に脱皮を重ねますように。"],["愿春蚕安好，吐丝有力。","春の蚕が元気に糸を吐きますように。"],["愿结下的茧，个个厚实。","一つひとつ、厚みのある繭ができますように。"],["愿收茧时，筐筐都装得满。","繭を摘む日に、かごがいっぱいになりますように。"],["愿新茧缫出的丝，细长有光。","繭から細くつやのある糸が長く取れますように。"]],"29":[["愿大大小小的牲畜都安好。","家畜が親子そろって健やかでありますように。"],["愿新生的小家伙，站得稳，长得壮。","生まれた子がしっかり立って、丈夫に育ちますように。"],["愿草料丰足，饮水清凉。","餌が十分にあり、きれいな水が飲めますように。"],["愿天热时，牲畜都有阴凉处歇脚。","暑い日も家畜が木陰で休めますように。"],["愿风雪天，圈舍里也暖和。","雪の日も小屋の中は暖かでありますように。"],["愿早晨添料时，个个胃口都好。","朝の餌をみんながよく食べますように。"],["愿傍晚归栏，一头也不少。","夕暮れには一頭残らず小屋へ戻れますように。"],["愿人安康，六畜兴旺。","家畜がよく育ち、育てる人も健やかでありますように。"]],"30":[["愿夜里听不到蚊声，一觉睡得香。","蚊の羽音に起こされず、ぐっすり眠れますように。"],["愿开窗纳凉，只有清风进来。","窓を開けたら、涼しい風だけが入りますように。"],["愿家里的米粮，免遭虫鼠糟蹋。","蓄えたお米が虫やネズミの害に遭いませんように。"],["愿灶间清爽，饭菜不招虫。","台所の食べ物に虫が寄りませんように。"],["愿墙角再无窸窣声。","部屋の隅で、もう物音がしませんように。"],["愿箱里的衣裳，换季时还完好。","衣替えまで、大切な服を虫に食われませんように。"],["愿院里花木，安然度过虫多的时节。","虫の多い季節も庭の草木が元気でありますように。"],["愿夏夜能在门前自在乘凉。","夏の夕べに、軒先でゆっくり涼めますように。"]],"31":[["愿这一年，从头到尾都平安。","年の初めから終わりまで、無事でありますように。"],["愿四时更替，身心轻安。","季節が巡っても、心も体も軽やかでありますように。"],["愿今年出门顺利，到家安心。","今年も出かけるたびに無事に帰れますように。"],["愿这一年，少些波折，多些欢喜。","心配が少なく、喜びの多い年になりますように。"],["愿岁末回望，惦念的人都好。","年の暮れに、皆の元気な顔が見られますように。"],["愿今年要办的事，件件顺心。","今年の計画が順調に進みますように。"],["愿这一岁常有亲友相伴。","この一年、親しい人と過ごす時間に恵まれますように。"],["愿今年的每个月，都有好消息。","今年は月ごとに、うれしい便りが届きますように。"]],"32":[["愿远近的人，都能安睡到天亮。","どこに暮らす人も、朝まで安心して眠れますように。"],["愿战火早息，离家的人有路可归。","戦火がやみ、故郷に帰れる日が来ますように。"],["愿孩子们能安心走在上学路上。","子どもたちが安心して学校へ通えますように。"],["愿每座城，都有寻常的清晨。","どの町にも、いつもの朝が訪れますように。"],["愿隔着山海，也能互报平安。","海を隔てても、互いの無事を伝え合えますように。"],["愿人们的分歧，能坐下来好好谈。","意見が違っても、話し合いで道が開けますように。"],["愿各地的街巷，常有笑声。","どの町の路地にも笑い声が響きますように。"],["愿世间长享太平。","幾年先までも、平和な世が続きますように。"]],"33":[["愿井水清，灶上有热汤。","井戸の水が澄み、台所に湯気が立ちますように。"],["愿日常用水，四季都够。","一年を通して、暮らしに必要な水が足りますように。"],["愿清早汲水，井里映着天光。","朝、水をくむ井戸に空が映りますように。"],["愿忙完一天，还有口热饭吃。","一日の終わりに、温かいご飯が食べられますように。"],["愿厨房里，照旧飘着家常饭香。","台所に、いつものご飯の香りが漂いますように。"],["愿烧水做饭，样样顺手。","お湯を沸かし、手際よく食事を作れますように。"],["愿家里人，常能围坐吃饭。","家族で食卓を囲む日が多くありますように。"],["愿一碗清水，一餐好饭，日日不缺。","きれいな水と食事に、毎日恵まれますように。"]],"34":[["愿破土这天，风和日暖。","工事の初日が穏やかな晴れの日になりますように。"],["愿地基打得牢，屋子住得久。","土台がしっかりして、末永く住めますように。"],["愿从开工到落成，人人平安。","工事に関わる人が皆、無事でありますように。"],["愿工地上，事事衔接顺当。","現場の作業が段取りよく進みますように。"],["愿四邻和气，施工顺利。","ご近所と仲よく、工事を進められますように。"],["愿你心里的那座家，如期落成。","思い描いた家が予定どおり建ちますように。"],["愿屋檐下，风雨无忧。","雨風の強い日も、家で安心して過ごせますように。"],["愿新屋落成，往后的日子安稳。","家が建ち、穏やかな暮らしが始まりますように。"]],"35":[["愿眼前这道坎，能平安迈过去。","目の前の難所を無事に越えられますように。"],["愿接连的烦心事，到这里就停。","重なった心配事が、ここで収まりますように。"],["愿为难的时候，有人搭把手。","困ったときに力を貸してくれる人がいますように。"],["愿遇到变故，也有时间从容应对。","不意の出来事にも、落ち着いて向き合えますように。"],["愿难办的事有转机。","行き詰まりを抜け出す糸口が見つかりますように。"],["愿担心的事，到头来只是虚惊。","心配していたことが取り越し苦労で済みますように。"],["愿明天比今天顺遂。","明日は今日より物事がうまく運びますように。"],["愿风波过后，能彼此报声平安。","ひと段落して、互いの無事を喜べますように。"]],"36":[["愿那些莫名的声响，今夜就歇了。","今夜は気になる物音がやみますように。"],["愿让你不安的事，早些弄明白。","気がかりなことのわけが早く分かりますように。"],["愿夜里醒来，也能安心睡回去。","夜中に目が覚めても、安心してまた眠れますように。"],["愿推开家门，还是熟悉的安稳。","家に帰って、いつものようにほっとできますように。"],["愿家人说起这件事时，都能松口气。","家族で話して、ほっとできますように。"],["愿独自在家，也能踏实自在。","家に一人でいるときも、くつろげますように。"],["愿屋里屋外，一切如常。","家の中も外も、いつもどおりでありますように。"],["愿今夜关灯时，心里没有牵挂。","今夜は心配なく明かりを消せますように。"]],"37":[["愿相隔两地，彼此都健康。","離れていても、お互い元気でいられますように。"],["愿牵挂的人，早日捎来平安信。","気にかけている人から無事の知らせが届きますように。"],["愿疫病早日平息。","病気の流行が早く収まりますように。"],["愿照料别人的人，也有人惦记。","看病する人にも、気遣ってくれる人がいますように。"],["愿相见的那天，大家都健健康康。","みんな元気に顔を合わせる日が来ますように。"],["愿街坊四邻，家家安康。","ご近所の皆さんが健やかに過ごせますように。"],["愿早日安心出门，见想见的人。","心置きなく、会いたい人に会いに行けますように。"],["愿病中的人，能安心休养。","病気の人が安心して療養できますように。"]],"38":[["愿今天，身上能轻快些。","今日は体が少しでも楽になりますように。"],["愿今晚不被疼痛惊醒。","今夜は痛みで目を覚まさずにすみますように。"],["愿胃口好些，饭菜吃得香。","食欲が戻り、ご飯をおいしく食べられますように。"],["愿难受时，有人听你说。","つらいときに、話を聞いてくれる人がいますように。"],["愿能放下手边的事，好好歇一歇。","用事をいったん置いて、体を休められますように。"],["愿不舒服的日子少一些。","体調のよい日が増えますように。"],["愿醒来时，精神比昨天好。","昨日より気持ちよく朝を迎えられますように。"],["愿早些有力气，做你喜欢的事。","好きなことを楽しめる元気が戻りますように。"]],"39":[["愿故人长眠安宁。","亡き人の眠りが穏やかでありますように。"],["愿送别的路，走得平安。","つつがなくお見送りができますように。"],["愿来不及说的话，也能寄托在花里。","言えなかった思いも、花に託せますように。"],["愿怀念时，有人与你说起往事。","懐かしい思い出を語り合う人がいますように。"],["愿想起故人的时候，也想起笑声。","あの人の笑い声も思い出せますように。"],["愿告别的这一天，有亲友相伴。","お別れの日に、親しい人がそばにいますように。"],["愿留下来的人，今夜能睡安稳。","見送った人たちが今夜は穏やかに眠れますように。"],["愿从前的好时光，能给你安慰。","共に過ごした日々が、心の支えになりますように。"]],"general":[["愿这份心意，能传到你惦念的人那里。","大切な人に、この思いが伝わりますように。"],["愿你等的消息，来得正好。","待っていた便りが、いい頃に届きますように。"],["愿今天有件值得高兴的小事。","今日、ささやかな喜びに出会えますように。"],["愿明早醒来，心头轻松些。","明日の朝は、心が少し軽くなっていますように。"],["愿想说的话，能好好说出口。","伝えたいことを、自分の言葉で話せますように。"],["愿珍惜的人和事，常在身边。","大切な人やものが、いつも身近にありますように。"],["愿出门有好天气，回家有好心情。","晴れた日に出かけて、いい気分で帰れますように。"],["愿忙碌之余，也有自己的时间。","忙しい日にも、自分の時間が持てますように。"],["愿你用心做的事，有个好结果。","心を込めたことが、よい結果につながりますように。"],["愿想见的人，恰好也有空。","会いたい人と、うまく都合が合いますように。"],["愿往后的日子，常有开怀的时候。","これからも声を上げて笑える日が増えますように。"],["愿此刻许下的心愿，早日实现。","今ここで願ったことが、近いうちにかないますように。"],["愿你所盼，终有回音。","あなたの願いが届きますように。"]]};
 const memoryP102=new Map();
+// Reserve 40 for general phrases saved by previous versions.
+const subset136=(base,...indices)=>indices.map(i=>verses102[base][i]);
+Object.assign(verses102,{
+ 41:subset136(1,0,1,2,4,5),43:subset136(3,0,2,4,5),47:subset136(7,0,2,6,7),
+ 49:subset136(9,0,5,6),55:subset136(30,0,1,3,7),56:subset136(30,2,4),
+ 57:[['愿开坛时，满室生香。','ふたを開ける日、よい香りが部屋いっぱいに広がりますように。'],
+     ['愿这一坛，酿出你盼的滋味。','思い描いた味に仕上がりますように。']],
+ 58:subset136(33,0,1,2,7)
+});
 function drawLine102(){
- const topic=String(st.row in verses102?st.row:'general'),bank=verses102[topic],key='wishes.v3.'+topic;
+ let detail=st.choice136;
+ if(st.via==='write'){
+   const id=sourceRow72()?.ids[0];
+   if(st.row===30)detail=id===961?56:id===1383?55:null;
+   if(st.row===33)detail=id===1409?57:/井/.test(st.typed)?58:null
+ }
+ const topic=String(detail>40&&verses102[detail]?detail:st.row in verses102?st.row:'general'),bank=verses102[topic],key='wishes.v3.'+topic;
  const extra=({0:8,1:11,2:1,3:7,4:4,5:0,6:10,7:5,11:3,14:12,16:6,31:2,37:9})[topic];
  const bonus=Number.isInteger(extra)?1:0;
  let deck=memoryP102.get(key);
@@ -7383,9 +7458,13 @@ function finish(reopen=false){
  if(reopen)layer.replay81=history.state?.sky81;
  document.body.append(layer);movement65.stage();words.closest('main').inert=true;document.querySelector('header').inert=true;
  let skip=layer.querySelector('button');skip.focus({preventScroll:true});let revealed=false;
- const reveal=()=>{if(!layer.isConnected||revealed)return;revealed=true;skip.hidden=true;layer.style.removeProperty('--peak');
+ const reveal=()=>{if(!layer.isConnected||revealed)return;revealed=true;if(!scene)skip.hidden=true;layer.style.removeProperty('--peak');
  const msg=el('blessing');msg.hidden=false;window.wishLines91(msg.querySelector('p'),st.via==='write'&&st.typed||tr(row().label),ja?'ja':'zh');window.wishLines91(msg.querySelector('h2'),line,ja?'ja':'zh');msg.querySelector('h2').tabIndex=-1;msg.querySelector('h2').focus({preventScroll:true})};
  const scene=window.riteScenes[st.method];
+ if(!scene){
+   const back=document.createElement('button');back.type='button';back.dataset.cmd='again';
+   back.setAttribute('aria-label',t('返回','戻る'));layer.append(back)
+ }
  if(!reopen){history.pushState({...history.state,rite65:true,phrase,sky81:null,depth:1+(history.state?.depth||0)},'')}
  const release=scene?window.riteStart(layer,src,r,st.method,tr(methods[st.method]),ja,reduced(),reveal):
   window.wishShow(layer.querySelector('canvas'),src,r,st.method,reveal,reduced());
@@ -7428,12 +7507,12 @@ function restoreFocus(){
  focusMethod=false;target?.focus({preventScroll:true});
 }
 function cmd(c){
- if(cancel70&&c!=='back')return;
+ if(returning136||cancel70&&c!=='back')return;
  let x=+c.slice(1);
  if(c==='back')return rewind();
  if(c==='new'){clear();st.typed='';if(history.state?.depth){history.go(-history.state.depth);return}return navTo('start',{group:-1,row:-1,k:0,method:0},true)}
  if(c==='again'||c==='chooseMethod'){
-  if(c==='chooseMethod')focusMethod=true;if(history.state?.rite65){history.back();return}clear();restoreFocus();return}
+  if(c==='chooseMethod')focusMethod=true;if(history.state?.rite65){rewind();return}clear();restoreFocus();return}
  if(c==='reword')return navTo('clarify');
  if(c==='prev'||c==='next')return move(st.k+(c==='prev'?-1:1));
  if(c==='pick')return begin70();
@@ -7474,9 +7553,9 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-cmd]');if(b)
 });
 document.addEventListener('keydown',e=>{if(e.isComposing||e.target.tagName==='INPUT'&&e.key!=='Escape')return;
  if(e.key==='Escape'){if(stopFx)return cmd('again');if(el('source')?.open){el('source').open=false;el('source').querySelector('summary').focus({preventScroll:true});return}if(st.view!=='start')rewind();return}
- if(st.view==='gallery'&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(st.k+(e.key==='ArrowRight'?1:-1));if(e.target.matches('.plate'))document.querySelector('.plate[aria-pressed=true]').focus({preventScroll:true})}
+ if(!stopFx&&!cancel70&&st.view==='gallery'&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(st.k+(e.key==='ArrowRight'?1:-1));if(e.target.matches('.plate'))document.querySelector('.plate[aria-pressed=true]').focus({preventScroll:true})}
 });
-addEventListener('popstate',e=>{if(e.state?.w61){
+addEventListener('popstate',e=>{returning136=false;if(e.state?.w61){
   const prev=!!stopFx;delete st.resume72;Object.assign(st,e.state);
   if(prev&&!e.state.rite65&&st.view==='action'&&document.body.dataset.step69==='use'){clear();movement65.again();restoreFocus();return}
   render();if(e.state.rite65&&st.view==='action'){const state=e.state;ink(key()).then(()=>requestAnimationFrame(()=>{if(history.state?.rite65&&st.k===state.k&&st.method===state.method)finish(true)}))}
@@ -7527,7 +7606,7 @@ if(history.state?.w61&&!history.state.rite65&&history.state.jp72!==undefined){
   let n=+jp();
   for(let a of links){
    let id=a.dataset.dest72,v=options[id],name=a.parentNode===choices&&v[2+n]||v[n];
-   let url=new URL('../universe.html',location.href);url.searchParams.set('sky',document.documentElement.dataset.draft55);url.searchParams.set('v','134');url.searchParams.set('wishRoute72',id);url.searchParams.set('lang72',n?'ja':'zh');a.href=url.href;
+   let url=new URL('../universe.html',location.href);url.searchParams.set('sky',document.documentElement.dataset.draft55);url.searchParams.set('v','136');url.searchParams.set('wishRoute72',id);url.searchParams.set('lang72',n?'ja':'zh');a.href=url.href;
    if(a===search)a.setAttribute('aria-label',name);else a.textContent=name
   }
   menu.setAttribute('aria-label',t('打开目录','メニューを開く'));close.setAttribute('aria-label',t('关闭目录','メニューを閉じる'));
@@ -7535,7 +7614,8 @@ if(history.state?.w61&&!history.state.rite65&&history.state.jp72!==undefined){
   more.firstChild.textContent=t('专题与文献','特集と資料')
  };
  function align(){
-  const b=$('#words [data-cmd=back]');
+  const b=$('#words [data-cmd=back]'),prior=head.querySelector('.back');
+  if(b&&prior){b.remove();prior.setAttribute('aria-label',t('返回','戻る'));prior.querySelector('span').textContent=t('返回','戻る');return}
   if(b){b.setAttribute('aria-label',t('返回','戻る'));b.className='back';head.querySelector('.back')?.remove();logo.after(b);b.innerHTML=icon('M14.5 5 7.5 12 14.5 19')+'<span>'+t('返回','戻る')+'</span>'}
   else if(document.body.dataset.mode==='start')head.querySelector('.back')?.remove()
  }
@@ -7645,7 +7725,7 @@ if(history.state?.w61&&!history.state.rite65&&history.state.jp72!==undefined){
    if(!e.isTrusted||e.button!==0||b.disabled||!b.getClientRects().length||b.closest('[hidden],[inert]'))return;
    const k=lang();
    try{if(parent!==window&&typeof parent.chooseEntry81==='function'){parent.chooseEntry81(k);return}}catch{}
-   location.assign((db?'./index.html':'../index.html')+'?lang='+k+'&sky='+document.documentElement.dataset.draft55)
+   location.assign((db?'./index.html':'../index.html')+'?v=136&lang='+k+'&sky='+document.documentElement.dataset.draft55)
  },true)
 })();
 </script>
