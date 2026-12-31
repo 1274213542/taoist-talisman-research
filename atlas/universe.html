@@ -8741,7 +8741,7 @@ html[data-soft132]::view-transition-old(globe133),html[data-soft132]::view-trans
 @layer control130 {
  html body #cosmos #navA nav.folio46 .cap46 button.tint134 + button[data-go=menu]{margin-left:0!important}
 }
-</style></head>
+</style><script defer src="wish/folio138.js?v=138"></script></head>
 <body><style>#translation75{position:fixed;top:0;left:0;width:100%;height:2px;pointer-events:none;background:#bfdaee80;z-index:2147483600}
 #translation75.failed{top:calc(72px + env(safe-area-inset-top));height:auto;left:50%;translate:-50%;width:fit-content;padding:10px 17px;background:#101721;color:#ecf4ff;font-size:14px;border-radius:24px}</style>
 <script>
@@ -13555,7 +13555,9 @@ if(library76.sync)library76.load();
 
 function results(){
  let f=filter,q=normal(f.q.trim()).split(/\s+/).filter(Boolean);
- return (f.g?groups[f.g]:rec).filter(r=>!withheldA.has(r.id)&&inHolds(r,f)&&(!f.sec||r.section===f.sec)&&(!f.img||pic(r)||r.fullOnly)&&(!f.tags.length||f.tags.every(t=>tags(r).includes(t)))&&q.every(w=>word75(r).includes(w)))
+ const catalogue=(f.g?groups[f.g]:rec).filter(r=>!withheldA.has(r.id)&&inHolds(r,f)&&(!f.sec||r.section===f.sec)&&(!f.img||pic(r)||r.fullOnly)&&(!f.tags.length||f.tags.every(t=>tags(r).includes(t)))&&q.every(w=>word75(r).includes(w)))
+ const extra=window.leaves138?.search(f.q,f)||[];
+ return q.length?extra.concat(catalogue):catalogue.concat(extra)
 }
 function openIndex(g='',ts=[],q=''){g=key47(g);if(g==='z')g=isPrint39(deep)?deep:'z1912';savePlace();filter={g,tags:ts,q,img:false,sec:'',p:0};index()}
 function index(){
@@ -13595,7 +13597,7 @@ function hits(){
  $('#gfound')?.removeAttribute('aria-busy');
  let a=results(),n=30,v=vis(a),f=filter,last=Math.max(1,Math.ceil(a.length/n)),pg=`<span class="pagesA"><button data-go="prevpg" aria-label="上一页" ${f.p?'':'disabled'}>←</button>${f.p+1} / ${last}<button data-go="nextpg" aria-label="下一页" ${f.p+1<last?'':'disabled'}>→</button></span>`;
  $('#gfound').innerHTML=`<div class="numA"><span aria-live="polite">${fmt(a.length)} 条</span>${pg}</div>${!a.length?'<div class="noneA"><h3>无匹配记录</h3><button data-go="clear">重置</button></div>':''}
- <div class="booksA">${a.slice(f.p*n,f.p*n+n).map(r=>`<article data-zz129="${clip(r.id)}" data-group129="${r.z!=null?items[r.z]?.d.i||'':''}"><button data-go="detail" data-k="${r.ix}">${pic(r)||r.fullOnly?media(r):'<div class="nobook">'+clip(r.id)+'<small>'+(holdIndex[r.id]?.kind||'馆藏目录')+'</small></div>'}<div class="groupA">${named[book39(r)]}　${clip(r.date||r.region)}</div><h3>${clip(r.title)}</h3></button>${pic(r)?`<button class="peekA" data-go="tide" data-k="${r.ix}">${placements[r.id]?'局部':'原图'}　↗</button>`:''}</article>`).join('')}</div>${a.length>n?'<div class="numA">'+pg+'</div>':''}`
+ <div class="booksA">${a.slice(f.p*n,f.p*n+n).map(r=>r.leaf138?window.leaves138.card(r):`<article data-zz129="${clip(r.id)}" data-group129="${r.z!=null?items[r.z]?.d.i||'':''}"><button data-go="detail" data-k="${r.ix}">${pic(r)||r.fullOnly?media(r):'<div class="nobook">'+clip(r.id)+'<small>'+(holdIndex[r.id]?.kind||'馆藏目录')+'</small></div>'}<div class="groupA">${named[book39(r)]}　${clip(r.date||r.region)}</div><h3>${clip(r.title)}</h3></button>${pic(r)?`<button class="peekA" data-go="tide" data-k="${r.ix}">${placements[r.id]?'局部':'原图'}　↗</button>`:''}</article>`).join('')}</div>${a.length>n?'<div class="numA">'+pg+'</div>':''}`
 }
 
 function download(name,lines){
@@ -13603,7 +13605,7 @@ function download(name,lines){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.download='Codex_'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 function out(){
- download('符图志_筛选结果',[['编号','图名或检索标签','星系','书目或来源','单元','馆藏或使用地','篇章','本地图','原书页码','图旁文字或题印','观察标签','原页比例框 xywh','原出处','权属说明','署名','形态框','图形初校','查核状态','文献定位','来源','对照出处','证据范围','原页核对','研究或编目','限制','回查批次','同号图况','馆藏核对','专题分件','分件释读','参考入口','专题库直达','相关链接','研究范围','同源扫描','影印核对','影印出处'],...results().map(r=>[r.id,r.title,named[book39(r)],r.collection,r.unit||r.type||'目录',r.region,r.section,r.fullOnly?'整幅':pic(r)?'有':'无',r.page||r.n,r.inscriptions?.join('→'),tags(r).join(' · '),r.box?.join(','),r.url,r.archive?.rights||r.rights,r.archive?.credit,JSON.stringify(placements[r.id]||[]),notesX[r.id],r.archive?.status,JSON.stringify(siteDoc(r)?.units||[]),textReview[r.id]?.url,textReview[r.id]?.studyUrl,textReview[r.id]?.level,textReview[r.id]?.seen,textReview[r.id]?.study,textReview[r.id]?.limit,holdIndex[r.id]?.batch,holdIndex[r.id]?.kind,holdIndex[r.id]?.reason,holdIndex[r.id]?.items?.join(' '),(holdIndex[r.id]?.kana38||"")+" "+JSON.stringify(holdIndex[r.id]?.frame38||[])+" "+JSON.stringify(holdIndex[r.id]?.witness39||[])+" "+JSON.stringify(holdIndex[r.id]?.catalog38||[])+" "+JSON.stringify(holdIndex[r.id]?.readings||holdIndex[r.id]?.exegesis||[]),holdIndex[r.id]?.aux,holdIndex[r.id]?.direct,textReview[r.id]?.studyUrl2,textReview[r.id]?.studyScope,textReview[r.id]?.parallelScanUrl,textReview[r.id]?.facsimileNote,textReview[r.id]?.facsimileUrl])])
+ download('符图志_筛选结果',[['编号','图名或检索标签','星系','书目或来源','单元','馆藏或使用地','篇章','本地图','原书页码','图旁文字或题印','观察标签','原页比例框 xywh','原出处','权属说明','署名','形态框','图形初校','查核状态','文献定位','来源','对照出处','证据范围','原页核对','研究或编目','限制','回查批次','同号图况','馆藏核对','专题分件','分件释读','参考入口','专题库直达','相关链接','研究范围','同源扫描','影印核对','影印出处'],...results().map(r=>r.leaf138?window.leaves138.fields(r):[r.id,r.title,named[book39(r)],r.collection,r.unit||r.type||'目录',r.region,r.section,r.fullOnly?'整幅':pic(r)?'有':'无',r.page||r.n,r.inscriptions?.join('→'),tags(r).join(' · '),r.box?.join(','),r.url,r.archive?.rights||r.rights,r.archive?.credit,JSON.stringify(placements[r.id]||[]),notesX[r.id],r.archive?.status,JSON.stringify(siteDoc(r)?.units||[]),textReview[r.id]?.url,textReview[r.id]?.studyUrl,textReview[r.id]?.level,textReview[r.id]?.seen,textReview[r.id]?.study,textReview[r.id]?.limit,holdIndex[r.id]?.batch,holdIndex[r.id]?.kind,holdIndex[r.id]?.reason,holdIndex[r.id]?.items?.join(' '),(holdIndex[r.id]?.kana38||"")+" "+JSON.stringify(holdIndex[r.id]?.frame38||[])+" "+JSON.stringify(holdIndex[r.id]?.witness39||[])+" "+JSON.stringify(holdIndex[r.id]?.catalog38||[])+" "+JSON.stringify(holdIndex[r.id]?.readings||holdIndex[r.id]?.exegesis||[]),holdIndex[r.id]?.aux,holdIndex[r.id]?.direct,textReview[r.id]?.studyUrl2,textReview[r.id]?.studyScope,textReview[r.id]?.parallelScanUrl,textReview[r.id]?.facsimileNote,textReview[r.id]?.facsimileUrl])])
 }
 
 ;
@@ -14366,7 +14368,7 @@ function act(a,k,b,done130=false){
  if(!['playpath','step','stepPrev','jump'].includes(a))stopP();
  switch(a){
  case'earth56':return window.earth55.open(menuBtn);
- case'checkBoxes':return atlasStudy31.source(k);case'historyX':return earlierX();case'lookup':return findX();case'network':return findX();case'years':if(!P.hidden&&page==='years'){eraReset();return}if(!P.hidden&&prev.at(-1)?.page==='years'&&b?.closest('#gbar'))return goback();savePlace();return erasX();case'yr':return chooseYr(k);case'yrPage':yrSlice+=i;erasX(true);P.scrollTop=0;return;case'yrFilter':feedX=k;yearX=0;yrSlice=0;return erasX(true);case'newplates':return openIndex('',[],'新增馆藏');case'drift':return restX(true);case'menu':return toggleMenuA();case'sourceT':return tide.open(rec[i]);case'classic':return suite.enter(8);case'reset3':return voyage.reset();case'frombox':return tide.open(model.r,model.B);case'tide':return tide.open((k==null||k==='')?(deep&&pic(groups[deep]?.[which])?groups[deep][which]:lookup['DZ02-06-p07-1']):rec[i]);case'home':case'dao':return home(0);case'asia':return home(1);case'read47':return selectTwo49(P.hidden&&deep?groups[deep][which]:null);case'region45':return place45(k);case'photo45':return source45(k);case'orb45':return home(1);
+ case'checkBoxes':return atlasStudy31.source(k);case'historyX':return earlierX();case'leaf138':return window.leaves138.open(k,cn45(false,true));case'lookup':return findX();case'network':return findX();case'years':if(!P.hidden&&page==='years'){eraReset();return}if(!P.hidden&&prev.at(-1)?.page==='years'&&b?.closest('#gbar'))return goback();savePlace();return erasX();case'yr':return chooseYr(k);case'yrPage':yrSlice+=i;erasX(true);P.scrollTop=0;return;case'yrFilter':feedX=k;yearX=0;yrSlice=0;return erasX(true);case'newplates':return openIndex('',[],'新增馆藏');case'drift':return restX(true);case'menu':return toggleMenuA();case'sourceT':return tide.open(rec[i]);case'classic':return suite.enter(8);case'reset3':return voyage.reset();case'frombox':return tide.open(model.r,model.B);case'tide':return tide.open((k==null||k==='')?(deep&&pic(groups[deep]?.[which])?groups[deep][which]:lookup['DZ02-06-p07-1']):rec[i]);case'home':case'dao':return home(0);case'asia':return home(1);case'read47':return selectTwo49(P.hidden&&deep?groups[deep][which]:null);case'region45':return place45(k);case'photo45':return source45(k);case'orb45':return home(1);
  case'enter':return enter(k);case'back':return goback();case'index':
   if(!P.hidden&&page==='index'){P.scrollTop=0;return}
   if(!P.hidden&&prev.at(-1)?.page==='index'&&b?.closest('#gbar'))return goback();
@@ -20149,6 +20151,7 @@ function findX(){
 <div class="minorX srcTabs" data-fixed9><span>${cn45('刊本图例','刊本の図例')}</span><button class="read10" data-q="sources">${cn45('图源与授权','画像出典・利用条件')}</button></div><div class="srcLinks">${['ZZ-26-M','ZZ-26-1708','ZZ-26-1912','DZ16-04-p15-2','2010.003.0348','spbbawjf'].map((id,i)=>`<button data-q="source" data-v="${id}"><canvas class="fragment snapFull" data-id="${id}" data-seg="0,0,1,1"></canvas>${['明刊本','1708','1912','辟土氣符',cn45('台湾印版','台湾の版木'),cn45('龟背九宫','亀背九宮')][i]}</button>`).join('')}</div>`;window.addPlateIndex(box,input);expose(box);return}
  let families=group||exact?[]:[...unitSets.keys()].filter(t=>q.every(s=>normal(t).includes(s)||normal(group16(t)).includes(s)));
  let locations=group?unitSets.get(group):[];
+ if(word&&!group&&!exact&&window.leaves138)matches=window.leaves138.search(word).concat(matches);
  let supplements=sourceIndex10(word);const titles16=new Map,ids16=new Map;
  for(let u of locations){
   const t=lookup[u.id].title.split(' · ')[0];
@@ -20175,7 +20178,7 @@ function findX(){
   return [source,pos].filter(Boolean).map(s=>'<span class="spot16" data-fixed9>'+clip(s)+' </span>').join('')
  }
  let unitRows=locations.map(u=>`<button class="rowX" data-q="occ" data-v="${clip(u.key)}"><div><canvas class="fragment snapFull" data-id="${clip(u.id)}" data-seg="0,0,1,1"></canvas></div><b>${clip(lookup[u.id].title.split(' · ')[0])}<small>${place16(u)}${lookup[u.id].g==='z'?clip(lookup[u.id].date)+'　':''}${clip(u.name)}　·　${clip(u.kind)}</small></b><img class="uThumb" alt="" src="${unitThumbnails[u.key]}"></button>`).join('');
- box.innerHTML=`<div class="matchTop"><button data-q="reset">清除</button><span>${exact?clip(exact)+'　':''}${locations.length?fmt(locations.length)+' 处　/　':''}${matches.length||!supplements?fmt(matches.length)+' 件':''}</span></div>`+(families.length?unitGrid(false,true,families):'')+unitRows+supplements+(group?[]:matches.slice(0,48)).map(r=>`<button class="rowX" data-q="open" data-v="${r.ix}"><div>${pic(r)||r.fullOnly?'<canvas class="fragment snapFull" data-id="'+clip(r.id)+'" data-seg="0,0,1,1"></canvas>':glyphX('M4 5h16v14H4zM7 9h10m-10 4h6')}</div><b>${clip(r.title)}<small>${clip(named[book39(r)])}　${clip(r.id)}</small></b>${exact?swatch(r,exact):''}</button>`).join('')+(!matches.length&&!families.length&&!locations.length&&!supplements?'<p>无匹配记录</p>':'')+(matches.length?`<button class="allX" data-q="all">图录　${fmt(matches.length)} 件</button>`:'');
+ box.innerHTML=`<div class="matchTop"><button data-q="reset">清除</button><span>${exact?clip(exact)+'　':''}${locations.length?fmt(locations.length)+' 处　/　':''}${matches.length||!supplements?fmt(matches.length)+' 件':''}</span></div>`+(families.length?unitGrid(false,true,families):'')+unitRows+supplements+(group?[]:matches.slice(0,48)).map(r=>r.leaf138?window.leaves138.card(r,true):`<button class="rowX" data-q="open" data-v="${r.ix}"><div>${pic(r)||r.fullOnly?'<canvas class="fragment snapFull" data-id="'+clip(r.id)+'" data-seg="0,0,1,1"></canvas>':glyphX('M4 5h16v14H4zM7 9h10m-10 4h6')}</div><b>${clip(r.title)}<small>${clip(named[book39(r)])}　${clip(r.id)}</small></b>${exact?swatch(r,exact):''}</button>`).join('')+(!matches.length&&!families.length&&!locations.length&&!supplements?'<p>无匹配记录</p>':'')+(matches.length?`<button class="allX" data-q="all">图录　${fmt(matches.length)} 件</button>`:'');
  window.addPlateIndex(box,input);expose(box)
  }
  input.oninput=event16=>{
@@ -20187,7 +20190,7 @@ function findX(){
  quickX.onclick=e=>{
  const b=e.target.closest('[data-q]');if(!b){let r=quickX.getBoundingClientRect();if(e.target===quickX&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))quickX.close();return}
  let a=b.dataset.q,k=b.dataset.v;anchor=b;
- if(a==='close')return quickX.close();if(a==='linked'){quickX.close();showHolds('馆页联览');return}if(a==='reset')return reset();
+ if(a==='leaf138')return window.leaves138.open(k,cn45(false,true));if(a==='close')return quickX.close();if(a==='linked'){quickX.close();showHolds('馆页联览');return}if(a==='reset')return reset();
  if(a==='appendix10'){selected='';input.value='原书附图';update();quickX.scrollTop=0;box.querySelector('summary')?.focus({preventScroll:true});return}
  if(a==='expand'){expanded=!expanded;update();box.querySelector('[data-q=expand]').focus({preventScroll:true});return}
  if(a==='itemUnit'){fromScroll11=quickX.scrollTop;selected='';prior=k;choose16(k);update();quickX.scrollTop=0;box.querySelector('.rowX')?.focus({preventScroll:true});return}
@@ -23758,7 +23761,7 @@ schedule()
   menu.lastElementChild.textContent=name;quick.lastElementChild.textContent=label;
   for(const item of [menu,quick])item.lang=lang;
   menu.setAttribute('aria-label',name);quick.setAttribute('aria-label',name);
-  const target=new URL('./wish/index.html',location.href);target.search='?from=atlas&v=137&sky='+html.dataset.draft55+'&lang='+lang;
+  const target=new URL('./wish/index.html',location.href);target.search='?from=atlas&v=138&sky='+html.dataset.draft55+'&lang='+lang;
   quick.href=target.href;return target
  }
  sync();new MutationObserver(sync).observe(html,{attributes:true,attributeFilter:['data-lang9','lang','data-draft55']});
