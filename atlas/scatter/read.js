@@ -9,7 +9,7 @@ const norm=s=>Array.from(String(s||'').normalize('NFKC').toLowerCase(),x=>m[x]||
 const match=(hay,q)=>q.trim().split(/\s+/).every(w=>hay.includes(norm(w))),shelf=r=>books[r.b][0],sv=r=>shelf(r)+'　'+r.j,src=(v,p)=>'https://homeinmists.ilotus.org/docs/S'+String(v).padStart(2,'0')+'.pdf#page='+p;
 const where=(v,p)=>t('《道藏》第 '+v+' 册　'+p+' 页','『道蔵』第'+v+'冊　'+p+'頁'),path=()=>new URLSearchParams(location.hash.slice(1)),href=o=>'#'+new URLSearchParams(o);
 const partKey=(r,i)=>r.partIds?.[i]||i+1,target=(r,i=0)=>href({plate:r.id,part:partKey(r,i)}), full=(v,p)=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+src(v,p)+'">'+where(v,p)+' ↗</a>';
-const phrase=(r,u)=>r.caution?.includes(partKey(r,r.u.indexOf(u)))?'':r.joint?.[u?.[9]]||u?.[2]||'';
+const phrase=(r,u)=>r.caution?.includes(partKey(r,r.u.indexOf(u)))?'':r.joint?.[u?.[9]]||r.lineReading?.[partKey(r,r.u.indexOf(u))]||u?.[2]||'';
 // Index exact transcriptions by their first printed segment, keeping stable IDs for links.
 const exactPhrases112=new Map();
 const leader=(row,i)=>{
@@ -30,6 +30,8 @@ function textMatches(r,i,w){
  return (exactPhrases112.get(w)||[]).filter(({row,j,cut})=>row!==r&&cut!==(part[8]||part[0])&&!omit.some(([id,n])=>id===row.id&&n===partKey(row,j)));
 }
 const searchReadings=(r,i)=>{
+ const prior=r.readingAliases?.[partKey(r,i)];if(prior)return prior;
+ if(r.id==='S30-783-47614f'&&partKey(r,i)===6)return '東斗注算';
  if(partKey(r,i)!==2)return '';
  if(['S32-067-840311','S32-067-ff1367'].includes(r.id))return '飛仙捉疾|飛仙捷疾';
  if(['S32-052-b3d7f0','S32-052-dc4bba'].includes(r.id))return '飛天捉疾|飛天捷疾|飛天提疾';
@@ -87,15 +89,23 @@ function catalog(){
  if(tab==='prior'){const paired=linksByPrior.get(r[0]);return line('../index.html#loc='+encodeURIComponent(r[0]+'~0'),r[1],r[2],t('细读','詳しく'))+(paired?'<div class="related"><a href="'+target(paired)+'">'+esc(paired.t)+' · '+t('分图与附文','分図と傍注')+'</a></div>':'')}
  // The order on the page can be 1,20,2. Stable identifiers require equality.
  const requestedKey=q.trim().split(/\s+/).map(norm).find(word=>/^s[0-9]+-[0-9]+-[a-f0-9]+@[0-9]+$/.test(word));
- let i=q?r.u.findIndex((u,i)=>(!requestedKey||norm(r.id+"@"+partKey(r,i))===requestedKey)&&match(norm([shelf(r),r.t,r.j,u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[partKey(r,i)],r.id+'@'+partKey(r,i)].join('|')),q)):-1;
+ let i=q?r.u.findIndex((u,i)=>(!requestedKey||norm(r.id+"@"+partKey(r,i))===requestedKey)&&match(norm([shelf(r),r.t,r.alias,r.j,u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[partKey(r,i)],r.id+'@'+partKey(r,i)].join('|')),q)):-1;
  // Search the inscription on each fragment before using its combined reading.
  if(q&&!requestedKey&&r.joint){
-   const head=norm([shelf(r),r.j,r.t,r.id].join('|'));
+   const head=norm([shelf(r),r.j,r.t,r.alias,r.id].join('|'));
    const terms=q.trim().split(/\s+/).map(norm).filter(w=>w.length>=2&&!head.includes(w));
    const literal=terms.join('');
    const exact=literal?r.u.findIndex(u=>norm(u[2])===literal):-1;
    const local=exact>=0?exact:terms.length?r.u.findIndex(u=>terms.every(w=>norm(u[2]).includes(w))):-1;
    if(local>=0)i=local;
+ }
+ // A unique full quotation may also appear in the title or run across a wide space.
+ if(q&&!requestedKey){
+   const word=norm(q);
+   if(word.length>=2&&!/[?？□]/.test(word)){
+     const at=r.u.findIndex(u=>norm(u[2])===word);
+     if(at>=0&&!r.u.some((u,j)=>j!==at&&norm(u[2])===word))i=at;
+   }
  }
  const noteNumber=Object.keys(r.reclassified||{}).find(n=>norm(q)===norm(r.id+'@'+n));
  let a=noteNumber?href({plate:r.id,part:noteNumber}):target(r,Math.max(i,0)),file=r.img||r.fr?.[0][0]||r.u[0]?.[0];
@@ -223,7 +233,7 @@ function plate(r,f){
  if(!local)html+='<p class="sub">'+typ(r)+'　'+where(r.v,r.p)+'</p>';
  if(u)html+='<div class="'+(local?'tray':'inline')+'">'+r.u.map((z,j)=>'<a href="'+target(r,j)+'" '+(j===i?'aria-current="true"':'')+' aria-label="'+esc(t(z[1]||'分图 '+(j+1),(r.joint?.[z[9]]||z[2]||'分図')+' · '+(j+1)))+'">'+(local?'<picture><img alt="" src="images/'+z[0]+'"></picture>'+(j+1):esc(t(z[1]||'分图 '+(j+1),(r.joint?.[z[9]]||z[2]||'分図')+' · '+(j+1))))+'</a>').join('')+'</div>';
  if(r.groups)html+='<div class="related">'+r.groups.map(([head,start,end])=>'<a '+(i+1>=start&&i+1<=end?'aria-current="true"':'')+' href="'+target(r,start-1)+'">'+esc(head)+'</a>').join('')+'</div>';
- if(u){if(!local)html+='<p class="caption">'+t('分图','分図')+'　'+(i+1)+' / '+r.u.length+'　'+esc(t(u[1],u[2]||u[1]))+'</p>';if(u[2])html+='<div class="quote"><small>'+t('附文摘读','傍注の抜粋')+'</small>　'+esc(u[2])+'</div>';html+='<div class="related">'+(local?'<a href="'+at('diagram')+'">'+t('分图所在页','分図の掲載頁')+' · '+p+'</a><a href="'+at(piece?'fr'+fi:'whole')+'">'+t('整页','原頁')+' · '+wholeRow.p+'</a>':full(r.v,p)+(p!==r.p?full(r.v,r.p):''))+'</div>'}
+ if(u){if(!local)html+='<p class="caption">'+t('分图','分図')+'　'+(i+1)+' / '+r.u.length+'　'+esc(t(u[1],u[2]||(r.id==='S03-943-607182'&&partKey(r,i)===6&&u[1]==='并格下双折'?'並んだ二枠の下の折り返し':u[1])))+'</p>';if(u[2])html+='<div class="quote"><small>'+t('附文摘读','傍注の抜粋')+'</small>　'+esc(u[2])+'</div>';html+='<div class="related">'+(local?'<a href="'+at('diagram')+'">'+t('分图所在页','分図の掲載頁')+' · '+p+'</a><a href="'+at(piece?'fr'+fi:'whole')+'">'+t('整页','原頁')+' · '+wholeRow.p+'</a>':full(r.v,p)+(p!==r.p?full(r.v,r.p):''))+'</div>'}
  else html+=full(r.v,r.p)
  if(local){if(u)html+='<p class="note">'+esc(t(u[6],u[7]))+'</p>';html+='<div class="section"><div class="caption">'+t('图版校记','図版注記')+'</div><p class="note">'+esc(t(r.note,r.ja))+'</p>'+full(r.v,r.p)+'</div>'}
  const witness=r.witness,gloss=r.gloss?.[partKey(r,i)];
