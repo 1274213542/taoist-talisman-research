@@ -11,7 +11,7 @@
  const jp=()=>document.documentElement.lang==='ja',t=(a,b)=>jp()?b:a;
  const elem=(tag,id,container)=>{const e=document.createElement(tag);if(id)e.id=id;container.append(e);return e};
  const icon=d=>'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
- 
+
  const center=elem('div','primary72',head);center.setAttribute('role','navigation');
  const toolbar=elem('div','toolbar72',head);toolbar.append(lang);
  const dialog=elem('dialog','menu72',document.body),cap=elem('div','cap72',dialog),close=elem('button','',cap);
@@ -32,7 +32,7 @@
   let n=+jp();
   for(let a of links){
    let id=a.dataset.dest72,v=options[id],name=a.parentNode===choices&&v[2+n]||v[n];
-   let url=new URL('../universe.html',location.href);url.searchParams.set('wishRoute72',id);url.searchParams.set('lang72',n?'ja':'zh');a.href=url.href;
+   let url=new URL('../universe.html',location.href);url.searchParams.set('sky',document.documentElement.dataset.draft55);url.searchParams.set('v','134');url.searchParams.set('wishRoute72',id);url.searchParams.set('lang72',n?'ja':'zh');a.href=url.href;
    if(a===search)a.setAttribute('aria-label',name);else a.textContent=name
   }
   menu.setAttribute('aria-label',t('打开目录','メニューを開く'));close.setAttribute('aria-label',t('关闭目录','メニューを閉じる'));
@@ -40,9 +40,9 @@
   more.firstChild.textContent=t('专题与文献','特集と資料')
  };
  function align(){
-  const b=$('#words .browseTop .back');
-  if(b){head.querySelector('.back')?.remove();logo.after(b);b.innerHTML=icon('M14.5 5 7.5 12 14.5 19')+'<span>'+t('返回','戻る')+'</span>'}
-  else if(!['gallery','action'].includes(document.body.dataset.mode))head.querySelector('.back')?.remove()
+  const b=$('#words [data-cmd=back]');
+  if(b){b.setAttribute('aria-label',t('返回','戻る'));b.className='back';head.querySelector('.back')?.remove();logo.after(b);b.innerHTML=icon('M14.5 5 7.5 12 14.5 19')+'<span>'+t('返回','戻る')+'</span>'}
+  else if(document.body.dataset.mode==='start')head.querySelector('.back')?.remove()
  }
  const shut=()=>{if(dialog.open)dialog.close();menu.setAttribute('aria-expanded','false')};
  menu.onclick=()=>{
@@ -60,6 +60,13 @@
     history.replaceState({...history.state,jp72:jp(),picked72:$('#caption')?.dataset.item},'');
    }catch{}
  }
+ // Prime only the intended atlas route. Its query string controls navigation.
+ let intent100;
+ for(const a of links){
+   const next=()=>{clearTimeout(intent100);intent100=setTimeout(()=>idle100.pre(a.href),140)};
+   for(const evt of ['pointerenter','focus'])a.addEventListener(evt,next);
+   for(const evt of ['pointerleave','blur','click'])a.addEventListener(evt,()=>clearTimeout(intent100))
+ }
  for(let a of links)a.addEventListener('click',e=>{
    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
    remember();if(dialog.open)shut()
@@ -67,7 +74,7 @@
  window.addEventListener('pageshow',()=>{if(dialog.open)shut()});
  window.addEventListener('popstate',()=>{if(dialog.open)shut()},true);
  window.addEventListener('resize',()=>{if(dialog.open&&document.activeElement?.closest('#menu72'))document.activeElement.scrollIntoView({block:'nearest'})});
- new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-draft55']});
  new MutationObserver(align).observe($('#words'),{childList:true});
  head.id='site72';sync();align();
 })();

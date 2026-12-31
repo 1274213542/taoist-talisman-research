@@ -1,4 +1,5 @@
-(()=>{const day100=document.documentElement.dataset.draft55==='line';
+(()=>{let day100=document.documentElement.dataset.draft55==='line';
+window.addEventListener('paperchange',e=>{day100=e.detail==='line'});
 /* Codex 2026-12-30 · 星盏 · free surface, curved lip and depth-resolved jet · digital interpretation */
 (()=>{
  window.riteScenes[8]=env=>{

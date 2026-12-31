@@ -1,4 +1,5 @@
-(()=>{const day100=document.documentElement.dataset.draft55==='line';
+(()=>{let day100=document.documentElement.dataset.draft55==='line';
+window.addEventListener('paperchange',e=>{day100=e.detail==='line'});
 /* Codex · 2026-12-30. 张贴 · twin shutters projected from their hinges. */
 window.riteScenes[3]=e=>{
  const {W,H,src,ctx:g,glow}=e,{sin,cos,min,max,abs,hypot,PI,exp}=Math;
@@ -44,6 +45,10 @@ window.riteScenes[3]=e=>{
  // brackets and door leaves. Coordinates follow the door height, not the screen.
  const unit=tall/400,TAU=2*PI,skin=[],embers=[],drop=[];
  const noise=()=>rand()+rand()+rand()-1.5;
+ const baseSeed134=seed;
+ function paintGate134(){
+ seed=baseSeed134;
+ skin.length=embers.length=drop.length=0;
  const white=(day100?'#193d78':'#ecf4ff'),blue=(day100?'#325f9f':'#90bded'),ice=(day100?'#193d78':'#c5dfef'),gold=(day100?'#bd592e':'#ffe0ad'),rose=(day100?'#bd592e':'#f4b481'),iris=(day100?'#325f9f':'#b6bbee');
  const pixel=min(2.4,max(1.25,g.canvas.width/W));
  const sky=document.createElement('canvas');
@@ -180,7 +185,11 @@ window.riteScenes[3]=e=>{
     }
    }
  }
+ return {sky,pad}
+ }
+ let tone134=day100,{sky,pad}=paintGate134();
  function rift(t,f){
+   if(tone134!==day100){tone134=day100;({sky,pad}=paintGate134())}
    const motion=e.reduced?0:1,free=!drag&&!settle&&!complete;
    const born=free&&motion?S(t/.95):1;
    if(born<=0||f>1.59)return;
@@ -306,4 +315,3 @@ window.riteScenes[3]=e=>{
  return {draw,down,move,up,cancel,auto,emit,post:{low,center:Y,height:th,roof:C-.57*tall}}
 };
 })();
-

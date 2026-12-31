@@ -1,9 +1,6 @@
 /* Codex · 2026-12-30 · Leave the sky in place and carry the selected plate across the change of focus. */
 (()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),ease='cubic-bezier(.19,.72,.24,1)';
- let pressed=null;
- addEventListener('pointerdown',e=>{pressed=[e.clientX,e.clientY]},{passive:true});
- addEventListener('keydown',()=>pressed=null);
  function flow(el,frames,ms,delay=0){
   if(!el||reduced.matches||!el.animate)return;
   return el.animate(frames,{duration:ms,easing:ease,fill:'backwards',delay})
@@ -33,6 +30,7 @@
   else setTimeout(prepareEcho,125)
  },{once:true});
  function before(){
+  window.releaseWish124?.();
   departing?.remove();departing=null;
   const from=document.body.dataset.mode;
   if(!from||reduced.matches||document.body.classList.contains('acting'))return;
@@ -66,13 +64,9 @@
     plates.push(btn)
    }
   }
-  const action=pressed&&document.elementFromPoint(...pressed)?.closest('button[data-cmd]');
-  if(action&&node.contains(action)&&!action.classList.contains('plate')){
-   const twin=ghost.querySelector('button[data-cmd="'+CSS.escape(action.dataset.cmd)+'"]');
-   const state=getComputedStyle(action);
-   if(twin)for(const k of ['transform','background-color','box-shadow','color'])twin.style.setProperty(k,state.getPropertyValue(k),'important')
-  }
-  return {r,from,play(pick){
+  // Only the outgoing type and glyphs should cross the cut. Hide entire control subtrees, leaving their layout intact.
+  for(const c of ghost.querySelectorAll('button:not(.plate),.write'))c.style.setProperty('visibility','hidden','important');
+  return {r,from,play(pick,back){
    const rail=ghost.querySelector('#rail');
    for(const btn of plates){
     if(btn.isConnected||pick&&btn.getAttribute('aria-pressed')==='true')continue;
@@ -84,44 +78,81 @@
    }
    departing=layer;document.body.append(layer);
    if(shadowStyle)shadow.adoptedStyleSheets=[shadowStyle];
-   const a=flow(layer,[{opacity:1},{opacity:0}],240);
+   const a=flow(layer,[{opacity:1},{opacity:0,translate:back?'0 9px':'0 -7px'}],pick?320:236);
    const release=()=>{layer.remove();if(departing===layer)departing=null};
    if(a)a.onfinish=a.oncancel=release;else release()
   }}
  }
+ let trigger=null;
+ document.addEventListener('click',e=>{
+  const b=e.target.closest?.('#words .answers button,#words .commit,#words .write button,#words .plate,#words [data-cmd=back]');
+  if(!b||b.disabled||reduced.matches)return;
+  const box=b.getBoundingClientRect();
+  trigger={x:box.left+box.width/2,y:box.top+box.height/2,text:b.textContent.trim(),size:parseFloat(getComputedStyle(b).fontSize),time:performance.now()};
+ },true);
  function after(state,view){
   if(reduced.matches)return;
   const el=document.querySelector('#words'),r=state?.r;
   const back=state?.from==='action'||state?.from==='gallery'&&view!=='action'||view==='start';
   const pick=r&&((view==='gallery'&&state.from==='action')||(view==='action'&&state.from==='gallery'));
-  state?.play(pick);
+  const source=trigger&&performance.now()-trigger.time<1200?trigger:null;trigger=null;
+  const h=el.querySelector('h1'),title=h?.getBoundingClientRect(),dest=title?{x:title.left+title.width/2,y:title.top+title.height/2}:null;
+  const link=source&&dest&&!back&&source.text===h.textContent.trim()&&!!source.text;
+  const arrive=view==='gallery'||view==='action';
+  if(state&&state.from!==view)window.codeSky?.travel?.(state.from,view,pick?null:source,arrive?null:dest);
+  state?.play(pick,back);
+  if(link){
+    const dx=source.x-dest.x,dy=source.y-dest.y,k=source.size/parseFloat(getComputedStyle(h).fontSize);
+    const step=(t,scale)=>'translate3d('+dx*t+'px,'+dy*t+'px,0) scale('+scale+')';
+    h.animate([{transform:step(1,k),opacity:.98},{transform:step(.62,k+.42*(1-k)),offset:.37},{transform:'none',opacity:1}],{duration:635,easing:'cubic-bezier(.24,.47,.22,1)',fill:'backwards'});
+  }
   for(let child of el.children){
    if(child.id==='rail'){
     const current=child.querySelector('.plate[aria-pressed=true]');
     for(let btn of child.querySelectorAll('.plate')){
-     if(btn.dataset.hide==='true'||view==='action'&&btn!==current)continue;let c=btn.querySelector('canvas');
+     if(btn.dataset.hide==='true'||view==='action'&&btn!==current)continue;
      const start=canvas=>{
-      if(btn===current&&pick&&canvas){
+      if(!canvas||!btn.isConnected||reduced.matches)return;
+      if(btn===current&&pick){
        let dest=canvas.getBoundingClientRect();if(dest.height>0){
         const dx=r.left+r.width/2-dest.x-dest.width/2,dy=r.top+r.height/2-dest.y-dest.height/2;
         flow(canvas,[{transform:'translate('+dx+'px,'+dy+'px) scale('+r.height/dest.height+')'},{transform:'none'}],610);return
        }
       }
-      flow(canvas,[{opacity:0,transform:'translateY(17px) scale(.88)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],620,65+65*Number(btn.dataset.abs))
+      const hero=btn===current;
+      const base=canvas.getBoundingClientRect(),x=hero&&source?(source.x-base.left-base.width/2)*.43:0;
+      const y=hero&&source?(source.y-base.top-base.height/2)*.52:16;
+      const a=canvas.animate([
+       {opacity:0,transform:'translate3d('+x+'px,'+y+'px,0) scale('+(hero?.54:.83)+')'},
+       {opacity:.79,offset:.54},{opacity:1,transform:'none'}
+      ],{duration:hero?746:664,delay:hero?84:135+52*(+btn.dataset.abs||0),easing:'cubic-bezier(.21,.48,.23,1)',fill:'backwards'});
+      a.id='focus127'
      };
+     let c=btn.querySelector('canvas');
      if(c)start(c);else{let o=new MutationObserver(()=>{o.disconnect();start(btn.querySelector('canvas'))});o.observe(btn,{childList:true})}
     }
+   }else if(child===h&&link)continue;
+   else if(child.classList.contains('browseTop')&&link){
+    for(const c of child.children)if(c!==h)flow(c,[{opacity:0},{opacity:1}],325,90)
+   }else if(child.classList.contains('answers')){
+    let j=0;
+    for(const b of child.children){
+      const box=b.getBoundingClientRect(),dx=source?(source.x-box.x-box.width*.5)*.057:0;
+      flow(b,[{opacity:0,translate:dx+'px '+(back?-9:9)+'px'},{opacity:1,translate:'0 0'}],475,(link?205:92)+Math.min(j++,5)*31)
+    }
    }else{
-    let d=child.classList.contains('browseTop')?48:child.id==='methods'||child.classList.contains('commit')?167:117;
-    flow(child,[{opacity:0,translate:'0 '+(back?-10:13)+'px',filter:'blur(3px)'},{opacity:1,translate:'0 0',filter:'blur(0)'}],445,d)
+    const d=child.classList.contains('browseTop')?92:child===h?64:arrive?(child.classList.contains('commit')?323:246):178;
+    flow(child,[{opacity:0,translate:'0 '+(back?-8:10)+'px'},{opacity:1,translate:'0 0'}],495,d)
    }
   }
  }
  const stage=()=>{
-  const el=document.querySelector('#finish');if(!el)return;flow(el,[{opacity:0},{opacity:1}],420);
+  const el=document.querySelector('#finish');if(!el)return;
+  window.codeSky?.travel?.('action','fire');
+  for(const item of el.querySelectorAll('button'))flow(item,[{opacity:0},{opacity:1}],358,50);
  };
  const detail=()=>{for(let child of document.querySelectorAll('#how65,[data-cmd=send]'))flow(child,[{opacity:.17,translate:'0 5px'},{opacity:1,translate:'0 0'}],350)};
- const again=()=>flow(document.querySelector('#words'),[{opacity:0,transform:'scale(.974) translateY(8px)',filter:'blur(4px)'},{opacity:1,transform:'none',filter:'blur(0)'}],475);
+ const again=()=>flow(document.querySelector('#words'),[{opacity:0,transform:'scale(.974) translateY(8px)'},{opacity:1,transform:'none'}],475);
  const leave=()=>{
   if(reduced.matches)return;
   const node=document.querySelector('#finish');

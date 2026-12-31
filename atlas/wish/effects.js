@@ -1,4 +1,5 @@
-(()=>{const day100=document.documentElement.dataset.draft55==='line';
+(()=>{let day100=document.documentElement.dataset.draft55==='line';
+window.addEventListener('paperchange',e=>{day100=e.detail==='line'});
 /* Codex · 2026-12-29. Sample the real embers or knot before release. */
 window.wishShow=function(canvas,src,rect,mode,reveal,reduced){
  const g=canvas.getContext('2d'),{min,max,cos,sin,exp,hypot,PI}=Math,bit=window.codeSky.glyph;
@@ -55,7 +56,7 @@ window.wishShow=function(canvas,src,rect,mode,reveal,reduced){
   if(fire&&t<2.8){
     const zoom=min(H*.565/rect.height,W*.735/rect.width,2.44);
     const close=smooth(t/.75)*(1-smooth((t-2.13)/1.07)),factor=1+(zoom/1.12-1)*close;
-    h*=factor;w*=factor;
+    h*=factor;w*=factor;window.dust123?.aim?.(x,y,h);
     window.binaryFire(g,x,y,w,h,t,smooth((t-.42)/1.9),src,transfer?null:remember,1-smooth(elapsed/.29))
   }
   if(!fire){

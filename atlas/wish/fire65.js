@@ -1,4 +1,5 @@
-(()=>{const day100=document.documentElement.dataset.draft55==='line';
+(()=>{let day100=document.documentElement.dataset.draft55==='line';
+window.addEventListener('paperchange',e=>{day100=e.detail==='line'});
 /* Codex · 2026-12-29 · Digital combustion. The emitter is sampled from each ink drawing. */
 window.binaryFire=(()=>{
  const cache=new WeakMap(),{sin,cos,max,min,floor,abs,pow,PI}=Math,cl=v=>min(1,max(0,v)),smooth=x=>(x=cl(x),x*x*(3-2*x));

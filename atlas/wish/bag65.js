@@ -1,4 +1,5 @@
-(()=>{const day100=document.documentElement.dataset.draft55==='line';
+(()=>{let day100=document.documentElement.dataset.draft55==='line';
+window.addEventListener('paperchange',e=>{day100=e.detail==='line'});
 /* Codex · 2026-12-29 · 入囊. Starlit threads. */
 window.riteScenes[7]=env=>{
  const {ctx,src,W,H,glow}=env,{min,max,sin,cos,PI,exp,abs,pow}=Math;
@@ -40,7 +41,8 @@ window.riteScenes[7]=env=>{
  function auto(){finish()}
  // Both gussets, the woven hem, the hanging cords and the lining use one
  // pattern. The last Bézier on each half ends at the same horizontal tangent.
- const palette=[(day100?'#325f9f':'#9edafb'),(day100?'#325f9f':'#88b5e3'),(day100?'#193d78':'#bcc7ef'),(day100?'#325f9f':'#9bdbec'),(day100?'#126883':'#cbf6fc')];
+ const fabric134=()=>[(day100?'#325f9f':'#9edafb'),(day100?'#325f9f':'#88b5e3'),(day100?'#193d78':'#bcc7ef'),(day100?'#325f9f':'#9bdbec'),(day100?'#126883':'#cbf6fc')];
+ let palette=fabric134(),fabricTone134=day100;
  const ratio=min(2,max(1,ctx.canvas.width/W)),extent=a*4.8;
  const cloth=document.createElement('canvas');cloth.width=Math.ceil(extent*ratio);cloth.height=Math.ceil(a*5.76*ratio);
  const g=cloth.getContext('2d');g.scale(ratio,ratio);g.lineJoin=g.lineCap='round';
@@ -214,6 +216,7 @@ window.riteScenes[7]=env=>{
   ctx.restore()
  }
  function draw(t,dt,f){
+  if(fabricTone134!==day100){fabricTone134=day100;palette=fabric134();points=null}
   if(!gesture){
    const e=1-exp(-16*dt);
    dy+=((inBag?2.51:0)-dy)*e;dx-=dx*e;tie+=((done?1:0)-tie)*e
@@ -226,4 +229,3 @@ window.riteScenes[7]=env=>{
  }
 };
 })();
-

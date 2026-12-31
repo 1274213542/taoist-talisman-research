@@ -13,7 +13,7 @@ const btn=(cmd,s,cls='')=>'<button class="'+cls+'" data-cmd="'+cmd+'">'+s+'</but
 let brightness=0;function stars(items){brightness=1-items.length/22}
 const pen='<svg viewBox="0 0 24 24" width="16" height="16"><path d="m15 5 3.5 3.5M5 15l-1 5 5-1 11.5-11.5a2.5 2.5 0 0 0-3.5-3.5z"/></svg>';
 (()=>{let r=3656,random=()=>((r=Math.imul(r,1664525)+1013904223>>>0)/4294967296),C=field.getContext('2d'),A=Array.from({length:560},()=>[random(),random(),random(),random()*6.28,random()]),reduced=matchMedia('(prefers-reduced-motion:reduce)').matches,old=0;
- function paint(now){if(now-old<(document.body.classList.contains('acting')?100:32)&&!reduced){requestAnimationFrame(paint);return}old=now;let W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio,2);
+ function paint(now){if(now-old<(window.codeSky?.travelling?.()?0:document.body.classList.contains('acting')?100:32)&&!reduced){requestAnimationFrame(paint);return}old=now;let W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio,2);
  if(field.width!==Math.round(W*D)||field.height!==Math.round(H*D)){field.width=Math.round(W*D);field.height=Math.round(H*D);C.setTransform(D,0,0,D,0,0)}
  C.clearRect(0,0,W,H);C.fillStyle=document.documentElement.dataset.draft55==='line'?'#234470':'#eff8ff';let time=now/1e3;for(let [x,y,v,k,z] of A.slice(0,Math.min(560,W*H/1450))){let R=Math.hypot(x-.5,y-.5);
  if(R<.2)continue;let m=.34+z**4*.85;C.globalAlpha=(.25+.57*v)*Math.min(1,(R-.2)*3.9)*(.78+.2*Math.sin(k+time*.6));C.beginPath();C.arc(W*x+10*Math.sin(k+time*.033*v)+brightness*.25,H*y+4*Math.cos(k+time*.09),m,0,Math.PI*2);C.fill()}
@@ -321,55 +321,12 @@ function grouped72(r){
  }
  groups100.set(r.ids,{alts:st.alts72,ids,sheets});return {...r,ids,sheets}
 }
-function moreArt72(){
- const r=row(),a=r.sheets[st.k],old=key(),source=books[old];
- if(a.length<2||document.querySelector('#other72'))return;
- const dlg=document.createElement('dialog');dlg.id='other72';dlg.setAttribute('aria-labelledby','group72');
- dlg.innerHTML='<header><h2 id="group72">'+escape(label72(source))+'</h2><button type="button" aria-label="'+t('关闭','閉じる')+'"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.3"/></svg></button></header><div class="sheet72"></div>';
- // This is a secondary view of the same entry. It never opens an action.
- const grid=dlg.querySelector('div'),exit=()=>{if(dlg.open)dlg.close();dlg.remove()};
- dlg.querySelector('button').onclick=exit;
- dlg.onclose=()=>dlg.remove();
- dlg.onclick=e=>{if(e.target===dlg){const b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)exit()}};
- const observer=new IntersectionObserver(list=>{
-   for(const entry of list)if(entry.isIntersecting){
-    const btn=entry.target;observer.unobserve(btn);
-    ink(+btn.dataset.art).then(pic=>{
-      if(!btn.isConnected)return;
-      const c=document.createElement('canvas');c.width=pic.width;c.height=pic.height;
-      c.getContext('2d').drawImage(pic,0,0);btn.replaceChildren(c)
-    }).catch(()=>{btn.textContent=t('重试','再読込');btn.onclick=()=>{btn.onclick=null;btn.textContent='';observer.observe(btn)}})
-   }
- },{root:grid,rootMargin:'120px'});
- for(const n of a){
-   const b=document.createElement('button'),d=books[n];
-   b.dataset.art=n;b.setAttribute('aria-label',label72(d)+' '+tr(d.position));b.title=label72(d)+' '+tr(d.position);b.setAttribute('aria-pressed',String(n===old));
-   b.addEventListener('click',()=>{
-    if(!b.querySelector('canvas'))return;
-    exit();if(n===old)return;
-    st.alts72={...st.alts72,[a[0]]:n};remember();
-    const cap=el('caption');cap.dataset.item='';
-    const tile=el('rail').querySelector('[aria-pressed=true]');tile.replaceChildren();tile.setAttribute('aria-label',label72(d)+' '+tr(d.position));
-    move(st.k,0,true);el('siblings72')?.focus({preventScroll:true})
-   });
-   grid.append(b);observer.observe(b)
- }
- document.body.append(dlg);dlg.showModal();
- grid.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
- dlg.addEventListener('close',()=>observer.disconnect(),{once:true})
-}
-function siblingButton72(){
- const group=row().sheets[st.k],pager=el('pager');
- pager.querySelector('#siblings72')?.remove();
+function setPagerVisibility(){
  if(st.view!=='gallery')return;
- const alone=row().ids.length===1;
+ const pager=el('pager'),alone=row().ids.length<2;
  for(const x of pager.children)x.hidden=alone;
- pager.style.visibility=alone&&group.length===1?'hidden':'visible';
- pager.classList.toggle('solo72',alone);
- if(group.length<=1)return;
- const b=document.createElement('button');b.type='button';b.id='siblings72';
- b.innerHTML='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M1 1h5v5H1z M10 1h5v5h-5z M1 10h5v5H1z M10 10h5v5h-5z"/></svg><span>'+t('同题符图','ほかの図')+'</span>';
- b.setAttribute('aria-haspopup','dialog');b.onclick=moreArt72;pager.append(b)
+ pager.style.visibility=alone?'hidden':'visible';
+ pager.classList.toggle('solo72',alone)
 }
 
 function caption(){
@@ -384,14 +341,29 @@ function caption(){
   const block=document.createElement('div');block.className='folio';
   const volume=document.createElement('small');volume.textContent=title;
   const line=document.createElement('p');
-  for(const sentence of text){let phrase=document.createElement('span');phrase.textContent=sentence;line.append(phrase)}
+  for(const sentence of text){
+    const phrase=document.createElement('span');
+    if(!ja)phrase.textContent=sentence;
+    else{
+      // Keep the source intact. Only trim the spare advance before kana or ordinary Japanese text.
+      let start=0;
+      for(const at of sentence.matchAll(/々(?=[ぁ-ゖ])|、(?=[一-鿿ぁ-ゖァ-ヺ])/gu)){
+        if(at.index>start)phrase.append(sentence.slice(start,at.index));
+        const mark=document.createElement('span');
+        mark.className=at[0]==='々'?'iteration133':'comma133';
+        mark.textContent=at[0];phrase.append(mark);start=at.index+1
+      }
+      if(start<sentence.length)phrase.append(sentence.slice(start))
+    }
+    line.append(phrase)
+  }
   block.append(line,details);cap.append(block);
   if(!reduced())block.animate([{opacity:.05,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:415,easing:'ease-out'})
  }
- if(!reduced())cap.firstChild.animate([{opacity:.12,transform:'translateY(6px)',filter:'blur(4px)'},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:370,easing:'ease-out'});
+ if(!reduced())cap.firstChild.animate([{opacity:.12,transform:'translateY(6px)',scale:'.994'},{opacity:1,scale:'1',transform:'none'}],{duration:370,easing:'ease-out'});
  const dots=el('count');if(!dots.children.length)for(let i=0;i<Math.min(7,row().ids.length);i++)dots.append(document.createElement('i'));
  [...dots.children].forEach((p,i)=>p.classList.toggle('here',i===Math.round((dots.children.length-1)*st.k/Math.max(1,row().ids.length-1))));
- siblingButton72();
+ setPagerVisibility();
  const scope=d.id.startsWith('ZZ-')?t('原书中这道符的名称','原典に記された符の名'):tr(({one:['这道符的记载','この符についての記述'],group:['这几道符共用的说明','複数の符に共通する記述'],part:['局部旁的注解','図の一部に添えられた注記'],section:['这组符在书中的名称','これらの符に共通する見出し']})[d.scope]);
  if(st.view==='action')el('how65').append(details);
  details.innerHTML='<summary aria-label="'+t('出处与原文　','出典と原文　')+escape(title)+'"><span>'+escape(title)+'</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.15"/></svg></summary><p><a href="'+escape(d.url)+'" rel="noreferrer" target="_blank">'+escape(title+' '+place)+' ↗</a></p><p class="excerpt">'+scope+'<br>「'+escape(d.excerpt.replaceAll('｜','」「'))+'」</p>'+(d.located?'<p><a href="../universe.html?sky='+document.documentElement.dataset.draft55+'&lang='+(ja?'ja':'zh')+'#loc='+d.id+'~0" target="_blank" rel="noreferrer">'+t('原图与部件','原図と構成要素')+' ↗</a></p>':'');
@@ -410,7 +382,7 @@ function caption(){
 }
 function move(k,slip=0,initial=false){
  const old=st.k;
- st.k=(k+row().ids.length)%row().ids.length;remember();caption();
+ st.k=((k%row().ids.length)+row().ids.length)%row().ids.length;remember();caption();
  const current=row().ids,count=current.length;
  const fill=async(b,num)=>{
   if(b.firstChild||b.dataset.rendering){if(st.view==='gallery'&&b.dataset.abs==='0')window.make70.prepare100(b.querySelector('canvas'));return}
@@ -420,7 +392,7 @@ function move(k,slip=0,initial=false){
     const p=document.createElement('span');p.className='source73';p.textContent=books[num].name;b.replaceChildren(p);return
    }
    const src=await ink(num,+b.dataset.abs===0?'high':'low');
-   if(!b.isConnected||Number(b.dataset.abs)>4)return;
+   if(!b.isConnected||(Number(b.dataset.abs)>4&&b.style.display!=='flex'))return;
    const c=document.createElement('canvas');c.width=src.width;c.height=src.height;
    const brush=c.getContext('2d');brush.drawImage(src,0,0);
    if(st.view==='action'&&st.proof){
@@ -434,7 +406,7 @@ function move(k,slip=0,initial=false){
  };
  const commit=words.querySelector('[data-cmd=send],[data-cmd=pick]');
  if(st.view==='gallery'){
-   const citation=!shelf().publicImage;
+   const citation=!shelf().publicImage;commit.dataset.citation=String(citation);
    commit.textContent=citation?t('查看原典 ↗','原典を開く ↗'):t('选这一张','この符を選ぶ');
    commit.disabled=false
  }
@@ -453,8 +425,8 @@ function move(k,slip=0,initial=false){
  }else if(b.firstChild&&Math.abs(pos)>4)b.replaceChildren();
  });
  if(st.view==='gallery'){
-  const rail=el('rail');glide65(rail,rail.querySelectorAll('button'),old,st.k,slip,initial);
-  if(!initial&&old!==st.k&&matchMedia('(pointer:coarse)').matches&&!reduced())try{navigator.vibrate?.(9)}catch{}
+  const rail=el('rail');rail.warm65=(b,i)=>fill(b,current[i]);glide65(rail,rail.querySelectorAll('button'),old,st.k,slip,initial);
+
  }
 }
 function display(action){
@@ -482,18 +454,30 @@ function display(action){
  move(st.k,0,true);
  if(action){wirePreview();method(st.method);measure72();return}
  const listButtons=rail.querySelectorAll('button');
- rail.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;gesture=[e.clientX,e.clientY,e.pointerId,false]};
- rail.onpointercancel=()=>{if(gesture)move(st.k);gesture=null};
+ rail.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||gesture)return;
+  gesture=[e.clientX,e.clientY,e.pointerId,false,e.pointerType==='touch'];
+ };
  rail.onpointermove=e=>{
-   if(!gesture||e.pointerId!==gesture[2])return;
-   let dx=e.clientX-gesture[0];
-   if(!gesture[3]&&Math.abs(dx)>6&&Math.abs(dx)>Math.abs(e.clientY-gesture[1])){rail.setPointerCapture(e.pointerId);gesture[3]=true}
-   if(gesture[3])drag65(rail,listButtons,st.k,dx)
+  if(!gesture||e.pointerId!==gesture[2])return;
+  const dx=e.clientX-gesture[0];
+  if(!gesture[3]&&Math.abs(dx)>6&&Math.abs(dx)>Math.abs(e.clientY-gesture[1])){
+   try{rail.setPointerCapture(e.pointerId)}catch{}
+   gesture[3]=true
+  }
+  if(gesture[3])drag65(rail,listButtons,st.k,dx,gesture[4])
  };
- rail.onpointerup=e=>{if(!gesture||e.pointerId!==gesture[2])return;let dx=e.clientX-gesture[0];
-  if(gesture[3]){stamp=performance.now()+110;move(st.k-(Math.abs(dx)>24?Math.sign(dx):0),dx)}
-  gesture=null
- };
+ function end65(e,cancel){
+  const g=gesture;
+  if(!g||g[2]!==e.pointerId)return;
+  if(!cancel)rail.onpointermove(e);
+  gesture=null;
+  if(!g[3])return;
+  stamp=performance.now()+150;
+  move(land65(rail,st.k,cancel))
+ }
+ rail.onpointerup=e=>end65(e,false);
+ rail.onpointercancel=rail.onlostpointercapture=e=>end65(e,true);
  let lastWheel=0;rail.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)||Math.abs(e.deltaX)<3)return;
   e.preventDefault();let now=performance.now();if(now-lastWheel>240)move(st.k+Math.sign(e.deltaX));lastWheel=now
  },{passive:false});
@@ -653,7 +637,7 @@ function begin70(){
  cancel70=window.make70.run(image,r,ja,()=>{cancel70=null})
 }
 addEventListener('pagehide',()=>cancel70?.());
-function render(focus=true){document.querySelector('#other72')?.close();cancel70?.();const prev65=movement65.before();clear();document.documentElement.lang=ja?'ja':'zh-Hans';el('lang').textContent=t('日本語','中文');el('lang').lang=t('ja','zh-Hans');document.body.dataset.mode=st.view;
+function render(focus=true){cancel70?.();const prev65=movement65.before();clear();document.documentElement.lang=ja?'ja':'zh-Hans';el('lang').textContent=t('日本語','中文');el('lang').lang=t('ja','zh-Hans');document.body.dataset.mode=st.view;
 const logo=document.querySelector('header a');
  if(returnAtlas){const loc=new URL(logo.href);loc.searchParams.set('lang',ja?'ja':'zh');logo.href=loc.href}
  document.title=t('循愿选符','願いから選ぶ');logo.setAttribute('aria-label',returnAtlas?t('返回宇宙','宇宙に戻る'):t('返回参考页','参考サイト一覧に戻る'));
@@ -712,7 +696,7 @@ document.addEventListener('click',outsideSource74,true);
 document.addEventListener('click',e=>{let b=e.target.closest('[data-cmd]');if(b)cmd(b.dataset.cmd);
  if(el('source')&&!e.target.closest('details,#lang'))el('source').open=false
 });
-document.addEventListener('keydown',e=>{if(document.querySelector('#other72[open]'))return;if(e.isComposing||e.target.tagName==='INPUT'&&e.key!=='Escape')return;
+document.addEventListener('keydown',e=>{if(e.isComposing||e.target.tagName==='INPUT'&&e.key!=='Escape')return;
  if(e.key==='Escape'){if(stopFx)return cmd('again');if(el('source')?.open){el('source').open=false;el('source').querySelector('summary').focus({preventScroll:true});return}if(st.view!=='start')rewind();return}
  if(st.view==='gallery'&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(st.k+(e.key==='ArrowRight'?1:-1));if(e.target.matches('.plate'))document.querySelector('.plate[aria-pressed=true]').focus({preventScroll:true})}
 });

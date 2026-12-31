@@ -43,7 +43,7 @@
      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
    }
    & :is(.filtersA,.filterPlate,.pub48 .links48,.pub48 .entry48,.pub48 input,.pr47 .pr47crop,.quizBox,.toc31,.chapter31,.journal31,.gallery31,.story31) {background-color:transparent!important}
-   & :is(button,a)[aria-pressed=true], & summary:focus-visible, & button.selected48 {
+   & :is(button,a)[aria-pressed=true]:not(.motif,.asiaDesk45 nav button,.pr47 button), & summary:focus-visible, & button.selected48 {
       color:var(--action98)!important; background:#5b7fa314!important;
    }
    & input::placeholder {color:#58687a!important;-webkit-text-fill-color:currentColor!important}
@@ -117,7 +117,7 @@
      backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
    }
    & :is(.e55tools,#e55modes) {background:linear-gradient(146deg,#fff9 0%,#dbe9fa5e 54%,#f8fbff24 96%)!important; border-color:var(--rule98)!important}
-   & #e55modes button[aria-pressed=true] {background:linear-gradient(142deg,#4769931a,#779cd422)!important; color:var(--action98)!important}
+   & #e55modes button[aria-pressed=true] {background:none!important; color:var(--action98)!important}
    & :is(aside,.e55buttons,.e55lat,#e55desc){--f57clear:#f6f9feb3;--f57paper:#f8faffd6}
  }
 }
@@ -148,12 +148,12 @@
    & :is(#site72,#toolbar72,main) :is(p,small,details,summary,.tip,#how65,#count) {color:var(--muted98)!important}
    & #site72 {background:transparent!important}
    & #site72::before {background:var(--mist98)!important}
-   & :is(#toolbar72,#menu72,#words details[open],.write),& #source[open]::after {background:var(--sheet98)!important;box-shadow:0 4px 26px #344b6710!important}
+   & #site72 #toolbar72::before, & :is(#menu72,#words details[open],.write),& #source[open]::after {background:var(--sheet98)!important;box-shadow:0 4px 26px #344b6710!important}
    & #menu72::backdrop {background:#edf4ff60!important}
    & #dots i{background:#51658135!important}
    & #dots i.on {background:#334762cb!important}
    & #words :is(.pill,.answers button,.bar button,nav button,.write,.commit) {background:#ffffff73!important;box-shadow:inset 0 0 0 1px var(--rule98)!important}
-   & #words :is(.commit,[aria-pressed=true]:not(.plate),button:hover:not(.plate)) {background:#39679317!important;color:var(--action98)!important}
+   & #words :is(.commit,[aria-pressed=true]:not(.plate),button:hover:not(.plate,#pager button)) {background:#39679317!important;color:var(--action98)!important}
    & #words :is(input,textarea)::placeholder {color:#576a80!important;-webkit-text-fill-color:currentColor!important}
    & :is(#rail .plate canvas,#rail .plate img:not(.source73)){filter:grayscale(1) invert(1)!important;mix-blend-mode:multiply!important}
    & #auto70 :is(div,span,strong,em,b,button,svg,a){
@@ -163,31 +163,7 @@
 
  }
 }
-/* The information line stays below the orbit, outside the navigation rail. */
 @layer daylight98 {
- #cosmos #gstage #plateDeck:is([data-chart="8"],[data-chart="9"]):not(.zoomed,.readingArc) .plateMeta{
-   top:var(--caption99,77%)!important; left:50%!important;right:auto!important;bottom:auto!important;
-   translate:none!important;transform:translateX(-50%)!important;
-   display:flex!important;align-items:baseline!important;justify-content:center!important;
-   gap:4px 15px;flex-wrap:wrap;width:min(92%,650px)!important;
-   text-align:center!important;line-height:1.34!important;pointer-events:none;
-   & span,& b{display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;text-align:center!important;white-space:nowrap;margin:0!important;letter-spacing:.065em;font-weight:360!important}
-   & span{font-size:15px!important}
-   & b{font-size:12px!important;font-variant-numeric:tabular-nums}
-   & p{flex:0 0 auto!important;width:auto!important;margin:0!important;font-size:12px!important}
-   & p:empty{display:none!important}
-   @media(max-width:620px){
-     gap:4px 11px;
-     & span{font-size:14px!important}
-     & b{font-size:11.5px!important}
-     & p{flex-basis:100%}
-   }
-   @media(max-height:520px) and (orientation:landscape){
-     & span{font-size:12px!important}
-     & b{font-size:11px!important}
-     & p{display:none!important}
-   }
- }
  html[data-draft55=line] #cosmos #plateDeck .plateMeta {
     &, & span {color:#142f52!important}
     & :is(b,p,p span,small) {color:#3e5879!important}

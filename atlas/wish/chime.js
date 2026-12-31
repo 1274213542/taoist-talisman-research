@@ -1,4 +1,5 @@
-(()=>{const day100=document.documentElement.dataset.draft55==='line';
+(()=>{let day100=document.documentElement.dataset.draft55==='line';
+window.addEventListener('paperchange',e=>{day100=e.detail==='line'});
 /* Codex · 2026-12-29. The rendered, already inscribed plate is the emitter.
    Peel ink by source texel, in small groups following the swing of the cord. */
 window.riteScenes[4]=e=>{

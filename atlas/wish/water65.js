@@ -1,4 +1,5 @@
-(()=>{const day100=document.documentElement.dataset.draft55==='line';
+(()=>{let day100=document.documentElement.dataset.draft55==='line';
+window.addEventListener('paperchange',e=>{day100=e.detail==='line'});
 /* Codex · 2026-12-29 · 投水. Rippling reflection, refraction and a continuous wake. */
 window.riteScenes[5]=function water(env){
  const {ctx:g,src,W,H,glow}=env,{min,max,PI,cos,sin,atan2,abs,hypot,exp}=Math;

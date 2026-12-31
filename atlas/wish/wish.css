@@ -12,8 +12,8 @@ main{min-height:calc(100svh - clamp(60px,9svh,94px));display:flex;flex-direction
 h1{font-size:clamp(30px,3.2vw,49px);font-weight:330;letter-spacing:.025em;line-height:1.4;margin:0 0 clamp(26px,4.8svh,48px);text-wrap:balance;outline:none!important}p{margin:13px auto;overflow-wrap:anywhere}p.note,small{font-size:13px;line-height:1.7;color:var(--sub)}p#answer{font-size:15px;margin:0 auto 20px;color:#d6e2ea;max-width:480px}p#answer:empty{display:none}
 button.pill,.answers button,.bar button,nav button,.write{border-radius:999px;box-shadow:inset 0 0 0 .8px var(--line);background-color:var(--fill);backdrop-filter:blur(13px) saturate(110%);-webkit-backdrop-filter:blur(13px) saturate(110%)}
 .answers{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:13px;margin:auto;max-width:555px;text-wrap:balance}
-.answers button{font-size:17px;padding:10px 27px;min-height:49px;animation:enter .41s ease both;white-space:nowrap;letter-spacing:.036em;line-height:1.45}
-.answers button:nth-child(2){animation-delay:35ms}.answers button:nth-child(3){animation-delay:70ms}.answers button:nth-child(4){animation-delay:105ms}.answers button:nth-child(n+5){animation-delay:140ms}
+.answers button{font-size:17px;padding:10px 27px;min-height:49px;animation:none;white-space:nowrap;letter-spacing:.036em;line-height:1.45}
+
 @media(hover:hover){.pill:hover,.answers button:hover,.bar button:hover,nav button:hover,.write:hover{box-shadow:inset 0 0 0 1px #ffffffa8;background-color:#effaff24}}
 
 [hidden]{display:none!important}
@@ -239,6 +239,10 @@ body[data-mode=gallery] #rail{height:clamp(170px,35svh,490px);margin-block:3svh 
 }
 
 .folio p span{display:block}
+#caption .folio p .iteration133,#caption .folio p .comma133{display:inline}
+#caption .folio p .iteration133{margin-inline-end:-.112em}
+#caption .folio p .comma133{margin-inline-end:-.28em}
+#caption .folio p:lang(ja){line-break:strict}
 @media(max-width:370px), (orientation:landscape) and (max-height:510px){.folio p span{display:inline}}
 body[data-mode=action] #how65 small{color:#bdcfe0}
 
@@ -371,34 +375,13 @@ body[data-mode=action] #how65{min-height:max(var(--descSpace,0px),108px)}
  body[data-mode=action]:lang(ja) #methods button{font-size:12px;letter-spacing:0;padding-inline:2px}
 }
 body[data-mode=action] #how65{align-content:center}
-#pager #siblings72{min-height:40px;width:auto;font-size:13px;display:inline-flex;align-items:center;gap:7px;color:#d3e2ed;padding:0 6px;letter-spacing:.05em;white-space:nowrap;line-height:1.4}
-#pager #siblings72:hover{color:white}
 #pager.solo72 :is(#count,button[hidden]){display:none}
-#other72{width:min(560px,calc(100vw - 30px));max-height:min(78dvh,700px);color:#e6eef4;background:#101c28ce;border:1px solid #dfecfb28;border-radius:24px;box-sizing:border-box;overflow:hidden;backdrop-filter:blur(25px);padding:0 18px 18px;text-align:left}
-#other72[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
-#other72::backdrop{background:#02081482;backdrop-filter:blur(8px)}
-#other72 header{height:62px;padding:0 0 0 6px;display:flex;gap:8px;align-items:center;justify-content:space-between}
-#other72 header h2{margin:0;font-size:17px;font-weight:350;letter-spacing:.06em}
-#other72 header button{height:44px;min-width:44px;display:grid;place-items:center}
-#other72 .sheet72{overflow-y:auto;overscroll-behavior:contain;min-height:0;max-height:calc(78dvh - 83px);display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;scrollbar-width:thin}
-#other72 .sheet72 button{display:grid;place-items:center;padding:9px;width:100%;box-sizing:border-box;height:115px;border-radius:14px}
-#other72 .sheet72 button:is(:hover,:focus-visible){background:#c4d8ff13}
-#other72 .sheet72 button[aria-pressed=true]{background:#cee7ff1a;box-shadow:inset 0 0 0 1px #cfe7ff72}
-#other72 .sheet72 canvas{max-width:100%;max-height:96px;width:auto;height:auto;min-width:0;pointer-events:none}
 @media(max-width:380px){body[data-mode=gallery] #pager{gap:4px}}
-@media(prefers-reduced-motion:no-preference){#other72[open]{animation:enter .24s ease both}}
 body[data-mode=gallery] #pager:not(.solo72){position:relative;min-height:44px}
-body[data-mode=gallery] #pager:not(.solo72) #siblings72{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);margin:0;width:max-content;padding-inline:2px}
 @media(max-width:440px),(orientation:landscape) and (max-height:510px){
  body[data-mode=gallery] #pager:not(.solo72){gap:6px}
- body[data-mode=gallery] #pager:not(.solo72) #siblings72{font-size:12px;gap:4px;left:100%}
  body[data-mode=gallery] #pager:not(.solo72) button[data-cmd]{width:40px}
 }
-@media(max-width:364px),(orientation:landscape) and (max-height:510px){
- body[data-mode=gallery] #pager:not(.solo72) #siblings72 svg{display:none}
- body[data-mode=gallery] #pager:not(.solo72) #siblings72{left:calc(100% + 2px)}
-}
-#other72 .sheet72{grid-template-columns:repeat(auto-fill,minmax(71px,1fr))}
 
 /* Codex 2026-12-29. Editorial distinctions stay separate from the cited title. */
 #caption h2 .aspect72{display:inline-block;margin-inline-start:.78em;color:rgba(211,229,240,.85);font-weight:340;font-size:.78em;letter-spacing:.025em;white-space:nowrap;vertical-align:.06em}
@@ -445,3 +428,26 @@ html:lang(zh) body :is(p,small,label,input,textarea,dd,dt):lang(zh){
 #finish #blessing>div>button.pill{margin:0;min-height:44px;min-width:7em;line-height:1.45;white-space:nowrap;padding-inline:clamp(13px,4vw,21px)}
 html:lang(ja) #finish #blessing>div>button.pill{padding-inline:clamp(9px,3vw,18px)}
 @media(max-height:510px){#blessing>div{margin-top:12px}}
+
+/* Codex · 2026-12-30 · the action and imprint retain their own geometry. */
+body[data-mode=gallery] #rail{--step:min(22.6vw,44.5svh,278px)}
+body[data-mode=gallery] #rail .plate{width:min(calc(var(--step)*.88),35vw)}
+@media(max-width:760px){
+ body[data-mode=gallery] #rail{--step:48vw}
+ body[data-mode=gallery] #rail .plate{width:min(38vw,210px)}
+}
+@media(orientation:landscape) and (max-height:510px){
+ body[data-mode=gallery] #rail{--step:47%;overflow:clip;overflow-clip-margin:5px}
+ body[data-mode=gallery] #rail .plate{width:46%}
+}
+@media(prefers-reduced-motion:no-preference){
+ body[data-mode=gallery] #rail .plate>*{transition:translate .17s ease-out,scale .19s ease-out}
+ body[data-mode=gallery] #rail:not([data-drag65]) .plate:active>*{translate:0 -2px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body[data-mode=gallery] #rail:not([data-drag65]) .plate:hover:not(:active)>*{translate:0 clamp(-10px,-1.2svh,-4px)}
+}
+
+/* Keep each pager target large without painting it square. */
+html body #pager button{border-radius:999px}
+html body :is(button,a,summary,[role=button],[role=tab],select){-webkit-tap-highlight-color:transparent}

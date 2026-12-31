@@ -1,7 +1,8 @@
 /* Codex · 2026-12-30 · Constellations after the gesture */
 (()=>{
 'use strict';
-const day100=document.documentElement.dataset.draft55==='line';
+let day100=document.documentElement.dataset.draft55==='line';
+window.addEventListener('paperchange',e=>{day100=e.detail==='line'});
 const {sin,cos,min,max,abs,hypot,exp,sqrt,pow,PI}=Math,T=PI*2;
 const sat=x=>min(1,max(0,x)),smooth=x=>(x=sat(x),x*x*(3-2*x)),mix=(a,b,u)=>a+(b-a)*u;
 function scores(W,H,X,Y){
@@ -897,7 +898,17 @@ function sprite(color,cloud,soft=false){
  for(const [stop,a] of cloud?[[0,'df'],[.28,'9d'],[.59,'41'],[.85,'09'],[1,'00']]:[[0,'ff'],[.085,'ff'],[.19,'cb'],[.31,'5b'],[.52,'1c'],[.82,'04'],[1,'00']])grad.addColorStop(stop,(stop>.09||cloud?halo(color,soft):color)+a);
  c.fillStyle=grad;c.fillRect(0,0,r*2,r*2);return s
 }
-window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
+// Keep the selected score, stroke origins and elapsed time on a palette switch.
+window.carryStars67=options=>{
+ let tone=day100,paint=build134(options);
+ const step=elapsed=>{
+  if(tone!==day100){tone=day100;paint=build134(options)}
+  paint(elapsed)
+ };
+ step.duration=paint.duration;
+ return step
+};
+const build134=({g,W,H,seeds=[],mode,score})=>{
  const S=min(W,H),D=hypot(W,H),scale=min(1.65,max(.74,S/498));
  const count=score.flight?(W<570?2260:3360):(W<570?1330:2120);
  let state=~~(19909+(score.jitter??.47)*2147483647);
@@ -1085,7 +1096,8 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
  let retina89;
  function fall89(t){
    if(t<.409||t>.956)return;
-   const k=(day100?144:176)/max(W,H),w=Math.ceil(W*k),h=Math.ceil(H*k),n=w*h;
+   if(day100){
+   const k=144/max(W,H),w=Math.ceil(W*k),h=Math.ceil(H*k),n=w*h;
    if(!retina89){
      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
      const c=canvas.getContext('2d'),pix=c.createImageData(w,h);
@@ -1132,6 +1144,7 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
    g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';
    g.drawImage(canvas,0,0,W,H);
    g.canvas.lens85=[lo,avg/n,count,t];
+   }else{g.save();g.globalCompositeOperation="source-over"}
    for(let i=1;i<168;i+=2){
      const p=points[i];path(p,t,o);
      const r=scale*(.9+4.55*p.b)*o.depth,light=smooth((t-.424)/.064)*(1-smooth((t-.683)/.105));
@@ -1168,7 +1181,7 @@ window.carryStars67=({g,W,H,seeds=[],mode,score})=>{
     const diag=D*k;
     g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';
     let drawn=0;
-    for(let l=0;l<jets.length;l++){
+    if(day100)for(let l=0;l<jets.length;l++){
       const p=jets[l].p;
       sample(p,t,o);
       const i=o.c&3;
