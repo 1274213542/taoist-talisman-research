@@ -8717,7 +8717,7 @@ html[data-soft132]::view-transition-old(globe133),html[data-soft132]::view-trans
  html body #quickX .section45 .tint134{margin:0 2px!important}
  html body #navA .tint134{position:static!important;flex:none!important;z-index:3!important}
  @media(max-width:380px){
-  html body #site72 #toolbar72>*,html body #nav80 .tools>*,html body #site72 #toolbar72 button.tint134,html body #nav80 .tools button.tint134{flex:0 0 37px!important;min-width:37px!important;width:37px!important}
+  html body #site72 #toolbar72>*,html body #nav80 .tools>*,html body #site72 #toolbar72 button.tint134,html body #nav80 .tools button.tint134{flex:0 0 40px!important;min-width:40px!important;width:40px!important}
  }
 }
 @layer control130 {
@@ -14393,7 +14393,11 @@ function act(a,k,b,done130=false){
  default:return shapeAct(a,k)
  }research(true)
 }
-U.addEventListener('click',e=>{let b=e.target.closest('button[data-go]');if(b&&(!busy||b.closest('#gbar')))act(b.dataset.go,b.dataset.k,b)});
+U.addEventListener('click',e=>{let b=e.target.closest('button[data-go]');if(!b)return;
+ const direct=!e.isTrusted&&b.hasAttribute('data-arrival134');
+ delete b.dataset.arrival134;
+ if(!busy||b.closest('#gbar'))act(b.dataset.go,b.dataset.k,b,direct)
+});
 document.addEventListener('keydown',e=>{if(!drawerA.hidden||evIsOpen()||e.defaultPrevented||U.hidden||ui.open||quickX.open||e.ctrlKey||e.metaKey||e.altKey||busy)return;
  if(e.key==='Escape'){e.preventDefault();stopP();if(!e.repeat)goback();return}
  if(e.target.closest('input,select,textarea'))return;
@@ -23787,6 +23791,7 @@ schedule()
   requestAnimationFrame(()=>{
    if(!target.isConnected)return;
    try{url.searchParams.delete('wishRoute72');url.searchParams.delete('lang72');history.replaceState(history.state,'',url.href)}catch{}
+   if(['index','years','asia','dao'].includes(id))target.dataset.arrival134='';
    target.click();
   })
  };
