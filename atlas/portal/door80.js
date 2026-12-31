@@ -738,6 +738,8 @@ function step(now){
    flightDuration119=768+999
  }
  if(chosen===0&&!calm&&!ready&&!passage120&&now-launched>=245){
+   const previous=document.getElementById('orbit120');
+   if(previous?.inert)previous.remove();
    passage120=begin120();
  }
  if(passage120&&now-launched>=flightDuration119+waitForMist){
@@ -1486,7 +1488,8 @@ function finish(){
  clearInterval(waiter);clearTimeout(brokenTimer);
 }
 function restore(focus){
- passage120?.close();passage120=null;
+ const interrupted=!!(focus&&passage120&&!revealed&&!reduced.matches);
+ passage120?.close(interrupted);passage120=null;
  for(const layer of [sky,stars])for(const a of layer.getAnimations())if(a.id==='lens119')a.cancel();
  let mapBox123,origin123=portal?.entryPoint123||fromHeader81?.getBoundingClientRect(),exit123=!!(revealed&&portal);
  if(exit123)try{
@@ -1499,7 +1502,7 @@ function restore(focus){
  const old=chosen,anchor81=fromHeader81;fromHeader81=null;confirm119=null;unroute81();swap++;clearInterval(waiter);clearTimeout(brokenTimer);
  const backFrame=portal;drop81();clearTimeout(warmTimer);
  soft[0]=soft[1]=0;
- if(backFrame&&(focus||exit123)&&!reduced.matches){
+ if(backFrame&&exit123&&!reduced.matches){
    backFrame.inert=true;backFrame.setAttribute('aria-hidden','true');
    const isGate=exit123&&!origin123&&!mapBox123&&old>=0;
    const wide=isGate&&innerWidth>innerHeight,reverse=isGate&&old===0;
@@ -1540,6 +1543,7 @@ function restore(focus){
  lean=aim=focus&&!anchor81&&old>=0?old?1:-1:0;px=py=x=y=tick=blockClick=0;gesture=null;
  revealed=false;front.hidden=false;front.inert=false;front.style.removeProperty('pointer-events');front.removeAttribute('aria-busy');front.style.opacity='1';
  localise();resize();pose(performance.now());
+ if(interrupted)front.animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'});
  if(exit123&&!reduced.matches)window.flow123?.gateBack(!!mapBox123,mapBox123,origin123?.width?{x:origin123.x+origin123.width/2,y:origin123.y+origin123.height/2}:origin123?.width===undefined?origin123:null);
  if(focus&&old>=0)(anchor81||links[old]).focus({preventScroll:true});
  refresh()
