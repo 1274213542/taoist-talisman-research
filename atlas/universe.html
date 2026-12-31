@@ -23670,7 +23670,7 @@ schedule()
   menu.lastElementChild.textContent=name;quick.lastElementChild.textContent=label;
   for(const item of [menu,quick])item.lang=lang;
   menu.setAttribute('aria-label',name);quick.setAttribute('aria-label',name);
-  const target=new URL('./wish/index.html',location.href);target.search='?from=atlas&v=134&sky='+html.dataset.draft55+'&lang='+lang;
+  const target=new URL('./wish/index.html',location.href);target.search='?from=atlas&v=135&sky='+html.dataset.draft55+'&lang='+lang;
   quick.href=target.href;return target
  }
  sync();new MutationObserver(sync).observe(html,{attributes:true,attributeFilter:['data-lang9','lang','data-draft55']});

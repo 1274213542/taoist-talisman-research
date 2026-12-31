@@ -1096,8 +1096,7 @@ const build134=({g,W,H,seeds=[],mode,score})=>{
  let retina89;
  function fall89(t){
    if(t<.409||t>.956)return;
-   if(day100){
-   const k=144/max(W,H),w=Math.ceil(W*k),h=Math.ceil(H*k),n=w*h;
+   const k=(day100?144:176)/max(W,H),w=Math.ceil(W*k),h=Math.ceil(H*k),n=w*h;
    if(!retina89){
      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
      const c=canvas.getContext('2d'),pix=c.createImageData(w,h);
@@ -1144,7 +1143,6 @@ const build134=({g,W,H,seeds=[],mode,score})=>{
    g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';
    g.drawImage(canvas,0,0,W,H);
    g.canvas.lens85=[lo,avg/n,count,t];
-   }else{g.save();g.globalCompositeOperation="source-over"}
    for(let i=1;i<168;i+=2){
      const p=points[i];path(p,t,o);
      const r=scale*(.9+4.55*p.b)*o.depth,light=smooth((t-.424)/.064)*(1-smooth((t-.683)/.105));
@@ -1181,7 +1179,7 @@ const build134=({g,W,H,seeds=[],mode,score})=>{
     const diag=D*k;
     g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';
     let drawn=0;
-    if(day100)for(let l=0;l<jets.length;l++){
+    for(let l=0;l<jets.length;l++){
       const p=jets[l].p;
       sample(p,t,o);
       const i=o.c&3;
@@ -1236,6 +1234,31 @@ const build134=({g,W,H,seeds=[],mode,score})=>{
       g.globalAlpha=1;g.imageSmoothingEnabled=true;
       g.drawImage(sheet,0,0,W,H);
       g.canvas.lens85=[lo,avg/n,jets.length,x]
+    }
+    // The occluding surface is made from the same moving tips in both themes.
+    // Leave the main stars behind it. A few near neighbours catch the light
+    // in front, using their own position, bearing and staggered focal depth.
+    if(!day100 && drawn && x>-.32 && x<1.79){
+      const cover=smooth((g.canvas.lens85[1]/255-.21)/.76);
+      g.globalCompositeOperation='screen';
+      for(let j=0;j<jets.length;j++){
+        const p=jets[j].p,h=p.hit87;
+        const z=(x+.32-.52*p.f)/(1.08+.47*p.e);
+        if(z<=0||z>=1)continue;
+        const focus=sin(PI*z),a=cover*focus*focus*(.41+.47*p.j);
+        if(a<.003)continue;
+        sample(p,t,o);
+        const depth=1/(1-.58*z),theta=h.theta+.31*h.grain;
+        const push=S*(depth-1)*(.15+.5*p.c);
+        const px=o.x+push*cos(theta),py=o.y+push*sin(theta);
+        const size=scale*depth*(2.1+5.2*p.d*p.d),r=size*(1.3+2.2*p.b);
+        if(px< -r||px>W+r||py< -r||py>H+r)continue;
+        const i=o.c&3;
+        g.globalAlpha=a*.24;
+        g.drawImage(wisps83[i],px-r,py-r,2*r,2*r);
+        g.globalAlpha=a;
+        g.drawImage(calm83[i],px-size,py-size,2*size,2*size);
+      }
     }
     // Keep the leading grains in sharp focus in front of their own spill.
     // Sample the actual curve at earlier times for each trace, including
