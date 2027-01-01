@@ -35,9 +35,9 @@
 </style><link rel="icon" href="data:,"><style id="way102">@layer way102{
 html body :is(#gbar,#site72,#auto70,#finish,#earth55App,#quickX,#evBox,#tidal,#menu72,#navA) button.entry81.entry81,
 html body #nav80 .insignia{
- --gap83:0px!important;--name83:44px!important;--logo83:25px!important;
+ --gap83:0px!important;--logo83:25px!important;
  justify-content:center!important;gap:0!important;font-size:0!important;letter-spacing:0!important;
- width:44px!important;min-width:44px!important;flex-basis:44px!important;min-height:44px!important;
+ width:var(--name83)!important;min-width:var(--name83)!important;flex-basis:var(--name83)!important;min-height:44px!important;
 }
 html body button.entry81.entry81>span,html body #nav80 .insignia span{position:absolute!important;clip-path:inset(50%)!important;height:1px!important;width:1px!important;overflow:hidden!important}
 html body button.entry81.entry81>svg,html body #nav80 .insignia svg{display:block!important;visibility:visible!important;opacity:1!important;width:25px!important;height:25px!important}
@@ -786,10 +786,11 @@ html body #earth55App .e55header{grid-template-columns:89px minmax(0,1fr) auto 1
 
 </style><style id="rail83">
 /* The first 44px row always holds Home and, when available, a single step back. */
-:root{--logo83:27px;--name83:69px;--gap83:10px;--bar83:calc(var(--top81) + 44px);--seam83:linear-gradient(140deg,#d7e6fc10,#cde1ff03)}
+/* Home and the adjacent Back action share one fixed slot across overlays. */
+:root{--logo83:27px;--name83:44px;--gap83:10px;--bar83:calc(var(--top81) + 44px);--seam83:linear-gradient(140deg,#d7e6fc10,#cde1ff03)}
 :root[data-sky55=light]{--seam83:linear-gradient(150deg,#fcfdff94,#e3ebf143)}
-@media(max-width:820px){:root{--logo83:23px;--name83:60px;--gap83:6px}}
-@media(max-width:370px){:root{--logo83:0px;--name83:44px;--gap83:0px}}
+@media(max-width:820px){:root{--logo83:23px;--gap83:6px}}
+@media(max-width:370px){:root{--logo83:0px;--gap83:0px}}
 @layer reading60{
  html body :is(#gbar,#site72,#auto70,#finish,#earth55App,#quickX,#evBox,#tidal,#menu72,#navA) button.entry81.entry81{
    display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:var(--gap83)!important;
