@@ -282,7 +282,7 @@ function plate(r,f){
  else html+=full(r.v,r.p)
  if(local){if(u)html+='<p class="note">'+esc(t(u[6],u[7]))+'</p>';html+='<div class="section"><div class="caption">'+t('图版校记','図版注記')+'</div><p class="note">'+esc(t(r.note,r.ja))+'</p>'+full(r.v,r.p)+'</div>'}
  const witness=r.witness,gloss=r.gloss?.[partKey(r,i)];
- if(!local&&gloss)html+='<p class="note" data-proof><small>'+ (gloss[0]==='parallel'?t('参照异卷聚形','別巻の聚形符を参照'):gloss[0]==='estimate'?t('聚形位置推定','聚形符での位置の推定'):t('聚形位置待考','聚形符での位置は未詳'))+'</small><br>'+esc(t(gloss[1],gloss[2]))+'</p>';
+ if(!local&&gloss)html+='<p class="note" data-proof><small>'+ (gloss[0]==='transcription'?t('原页校记','原本の校記'):gloss[0]==='parallel'?t('参照异卷聚形','別巻の聚形符を参照'):gloss[0]==='estimate'?t('聚形位置推定','聚形符での位置の推定'):t('聚形位置待考','聚形符での位置は未詳'))+'</small><br>'+esc(t(gloss[1],gloss[2]))+'</p>';
  const phrase01=r.catalogPhrase?.[partKey(r,i)];
  if(phrase01){
   const other=r.u.findIndex((z,h)=>h!==i&&r.catalogPhrase[partKey(r,h)]===phrase01);
