@@ -2,7 +2,7 @@
 // Build the public text index off the animation thread. The same worker serves
 // the outer gate and its Database frame, even after the frame is recreated.
 (()=>{
- const url=new URL('./scatter/lookup.js?v=leaf0101az-r1',location.href).href;
+ const url=new URL('./scatter/lookup.js?v=leaf0101ba-r1',location.href).href;
  try{
    const shared=parent.atlasSearch;
    if(shared?.url===url){window.atlasSearch=shared;return}
@@ -8096,7 +8096,7 @@ window.addPlateIndex=function(box,input){
  if(!box)return;
  const a=document.createElement('a');a.className='plateLink';a.setAttribute('data-fixed9','');
  const set=()=>{const w=input?.value?.trim()||'',ja=document.documentElement.dataset.lang9==='ja'||document.documentElement.lang==='ja';
- a.href='./scatter/index.html?via=1&v=leaf0101az-r1&sky='+document.documentElement.dataset.draft55+'&lang='+(ja?'ja':'zh')+(w?'&q='+encodeURIComponent(w):'');
+ a.href='./scatter/index.html?via=1&v=leaf0101ba-r1&sky='+document.documentElement.dataset.draft55+'&lang='+(ja?'ja':'zh')+(w?'&q='+encodeURIComponent(w):'');
  a.replaceChildren(ja?'聚形と散形':'聚形与散形');
  const sub=document.createElement('span');
  sub.textContent=w?(ja?'原典を検索':'检索原典'):(ja?'符名・分図・傍注':'符名、分图、附文');a.append(sub);
@@ -24686,4 +24686,4 @@ const detach=new MutationObserver(wipe);
  window.addEventListener('pageshow',e=>{if(!e.persisted)return;let k;try{k=localStorage.draft55}catch{}
   if(['line','night'].includes(k)&&k!==root.dataset.draft55)apply(k);else sync()});
 })();
-</script><script defer src="spirits-at.js?v=az1"></script></body></html>
+</script><script defer src="spirits-at.js?v=ba1"></script></body></html>
