@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-as1-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-as2-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-as1-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-as2-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -984,7 +984,7 @@ function route81(id,write=true){
  const v=portal=prepare81(),start=performance.now();stage.style.transform='';
  v.removeAttribute('data-preview119');
  if(id==='map')v.dataset.section101='map';
- const mapReady=()=>(id==='map'||id==='menu')&&v.contentWindow?.enterSection81&&!v.contentDocument?.documentElement.hasAttribute('data-arriving49');
+ const mapReady=()=>(id==='map'||id==='menu'||id==='lookup')&&v.contentWindow?.enterSection81&&!v.contentDocument?.documentElement.hasAttribute('data-arriving49');
  let applied=0,readyAt=0;
  const update=now=>{
   if(serial!==cancel81||v!==portal)return;
@@ -1606,6 +1606,19 @@ addEventListener('resize',resize,{passive:true});
 reduced.addEventListener('change',refresh);
 sky.addEventListener('webglcontextlost',()=>{useFlat();refresh()});
 
+// On touch devices a hover never primes the real search dialog. Start the
+// existing inert preview while the gate paints, then adopt that very frame.
+// A wish gesture still drops it immediately. Skip small-memory or metered links.
+function primeEntrySearch(){
+ if(chosen>=0||aim||gesture||asleep100||flight81||routing81||location.hash||
+    document.hidden||window.redirectingAtlas||navigator.deviceMemory<=2||
+    reduced.matches||!idle100.can())return;
+ if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches||mouse.matches&&idle100.fast()){
+   prepare81()
+ }
+}
+if(document.hidden)document.addEventListener('visibilitychange',primeEntrySearch,{once:true});
+else primeEntrySearch();
 try{render=compile()}catch{useFlat()}
 resize();resume();
 })();
