@@ -1,5 +1,6 @@
 'use strict';
-const {books,rows,cat,prior,local,queue=[],pdf=[],medical=[]}=window.PlateSources, $=s=>document.querySelector(s),root=$('#app');
+let rows=window.PlateSources.rows;
+const {books,cat,prior,local,queue=[],pdf=[],medical=[]}=window.PlateSources, $=s=>document.querySelector(s),root=$('#app');
 let ja=new URLSearchParams(location.search).get('lang')==='ja', t=(z,j)=>ja?j:z;
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const table=new Map(rows.map(r=>[r.id,r])),alias='灵靈宝寶图圖书書门門开開闭閉户戶阴陰阳陽气氣气炁医醫总總隐隱净淨观觀历歷东東传傳张張龙龍号號凤鳳护護镇鎮应應摄攝诀訣录錄录籙箓籙里裏国國纬緯发發将將转轉画畫钟鐘狱獄断斷灭滅补補体體火火点點书書飞飛经經无無会會祸禍双雙形形单單线線横橫为為辟闢页頁冲衝显顯岁歲真眞宝寳云雲华華秘祕药藥处處帝帝驱驅杀殺缚縛压壓师師猫貓净淨灾災坏壞钩鉤车車枢樞链鏈锁鎖节節长長寿壽恶惡黑黑咒呪将將总緫鉴鑑炼鍊猪豬遗遺缠纏简簡请請山山应応礼禮礼礼广廣龟龜络絡炼煉变變气気阴陰阳陽上上灯燈救救东東领領济濟顺順节節地地丰豐种種众衆福福分分乐樂';
@@ -18,6 +19,7 @@ const leader=(row,i)=>{
  const mark=row.u[i]?.[9];
  return row.joint?.[mark]?row.u.findIndex(part=>part[9]===mark):i;
 };
+function indexPhrasesBC(){
 for(const row of rows)row.u.forEach((part,j)=>{
  if(leader(row,j)!==j)return;
  const word=phrase(row,part);
@@ -25,6 +27,8 @@ for(const row of rows)row.u.forEach((part,j)=>{
  if(!exactPhrases112.has(word))exactPhrases112.set(word,[]);
  exactPhrases112.get(word).push({row,j,cut:part[8]||part[0]});
 });
+}
+indexPhrasesBC();
 function textMatches(r,i,w){
  const part=r.u[i];
  if(!part||leader(r,i)!==i)return [];
@@ -49,15 +53,19 @@ const oldNoteText=(r,n)=>r.id==='S30-037-eead7f'&&String(n)==='7'?'正文「尸�
 // Keep names attested only for a whole plate out of the fragment search.
 const plateNames={"S30-028-6590c8":"天蓬大將 駱芮 卞莊","S30-028-4a82c3":"九元殺童大將","S30-028-82603f":"五丁都司大將 關漢","S30-028-c7692d":"高刁北翁神將","S30-029-58ee11":"七政八靈大將","S30-029-7cdb06":"太上皓光符 太上皓兇神將 闓守","S30-029-26c65d":"長顱巨獸大將","S30-029-394fb1":"中嶽嵩山大神 南嶽衡山大神 手把帝鐘力士 伊伽","S30-029-da3229":"素梟三神大將","S30-030-6cf3d7":"嚴駕夔龍大神 翟迷","S30-030-b5f8f9":"威劍神王大將 盧禪","S30-030-be5841":"斬邪滅蹤大將","S30-030-7748ff":"紫炁乘天大將 曲祐","S30-031-a798d9":"丹霞赫衝大將 姚實","S30-031-977888":"吞魔食鬼大將 支方","S30-031-e6e373":"橫身飲風大將 幽隱","S30-031-48ddc1":"蒼舌綠齒大將","S30-032-5336c4":"四目老翁大將 陳汝","S30-032-0c8944":"天丁力士大將","S30-032-dc06e2":"威南禦兇大將 郭茂","S30-032-bd01e3":"天騶激戾大將 示他","S30-032-d504c6":"威北銜風大將","S30-033-216543":"三十萬兵大將","S30-033-5288fe":"衛我九重神將 解陶","S30-033-485ac2":"辟尸千里大將 宋幹","S30-033-264314":"驅却不祥大將 程球","S30-033-52af99":"敢有小鬼大將","S30-034-318126":"欲來見狀大將 房和","S30-034-8afcc1":"钁天大斧大將 伽須","S30-034-ae75f0":"斬鬼五形大將 過存","S30-034-6d8df8":"炎帝烈血大將 淮滑","S30-035-e804ec":"北斗然骨大將 震威","S30-035-c3f02b":"四明破骸大將 席回","S30-035-a09459":"天獸滅類大將 永遠","S30-035-78e92e":"神刀一下大將 崔鼎","S30-035-53a895":"萬鬼自潰大將 戴湛","S30-365-f06c1c":"李青 耿炎 劉真 溫永清 王忠","S10-623-205983":"丁文廣大將軍","S26-873-a603aa":"翼下兩筆 二使者","S29-530-2aa3cf":"吳猛 吴猛 呉猛 亥時登龍將吳猛 亥时登龙将吴猛 純坤卦 纯坤卦"};
 const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,plateNames[r.id],r.bundle,...Object.entries(r.reclassified||{}).flatMap(([n,x])=>[r.id+"@"+n,...x.slice(2),oldNoteText(r,n)]),...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap((u,i)=>[u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[partKey(r,i)],r.id+"@"+partKey(r,i)])].join('|'));
-for(let r of rows)r.key=rowKey(r);
+function indexCutsBC(){
+for(let r of rows)if(!r.stub)r.key=rowKey(r);
 // One entry per physical diagram. A shared diagram may occur under more than one heading.
-const platesByCut=new Map();
+
 for (const r of rows) r.u.forEach((u,i)=>{
  const key=u[8]||u[0],bucket=platesByCut.get(key)||[];
  bucket.push({u,r,i,key:norm([shelf(r),r.j,r.t,r.alias,r.p,r.id,u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[partKey(r,i)],r.id+'@'+partKey(r,i)].join('|'))});
  platesByCut.set(key,bucket)
 });
-const cutIndex=Array.from(platesByCut.values());
+}
+const platesByCut=new Map();
+indexCutsBC();
+let cutIndex=Array.from(platesByCut.values());
 // A stable number and all accompanying terms must describe one part or one note.
 const partToken=w=>/^s[0-9]+-[0-9]+-[a-f0-9]+@[0-9]+$/.test(w);
 function numberedResult(r,key,terms){
@@ -386,8 +394,41 @@ function original([idx,p,w,h,marks]){
  $('#inspect').onclick=e=>{let on=$('.panpaper').classList.toggle('zoom');e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.textContent=on?t('适合页面','全体を表示'):t('放大原页','原本を拡大');if(on)$('.panpaper').scrollLeft=$('.panpaper').scrollWidth};
  if($('input'))$('input').onchange=e=>$('.facsimile').classList.toggle('marked',e.target.checked)
 }
+let routeBC=0,fullBC=!window.loadPlateBC;
+function installBC(data){
+ window.PlateSources=data;
+ fullBC=!data.partialBC;
+ rows=data.rows;
+ table.clear();exactPhrases112.clear();platesByCut.clear();linksByPrior.clear();
+ for(const r of rows){table.set(r.id,r);if(r.old)linksByPrior.set(r.old,r)}
+ indexPhrasesBC();indexCutsBC();
+ cutIndex=Array.from(platesByCut.values())
+}
 function render(restore=false,pick=false){
  window.onresize=null;nav();let f=path(),r=table.get(f.get('plate')),st=history.state;
+ const turn=++routeBC;
+ if(!fullBC&&(!r||r.stub)){
+   const plate=f.get('plate'),hash=location.hash;
+   const current=()=>routeBC===turn&&location.hash===hash;
+   root.setAttribute('aria-busy','true');
+   const pending=setTimeout(()=>{
+     if(!current())return;
+     root.innerHTML='<p class="note" role="status">'+t('正在打开原典图录…','原典図録を開いています…')+'</p>'
+   },180);
+   window.loadPlateBC(plate).then(data=>{
+     if(!current())return;
+     clearTimeout(pending);
+     installBC(data);
+     render(restore,pick)
+   }).catch(()=>{
+     clearTimeout(pending);if(!current())return;
+     root.removeAttribute('aria-busy');
+     root.innerHTML='<p class="note" role="alert">'+t('暂时无法打开图录。','図録を開けませんでした。')+'</p><button type="button">'+t('重试','再試行')+'</button>';
+     root.querySelector('button').onclick=()=>render(restore,pick)
+   });
+   return
+ }
+ root.removeAttribute?.('aria-busy');
  let leaf=f.get('leaf'),pg=leaf&&queue.find(x=>x[0]+'-'+x[1]===leaf);
  if(r)plate(r,f);else if(pg)original(pg);else catalog();
  const bar=$('.tray');if(bar){let a=bar.querySelector('[aria-current]');bar.scrollLeft=restore?st?.left||0:0;if(a){let a1=a.getBoundingClientRect(),b1=bar.getBoundingClientRect();if(a1.left<b1.left||a1.right>b1.right)bar.scrollLeft+=a1.left-b1.left-bar.clientWidth*.45;if(pick)a.focus({preventScroll:true})}}

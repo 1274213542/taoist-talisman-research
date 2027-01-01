@@ -64,7 +64,7 @@ html body #earth55App #e55stage .e55lat {font-variant-numeric:tabular-nums!impor
  deep();addEventListener('hashchange',deep)
 })();
 </script>
-<link rel="preload" href="portal/door80.js?v=137-bb-w138b" as="script" fetchpriority="high">
+<link rel="preload" href="portal/door80.js?v=137-bc-w138b" as="script" fetchpriority="high">
 <script>
 // A small, static name index. Do not send queries or delay the entry animation.
 (()=>{
@@ -87,7 +87,7 @@ html body #earth55App #e55stage .e55lat {font-variant-numeric:tabular-nums!impor
 // Build the public text index off the animation thread. The same worker serves
 // the outer gate and its Database frame, even after the frame is recreated.
 (()=>{if(window.redirectingAtlas)return;
- const url=new URL('./scatter/lookup.js?v=leaf0101bb-r1',location.href).href;
+ const url=new URL('./scatter/lookup.js?v=leaf0101bc-r1',location.href).href;
  try{
    const shared=parent.atlasSearch;
    if(shared?.url===url){window.atlasSearch=shared;return}
@@ -1230,7 +1230,7 @@ function prepare({people:P,refs:F,links:L}){
    if(score<Infinity)hits.push([z,score])}
   return hits.sort((a,b)=>a[1]-b[1]).map(x=>x[0])
  }
- function target(k,lang,theme){const [plate,part]=k.split('@');return 'scatter/index.html?via=spirits&v=leaf0101bb-r1&lang='+lang+'&sky='+(theme==='line'?'line':'night')+'#plate='+plate+(part?'&part='+part:'')}
+ function target(k,lang,theme){const [plate,part]=k.split('@');return 'scatter/index.html?via=spirits&v=leaf0101bc-r1&lang='+lang+'&sky='+(theme==='line'?'line':'night')+'#plate='+plate+(part?'&part='+part:'')}
  return {P,F,L,query,target}
 }
 if(typeof document==='undefined'){module.exports={prepare,norm};return}
@@ -1480,26 +1480,70 @@ function atSourceList(p){
  return out.length?'<details class="atLit" data-av-key="sources"><summary>'+t('原典与研究','原典と研究')+'</summary>'+out.join('')+'</details>':''
 }
 // Network completion must never replace the search field or draw an older pick.
-const warmedAT=new Set();
- function preparePlateBB(a){
-   if(!a||isPlate||document.hidden||navigator.onLine===false)return;
-   const net=navigator.connection||{};
-   if(net.saveData||/2g/.test(net.effectiveType||'')||matchMedia('(prefers-reduced-data: reduce)').matches)return;
-   const target=new URL(a.href);target.hash='';
-   if(target.origin!==location.origin||warmedAT.has(target.href))return;
-   warmedAT.add(target.href);
-   // The link and reader scripts have stable versioned URLs across records.
-   // Do not speculate on the full archive on constrained connections.
-   const prefetch=(href,as)=>{
-     if(warmedAT.has(as+href))return;
-     warmedAT.add(as+href);
-     document.head.append(el('link',{rel:'prefetch',as,href,fetchPriority:'low'}))
-   };
-   prefetch(target.href,'document');
-   if(!/3g/.test(net.effectiveType||'')&&net.type!=='cellular'&&!(navigator.deviceMemory<=2)){
-     prefetch(url('scatter/read.js?v=leaf0101bb-r1'),'script')
+// Start the selected source only. Ordinary navigation never depends on a speculative request.
+function plateFileBC(id){
+ if(!/^S\d+-\d+-[0-9a-f]{6}$/.test(id||''))return '';
+ const map=[["S03-1000-1d6fa9","7b251514ccde267f"],["S03-1037-62c2a4","ba740e68979010ae"],["S03-795-b22428","825a60e37b48ec79"],["S03-820-b6b1c7","dfc53b0004cf698a"],["S03-986-daa4d9","f3ab1b7a31a18f0b"],["S04-026-7fbad7","8c722661426fb428"],["S04-060-85c3eb","4acbbfb0bb3287d4"],["S04-095-e169a9","e6d65f95d6505186"],["S08-306-971c86","ba04e26771d841ce"],["S08-396-110f5d","4a00bbc9aeab0a9d"],["S08-470-377cac","d74d3017c63026a3"],["S10-214-64b815","cf357ffde0e3fbe7"],["S10-616-7df92e","2a09f5f2732c148e"],["S10-622-7175ef","530b6829d8f70472"],["S10-635-8147d0","1e5116cf6c70d54e"],["S10-648-511cbc","5da8929aba10878b"],["S10-730-1f16cf","431fd9712a3416d4"],["S26-1010-15c247","bf79ee85ba9e6acd"],["S26-760-eeed02","3b7463998e94b752"],["S26-816-ae7bfd","5797f84308d1bc6c"],["S26-824-b887cb","9fdb842fc2917366"],["S26-832-b0c06b","0b5ca4093b5437d6"],["S26-856-f8b7cc","107d28b60dabce8d"],["S26-934-bf9f4a","960f5be30fca5e09"],["S28-607-777ab1","c18c2fb250ced705"],["S28-641-304af3","3c6440c1cd3559a8"],["S29-142-9ec2a2","eeb909efbed889a8"],["S29-308-e69074","04e251dd55928b8c"],["S29-310-496cc9","580a361ff5e4e307"],["S29-441-9a9583","471a37bc9ac4b2ac"],["S29-528-899373","5ebf4f9417bc7fd1"],["S29-530-148b71","7bbb565c33a37d3e"],["S29-571-77d40e","2f1a827b3589648b"],["S29-573-899cc9","44815d30483edb15"],["S29-811-05ba85","25c4d6d101f59522"],["S29-818-72196c","d41b88846f9019bf"],["S29-820-865717","9eecb283655d2819"],["S30-024-51d5f2","17f15060fe0faf84"],["S30-028-c7692d","9df7620165d78948"],["S30-032-0c8944","ab41eab80d00db56"],["S30-034-6d8df8","59e8f15cd4733ef4"],["S30-037-8dff06","8ac2723f6374bc63"],["S30-243-a49e91","4d55a46013b9146f"],["S30-391-3c7483","57afc01e8b68c058"],["S30-461-32773a","4664f414db86a072"],["S30-748-542577","b02859fde3bf490e"],["S30-784-9d042c","92ab5a5bdd76fbd9"],["S31-032-849355","f49b9e85049e5ab8"],["S31-115-7ab79b","76fad321f4405b66"],["S31-153-f2314c","4eee614daaef6f57"],["S31-161-aabbe3","abfae7d60a62e297"],["S31-188-ac786e","1137b512142fd130"],["S31-195-0f9f96","21f526a3cfbb664b"],["S31-714-8e7038","a2d063e7f072e4a1"],["S32-061-a0cc0e","c3de9cb14a6778bd"],["S32-063-161e84","650ea7bb501eea18"],["S32-066-034db3","28346335b24faa0d"],["S32-068-575d9a","d2fd10ec30f3508b"],["S32-069-1b9b53","f77c9be42a1c5695"],["S32-080-9fdf88","a88b193073609c33"]];
+ let lo=0,hi=map.length;
+ while(lo<hi){const m=lo+hi>>1;if(map[m][0]<=id)lo=m+1;else hi=m}
+ return lo?'plates/'+map[lo-1][1]+'.json':''
+}
+let plateDelayBC;
+function preparePlateBB(a){
+ if(!a||!box?.open||!a.isConnected||document.hidden||navigator.onLine===false||typeof fetch!=='function')return;
+ const net=navigator.connection||{};
+ if(net.saveData||/2g/.test(net.effectiveType||'')||matchMedia('(prefers-reduced-data: reduce)').matches)return;
+ const target=new URL(a.href);target.hash='';
+ if(target.origin!==location.origin||!/^https?:$/.test(target.protocol))return;
+ const part=plateFileBC(a.dataset.plate.split('@')[0]);if(!part)return;
+ const shared=sourceAV(),cache=shared.plateLoadsBC||(shared.plateLoadsBC=new Map());
+ // Some engines discard the entire HTTP cache at a document boundary.
+ // In those engines prime only public, versioned reader files under a narrow scope.
+ function bridge(){
+   if(!window.isSecureContext||!navigator.serviceWorker||!window.caches||
+      document.createElement('link').relList.supports?.('prefetch'))return null;
+   if(!shared.readerBridgeBC){
+     const scope=url('scatter/');
+     shared.readerBridgeBC=Promise.all([
+       navigator.serviceWorker.register(url('scatter/source-sw.js'),{scope}),
+       caches.open('scatter-read-v1:'+scope)
+     ]).then(([,store])=>store).catch(()=>null)
    }
+   return shared.readerBridgeBC
  }
+ let store;
+ try{store=bridge()}catch{}
+ function warm(href){
+   const hit=cache.get(href),now=Date.now();
+   if(hit&&now-hit<180000)return;
+   if(cache.size>24)cache.delete(cache.keys().next().value);
+   cache.set(href,now);
+   fetch(href,{credentials:'include',priority:'low'}).then(async r=>{
+     if(!r.ok||r.redirected)throw Error('preload');
+     const jar=store&&await store;
+     if(!jar||/no-store/.test(r.headers.get('cache-control')||''))return r.arrayBuffer();
+     await jar.put(href,r);
+     const keys=await jar.keys();
+     for(const k of keys.slice(0,Math.max(0,keys.length-12)))await jar.delete(k)
+   }).catch(()=>{if(cache.get(href)===now)cache.delete(href)})
+ }
+ warm(url('scatter/'+part));
+ // The catalogue is already active when opening a second person from a source.
+ if(isPlate)return;
+ warm(target.href);
+ if(/3g/.test(net.effectiveType||'')||net.type==='cellular'||navigator.deviceMemory<=2)return;
+ for(const file of ['scatter/read.js?v=leaf0101bc-r1','paper98.css?v=134','spirits-at.js?v=bc1','spirits-at.css?v=av1'])warm(url(file))
+}
+function queuePlateBC(){
+ clearTimeout(plateDelayBC);
+ const a=one('.atSpot a[data-plate]');if(!a)return;
+ const picked=box.hasAttribute('data-picked');
+ if(!picked&&(phone.matches||(!query.trim()&&!filter)))return;
+ const stamp=opening,id=focusId;
+ plateDelayBC=setTimeout(()=>{
+   if(stamp===opening&&id===focusId&&a===one('.atSpot a[data-plate]'))preparePlateBB(a)
+ },picked?90:460)
+}
  function detail(snapshot=null,focus=false){
  const ticket=++turn,view=one('.atPaper'),id=focusId,stamp=opening;
  view.removeAttribute('aria-busy');
@@ -1511,9 +1555,6 @@ const warmedAT=new Set();
    view.removeAttribute('aria-busy');
    view.toggleAttribute("data-restoring",!!snapshot);
    paintDetail();
-   if(!snapshot&&(focus||box.hasAttribute('data-picked'))){
-     setTimeout(()=>{if(current())preparePlateBB(one('a[data-plate]'))},180)
-   }
    if(snapshot){
      const s=snapshot;
       const paper=one('.atPaper'),tray=one('.atTray');if(tray)tray.scrollLeft=s.left||0;
@@ -1610,6 +1651,7 @@ function spot(k){
  const primary=part?t('在聚散图录中打开分图 ','聚散図録で分図を開く ')+h(part):t('在聚散图录中打开整符','聚散図録で符全体を開く');
  const ref='<a data-plate="'+k+'" href="'+h(link)+'">'+primary+'</a>';
  old.innerHTML='<div class="atRef">'+head+'</div>'+(fig?'<figure class="atSheet">'+fig+'</figure>':'')+line+all+'<div class="atLinks">'+ref+printedPages(k,m)+'</div>'
+ queuePlateBC()
 }
 
 
@@ -1766,7 +1808,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)restore()});
 })();
 
 </script>
-<script src="portal/door80.js?v=137-bb-w138b"></script>
+<script src="portal/door80.js?v=137-bc-w138b"></script>
 <script>(()=>{
  const doc=document,root=doc.documentElement,light=()=>root.dataset.draft55==='line';
  const svg='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g class="day134"><circle cx="12" cy="12" r="4.7"/><path d="M12 1.8v2M12 20.2v2M1.8 12h2m16.4 0h2M4.8 4.8l1.5 1.5m11.4 11.4 1.5 1.5M4.8 19.2l1.5-1.5M17.7 6.3l1.5-1.5"/></g><path class="night134" d="M20.7 14A9.3 9.3 0 0 1 10 3.3 9.1 9.1 0 1 0 20.7 14Z"/></svg>';
