@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-at4-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-at5-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-at4-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-at5-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -1229,8 +1229,11 @@ function route81(id,write=true){
      const url=new URL('details-c84d8891bb5166.json',document.baseURI).href;
      const stop=new AbortController();
      let cancelled=false;
-     // Start only on an explicit search. Let the index finish first.
-     const bytes=fields.then(async raw=>{
+     // A head start for the short index, without serialising two slow responses.
+     let release;
+     const grace=new Promise(ok=>{release=setTimeout(()=>ok(true),1800)});
+     const bytes=Promise.race([fields,grace]).then(async raw=>{
+       clearTimeout(release);
        if(!raw||stop.signal.aborted||serial!==cancel81||v!==portal)return null;
        const limit=setTimeout(()=>stop.abort(),32000);
        try{
