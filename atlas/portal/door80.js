@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-as2-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-as3-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-as2-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-as3-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -961,7 +961,167 @@ for(let i=0;i<2;i++){
 }
 // Keep the original gate visible until the destination has painted its own view.
 let routing81='',cancel81=0,fromHeader81=null;
+function addPlateIndex(box,input){
+ if(!box)return;
+ const a=document.createElement('a');a.className='plateLink';a.setAttribute('data-fixed9','');
+ const set=()=>{const w=input?.value?.trim()||'',ja=document.documentElement.dataset.lang9==='ja'||document.documentElement.lang==='ja';
+ a.href='./scatter/index.html?via=1&v='+new URL(window.atlasSearch.url).searchParams.get('v')+'&sky='+document.documentElement.dataset.draft55+'&lang='+(ja?'ja':'zh')+(w?'&q='+encodeURIComponent(w):'');
+ a.replaceChildren(ja?'聚形と散形':'聚形与散形');
+ const sub=document.createElement('span');
+ sub.textContent=w?(ja?'原典を検索':'检索原典'):(ja?'符名・分図・傍注':'符名、分图、附文');a.append(sub);
+ if(!w)return;
+ const pending=setTimeout(()=>{
+   if(sub.isConnected)sub.textContent=ja?'検索中…':'正在检索…'
+ },180);
+ window.atlasSearch.query(w,()=>sub.isConnected&&input.value.trim()===w).then(found=>{
+  clearTimeout(pending);
+  if(!sub.isConnected||input.value.trim()!==w)return;
+  if(!found){sub.textContent=ja?'原典を検索':'检索原典';return}
+  sub.textContent=found.length?(ja?found.length+' 組の資料':found.length+' 组图目'):(ja?'原典を検索':'检索原典');
+  if(!found.length||input.id==='gq')return;
+  let empty=box.querySelector(':scope > p');if(empty){empty.hidden=true;const count=box.querySelector('.matchTop span');if(count)count.hidden=true}
+  let holder=box.querySelector('.plateDirect');if(!holder){holder=document.createElement('div');holder.className='plateDirect';a.after(holder)}else holder.replaceChildren();
+  for(let x of (found.length<=8?found:found.slice(0,3))){
+   const row=document.createElement('a');row.className='plateResult';row.setAttribute('data-fixed9','');
+   row.href=a.href+'#plate='+x[0]+'&part='+x[1];
+   row.addEventListener('click',e=>e.stopPropagation());
+   if(x[4]){const im=document.createElement('img');im.src='./scatter/images/'+x[4];im.alt='';row.append(im)}
+   const copy=document.createElement('span');copy.textContent=x[2];const note=document.createElement('small');note.textContent=x[3]+(x[5]?.length>1?(ja?'　分図'+x[5].join('・')+'に分かれて記載':'　分见于分图 '+x[5].join('、')):'');copy.append(note);row.append(copy);holder.append(row)
+  }
+ })};
+ set();a.addEventListener('click',e=>e.stopPropagation());
+
+ if(input?.id==='gq')input.addEventListener('input',set);
+ box.prepend(a)
+}
+// The entry accepts text before the reader or its illustration tables arrive.
+// Keep this input alive through composition: replacing a focused iOS field
+// would dismiss the keyboard, even if the replacement has the same value.
+let gateQuery=null;
+function startQuery(v,fromClick){
+ v.dataset.liveQuery="";
+ const ja=lang()==='ja',name=ja?'検索':'检索',back=ja?'戻る':'返回';
+ const pane=document.createElement('section');
+ pane.id='entryLookup';pane.setAttribute('role','search');pane.setAttribute('aria-label',name);
+ pane.innerHTML=`<header><button aria-label="${ja?'ホーム':'首页'}"></button><button aria-label="${back}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.8 5-7 7 7 7" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.55"/></svg></button><span>${name}</span></header><label><input type="search" enterkeyhint="search" autocomplete="off" aria-label="${name}" placeholder="${ja?'符名・構成要素・書名など':'符名、部件、书名或馆藏号'}"></label><div aria-live="polite"></div>`;
+ const input=pane.querySelector('input'),box=pane.lastElementChild;
+ const [home,previous]=pane.querySelectorAll('button');
+ home.append(topBar.querySelector('.insignia svg').cloneNode(true));
+ pane.querySelector('label').prepend(topBar.querySelector('[data-target=lookup] svg').cloneNode(true));
+ box.dataset.progress=ja?'図録を読み込んでいます…':'正在载入图录…';
+ document.body.append(pane);
+ let target=null,composing=false,closing=false,complete=false,submit='';
+ const release=()=>{composing=false;sync();clear()};
+ const close=()=>{
+   if(closing)return;
+   closing=true;
+   if(fromClick)history.back();
+   else {history.replaceState(null,'',location.pathname+location.search);restore(true)}
+ };
+ function clear(){
+   if(gateQuery!==api)return;
+   delete v.dataset.liveQuery;gateQuery=null;closing=true;
+   if(target){
+     target.closest('dialog')?.removeEventListener('close',clear);
+     target.style.removeProperty('opacity')
+   }
+   pane.remove()
+ }
+ function sync(){
+   if(!target?.isConnected||composing||closing||target.value===input.value)return;
+   const W=v.contentWindow;
+   target.value=input.value;
+   target.dispatchEvent(new W.Event('input',{bubbles:true}));
+ }
+ function submitToReader(key){
+   sync();
+   const W=v.contentWindow;
+   target.focus({preventScroll:true});
+   target.dispatchEvent(new W.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}))
+ }
+ function update(){
+   if(submit!==input.value)submit='';
+   if(!complete){
+     box.replaceChildren();
+     if(input.value.trim()){
+       addPlateIndex(box,input);
+       const hint=document.createElement('p');
+       hint.style.cssText='margin:16px 12px;opacity:.67';
+       hint.textContent=box.dataset.progress;
+       box.append(hint)
+     }
+   }
+   sync()
+ }
+ function handover(){
+   sync();
+   if(!target?.isConnected||!target.closest('dialog[open]'))return clear();
+   if(submit&&submit===input.value&&!composing){
+     submit='';submitToReader('Enter');clear();return
+   }
+   if(document.activeElement!==input&&!composing){
+     const old=document.activeElement;
+     const dest=old===home?'#searchEntry81':old===previous?'[data-q=close]':null;
+     clear();
+     if(dest)v.contentDocument.querySelector('#quickX '+dest)?.focus({preventScroll:true});
+     return
+   }
+   // The live list is now interactive. Release only the interim surrounding
+   // UI. The mobile keyboard and its native selection remain attached.
+   target.style.opacity='0';
+   pane.dataset.joined='';
+   box.replaceChildren();
+   input.addEventListener('blur',release,{once:true});
+   target.closest('dialog').addEventListener('close',clear,{once:true})
+ }
+ const api=gateQuery={
+   clear,bind(el){if(!el||closing)return;target=el;sync()},
+   finish(){delete v.dataset.liveQuery;complete=true;handover()},
+   focused:()=>pane.contains(document.activeElement),
+   stalled(retry){
+     const button=document.createElement('button');
+     button.textContent=ja?'図録を再読み込み':'重新加载图录';
+     button.style.cssText='margin:0 var(--sides81);padding:12px;background:none;color:inherit;border:1px solid currentColor;border-radius:22px';
+     button.onclick=()=>retry(input.value);
+     box.dataset.progress=ja?'図録を読み込めませんでした':'图录未能载入';
+     update();pane.insertBefore(button,box)
+   },
+   resume(value){input.value=value;input.focus({preventScroll:true});update()}
+ };
+ home.onclick=previous.onclick=close;
+ input.addEventListener('input',()=>{if(!composing)update()});
+ input.addEventListener('compositionstart',()=>{composing=true});
+ input.addEventListener('compositionend',()=>{composing=false;update()});
+ pane.onkeydown=e=>{
+   if(e.isComposing||composing||e.keyCode===229){e.stopPropagation();return}
+   if(e.key==='Escape'){
+     submit='';
+     e.preventDefault();e.stopPropagation();
+     if(!input.value)return close();
+     input.value='';update();return
+   }
+   if(e.target!==input)return;
+   if(e.key==='Enter'){
+     e.preventDefault();
+     if(complete&&target)return submitToReader('Enter');
+     const hit=box.querySelector('a.plateResult');
+     if(hit)hit.click();
+     else submit=input.value
+   }else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+     e.preventDefault();
+     if(complete&&target)submitToReader(e.key);
+     else box.querySelector('a.plateResult')?.focus()
+   }else if(e.key==='Tab'&&complete&&target){
+     target.focus({preventScroll:true})
+   }
+ };
+ if(fromClick)input.focus({preventScroll:true});
+ else previous.focus({preventScroll:true});
+ return api
+}
+
 function unroute81(){
+ gateQuery?.clear();
  cancel81++;
  front.getAnimations({subtree:true}).filter(a=>a.id==='arrival81').forEach(a=>a.cancel());
  front.removeAttribute('data-await81');front.style.removeProperty('filter');
@@ -984,6 +1144,7 @@ function route81(id,write=true){
  const v=portal=prepare81(),start=performance.now();stage.style.transform='';
  v.removeAttribute('data-preview119');
  if(id==='map')v.dataset.section101='map';
+ const early=id==='lookup'?startQuery(v,write):null;
  const mapReady=()=>(id==='map'||id==='menu'||id==='lookup')&&v.contentWindow?.enterSection81&&!v.contentDocument?.documentElement.hasAttribute('data-arriving49');
  let applied=0,readyAt=0;
  const update=now=>{
@@ -998,10 +1159,13 @@ function route81(id,write=true){
   if(!readyAt&&applied&&now-applied>(id==='menu'?0:calm?24:94)&&now-start>(calm||id==='menu'?0:157)){
     const d=v.contentDocument;
     const shown=id==='menu'?!d.getElementById('navA').hidden:
-      id==='lookup'?d.getElementById('quickX').open:
+      id==='lookup'?d.getElementById('quickX')?.open:
       id==='map'?d.querySelector('#earth55App[open][data-first123=yes]'):
       ['years','index','lab'].includes(id)?!d.getElementById('gpaper').hidden:true;
-    if(shown||now-applied>1750)readyAt=now
+    if(shown||(!early&&now-applied>1750)){
+      if(early)early.bind(d.querySelector('#quickX input'));
+      readyAt=now
+    }
   }
   const map101=id==='map';
   const progress=readyAt?(calm?1:sm(now-readyAt,0,id==='menu'?148:map101?574:686)):0;
@@ -1044,17 +1208,25 @@ function route81(id,write=true){
     }
     if(id==='lookup'){
      const search=d.getElementById('quickX');
+     early?.finish();
      search?.addEventListener('close',()=>{setTimeout(()=>{
       if(serial===cancel81&&!d.querySelector('dialog[open]')&&d.getElementById('gpaper')?.hidden)returnToGate()
      },90)},{once:true})
     }
-    if(!d.activeElement||d.activeElement===d.body){
+    if(!gateQuery?.focused()&&(!d.activeElement||d.activeElement===d.body)){
      const el=d.querySelector('#navA:not([hidden]) [data-go=close],#gpaper:not([hidden]) [data-go=back],#gbar nav [aria-pressed=true]');
      if(el)el.focus({preventScroll:true})
     }
     return
   }
-  if(gap>19500){location.replace(a.href);return}
+  if(gap>19500&&!early){location.replace(a.href);return}
+  if(early&&gap>19500&&!readyAt){
+    early.stalled(value=>{
+      if(serial!==cancel81||v!==portal)return;
+      restore(false);route81('lookup',false);gateQuery?.resume(value)
+    });
+    return
+  }
   requestAnimationFrame(update)
  };
  requestAnimationFrame(update)
@@ -1522,7 +1694,7 @@ function finish(){
  if(chosen===1)try{portal.contentDocument.documentElement.style.removeProperty('--land87')}catch{}
  releaseCamera81();revealed=true;front.hidden=true;
  portal.inert=false;portal.removeAttribute('aria-hidden');
- if(document.activeElement!==portal)portal.focus({preventScroll:true});
+ if(!gateQuery?.focused()&&document.activeElement!==portal)portal.focus({preventScroll:true});
  clearInterval(waiter);clearTimeout(brokenTimer);
 }
 function restore(focus){
@@ -1598,7 +1770,7 @@ function resume(){
 }
 addEventListener('popstate',resume);
 addEventListener('pageshow',e=>{if(e.persisted)resume()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.repeat){
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.repeat&&!e.isComposing&&!e.defaultPrevented&&e.keyCode!==229){
  if(chosen>=0&&(history.state?.threshold80!==undefined||history.state?.section81))history.back();
  else if(chosen<0){front.focus({preventScroll:true});activate(0)}
 }});
