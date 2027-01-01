@@ -74,3 +74,9 @@ html.spiritActiveAT{overflow:hidden}
 @media(min-width:711px){#spiritAT[data-history] .atTop .atBack{display:inline-flex}}
 #spiritAT .atTop h1{overflow-wrap:anywhere}
 #spiritAT .atPaper .muted{overflow-wrap:anywhere}
+
+#spiritAT .atBio{margin:0 0 1.1rem;padding:0 0 .7rem;border-bottom:1px solid var(--hair);overflow-wrap:anywhere}
+#spiritAT .atBio p{font-size:1rem;line-height:1.85;color:var(--ink);text-wrap:pretty}
+#spiritAT .atBio a{font-size:.82rem;line-height:1.6;color:var(--lit);white-space:normal;overflow-wrap:anywhere;min-height:44px;max-width:100%;padding:5px 0}
+#spiritAT .atSource,#spiritAT .atPaper h2,#spiritAT .atLine button{overflow-wrap:anywhere;white-space:normal;max-width:100%}
+#spiritAT .atPaper :is(p,h2){line-break:strict}

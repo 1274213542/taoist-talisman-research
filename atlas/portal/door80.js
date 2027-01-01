@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-at5-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-au1-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-at5-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-au1-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -983,7 +983,7 @@ function addPlateIndex(box,input){
   let holder=box.querySelector('.plateDirect');if(!holder){holder=document.createElement('div');holder.className='plateDirect';a.after(holder)}else holder.replaceChildren();
   for(let x of (found.length<=8?found:found.slice(0,3))){
    const row=document.createElement('a');row.className='plateResult';row.setAttribute('data-fixed9','');
-   row.href=a.href+'#plate='+x[0]+'&part='+x[1];
+   row.href=a.href+'#plate='+x[0]+(x[1]?'&part='+x[1]:'');
    row.addEventListener('click',e=>e.stopPropagation());
    if(x[4]){const im=document.createElement('img');im.src='./scatter/images/'+x[4];im.alt='';row.append(im)}
    const copy=document.createElement('span');copy.textContent=x[2];const note=document.createElement('small');note.textContent=x[3]+(x[5]?.length>1?(ja?'　分図'+x[5].join('・')+'に分かれて記載':'　分见于分图 '+x[5].join('、')):'');copy.append(note);row.append(copy);holder.append(row)
@@ -1008,11 +1008,11 @@ function loadNames(){
  });
  if(!document.getElementById('nameDataHint')){
    document.head.append(Object.assign(document.createElement('link'),{
-     id:'nameDataHint',rel:'preload',as:'script',href:'spirits-at-data.js?v=at3'
+     id:'nameDataHint',rel:'preload',as:'script',href:'spirits-at-data.js?v=au1'
    }))
  }
- const css=document.getElementById('atCss')||asset('link',{id:'atCss',rel:'stylesheet',href:'spirits-at.css?v=at3'});
- const js=window.openSpiritAT||asset('script',{src:'spirits-at.js?v=at3'});
+ const css=document.getElementById('atCss')||asset('link',{id:'atCss',rel:'stylesheet',href:'spirits-at.css?v=au1'});
+ const js=window.openSpiritAT||asset('script',{src:'spirits-at.js?v=au1'});
  nameModule=Promise.all([css,js]).then(()=>{
    if(!window.openSpiritAT)throw Error('name lookup unavailable');
    return window.openSpiritAT
