@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-av1-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-av2-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-av1-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-av2-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -1017,11 +1017,12 @@ function loadNames(){
 }
 // Let critical home assets finish. Both views reuse the prepared search table.
 function primeNamesAV(){
- if(location.hash||!window.hintNamesAV?.())return;
+ if(!['','#section-menu','#section-lookup'].includes(location.hash)||!window.hintNamesAV?.())return;
  loadNames().then(show=>show.warm?.()).catch(()=>{})
 }
-if(document.readyState==='complete')primeNamesAV();
-else window.addEventListener('load',primeNamesAV,{once:true});
+// A quick menu action can change the hash and delay window.load behind the reader.
+if(window.requestIdleCallback)requestIdleCallback(primeNamesAV,{timeout:180});
+else setTimeout(primeNamesAV,0);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)primeNamesAV()});
 window.addEventListener('online',primeNamesAV);
 function focusQuery(){
@@ -1224,6 +1225,7 @@ function route81(id,write=true){
  routing81=id;chosen=0;gesture=null;front.inert=true;front.setAttribute('aria-busy','true');
  front.setAttribute('data-await81',id);a.setAttribute('aria-current','location');
 
+ if(id==='menu'||id==='lookup')primeNamesAV();
  const v=portal=prepare81(),start=performance.now();stage.style.transform='';
  v.removeAttribute('data-preview119');
  if(id==='map')v.dataset.section101='map';
@@ -1307,7 +1309,7 @@ function route81(id,write=true){
      d.defaultView.entryMenu101=returnToGate;
      if(!drawer.contains(d.activeElement))drawer.querySelector('.cap46 [data-go=menu]')?.focus({preventScroll:true});
      const back=e=>{if(e.target===drawer||e.target.closest('#navA .coverA,#navA .cap46 [data-go=menu]')){e.stopImmediatePropagation();e.preventDefault();returnToGate()}};
-     const key=e=>{if(e.key==='Escape'&&!drawer.hidden){e.stopImmediatePropagation();e.preventDefault();returnToGate()}};
+     const key=e=>{if(e.key==='Escape'&&!drawer.hidden&&!d.querySelector('#spiritAT[open]')){e.stopImmediatePropagation();e.preventDefault();returnToGate()}};
      d.defaultView.addEventListener('click',back,true);d.defaultView.addEventListener('keydown',key,true);
      const cleanup=new MutationObserver(()=>{if(drawer.hidden){cleanup.disconnect();if(d.defaultView)delete d.defaultView.entryMenu101;d.defaultView?.removeEventListener('click',back,true);d.defaultView?.removeEventListener('keydown',key,true)}});
      cleanup.observe(drawer,{attributeFilter:['hidden']})
