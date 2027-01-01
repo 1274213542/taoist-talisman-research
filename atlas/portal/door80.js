@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-at3-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-at4-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-at3-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-at4-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -997,7 +997,41 @@ function addPlateIndex(box,input){
 // The entry accepts text before the reader or its illustration tables arrive.
 // Keep this input alive through composition: replacing a focused iOS field
 // would dismiss the keyboard, even if the replacement has the same value.
-let gateQuery=null;
+// An explicit name lookup may arrive before the catalogue document exists.
+// Load the shared dialog here, without stalling the rest of the search.
+let gateQuery=null,nameModule,stopNames;
+function loadNames(){
+ if(nameModule)return nameModule;
+ const asset=(tag,opts)=>new Promise((ok,fail)=>{
+   const el=Object.assign(document.createElement(tag),opts);
+   el.onload=ok;el.onerror=()=>{el.remove();fail()};document.head.append(el)
+ });
+ if(!document.getElementById('nameDataHint')){
+   document.head.append(Object.assign(document.createElement('link'),{
+     id:'nameDataHint',rel:'preload',as:'script',href:'spirits-at-data.js?v=at3'
+   }))
+ }
+ const css=document.getElementById('atCss')||asset('link',{id:'atCss',rel:'stylesheet',href:'spirits-at.css?v=at3'});
+ const js=window.openSpiritAT||asset('script',{src:'spirits-at.js?v=at3'});
+ nameModule=Promise.all([css,js]).then(()=>{
+   if(!window.openSpiritAT)throw Error('name lookup unavailable');
+   return window.openSpiritAT
+ }).catch(e=>{nameModule=null;throw e});
+ return nameModule
+}
+function focusQuery(){
+ if(routing81!=='lookup')return;
+ const d=portal?.contentDocument;
+ const focus=document.querySelector('#entryLookup .atGate')||d?.querySelector('#quickX .atEnter')||
+   document.querySelector('#entryLookup input')||d?.querySelector('#quickX input');
+ focus?.focus({preventScroll:true})
+}
+function closeNames(){
+ stopNames?.();
+ const box=$('spiritAT');
+ if(box?.open){box.close();document.documentElement.classList.remove('spiritActiveAT')}
+}
+
 function startQuery(v,fromClick){
  v.dataset.liveQuery="";
  const ja=lang()==='ja',name=ja?'検索':'检索',back=ja?'戻る':'返回';
@@ -1010,7 +1044,7 @@ function startQuery(v,fromClick){
  pane.querySelector('label').prepend(topBar.querySelector('[data-target=lookup] svg').cloneNode(true));
  box.dataset.progress=ja?'図録を読み込んでいます…':'正在载入图录…';
  document.body.append(pane);
- let target=null,composing=false,closing=false,complete=false,submit='',spirits=null;
+ let target=null,composing=false,closing=false,complete=false,submit='';
  const release=()=>{composing=false;sync();clear()};
  const close=()=>{
    if(closing)return;
@@ -1040,7 +1074,7 @@ function startQuery(v,fromClick){
    target.dispatchEvent(new W.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}))
  }
  function update(){
-   if(spirits!==input.value.trim())spirits=null;
+   stopNames?.();
    if(submit!==input.value)submit='';
    if(!complete){
      box.replaceChildren();
@@ -1049,10 +1083,41 @@ function startQuery(v,fromClick){
        const names=document.createElement('button');
        names.className='atGate';names.type='button';
        names.textContent=ja?'神名と職掌':'神名与职司';
-       names.onclick=()=>{
-         spirits=input.value.trim();
+       names.onclick=async()=>{
+         if(names.hasAttribute('aria-busy'))return;
+         const serial=cancel81,query=input.value.trim(),label=names.textContent;
+         const controller=new AbortController(),opt={signal:controller.signal,once:true};
+         const cancel=()=>{
+           controller.abort();names.removeAttribute('aria-busy');names.textContent=label;
+           if(stopNames===cancel)stopNames=null
+         };
+         stopNames?.();stopNames=cancel;
+         input.addEventListener('compositionstart',cancel,opt);
+         const changed=()=>target?.value.trim()!==query;
+         const watch=()=>{
+           target?.addEventListener('input',cancel,opt);
+           target?.closest('dialog')?.addEventListener('close',cancel,opt)
+         };
+         if(target)watch();else pane.addEventListener('readerBound',watch,opt);
          names.setAttribute('aria-busy','true');
-         names.textContent=ja?'神名を読み込んでいます…':'正在载入神名…'
+         names.textContent=ja?'神名を読み込んでいます…':'正在载入神名…';
+         try{
+           const show=await loadNames();
+           if(controller.signal.aborted||serial!==cancel81||v!==portal||composing||
+              (target?changed():input.value.trim()!==query))return;
+           cancel();
+           if(!$('spiritAT')?.open){
+             const ready=show(query);
+             $('spiritAT')?.addEventListener('close',focusQuery,{once:true});
+             await ready
+           }
+         }catch{
+           if(controller.signal.aborted)return;
+           const hint=document.createElement('p');hint.setAttribute('role','status');
+           hint.textContent=ja?'神名索引を読み込めません。もう一度お試しください。':'神名索引未能载入，请重试。';
+           const btn=names.isConnected?names:target?.closest('dialog')?.querySelector('.atEnter');
+           btn?.after(hint)
+         }finally{cancel()}
        };
        box.querySelector('.plateLink').after(names);
        const hint=document.createElement('p');
@@ -1066,38 +1131,6 @@ function startQuery(v,fromClick){
  function handover(){
    sync();
    if(!target?.isConnected||!target.closest('dialog[open]'))return clear();
-   if(spirits!==null&&!composing){
-     const win=v.contentWindow,query=spirits,el=target,serial=cancel81;
-     const dialog=el.closest('dialog'),listener=new AbortController();
-     const done=()=>listener.abort();
-     const show=()=>{
-       done();
-       if(v!==portal||serial!==cancel81||!el.isConnected||el.value.trim()!==query||!dialog.open)return;
-       (win.document.querySelector('#quickX .atEnter')||el).focus({preventScroll:true});
-       win.openSpiritAT(query)
-     };
-     clear();
-     if(win.openSpiritAT)show();
-     else {
-       const opt={once:true,signal:listener.signal};
-       el.addEventListener('input',done,opt);
-       dialog.addEventListener('close',done,opt);
-       win.addEventListener('pagehide',done,opt);
-       win.addEventListener('spiritATready',show,opt);
-       const failed=()=>{
-         if(win.openSpiritAT||listener.signal.aborted)return;
-         done();
-         if(!el.isConnected||!dialog.open||serial!==cancel81)return;
-         const msg=win.document.createElement('p');
-         msg.setAttribute('role','status');
-         msg.textContent=ja?'神名索引を読み込めません。ページを再読み込みしてください。':'神名索引载入失败，请刷新页面重试。';
-         const link=dialog.querySelector('.plateLink');
-         if(link)link.after(msg);else dialog.append(msg)
-       };
-       if(win.document.readyState==='complete')failed();else win.addEventListener('load',failed,opt)
-     }
-     return
-   }
    if(submit&&submit===input.value&&!composing){
      submit='';submitToReader('Enter');clear();return
    }
@@ -1117,8 +1150,8 @@ function startQuery(v,fromClick){
    target.closest('dialog').addEventListener('close',clear,{once:true})
  }
  const api=gateQuery={
-   clear,bind(el){if(!el||closing)return;target=el;sync()},
-   finish(){delete v.dataset.liveQuery;complete=true;handover()},
+   clear,bind(el){if(!el||closing)return;target=el;sync();pane.dispatchEvent(new Event('readerBound'))},
+   finish(){complete=true;handover()},
    focused:()=>pane.contains(document.activeElement),
    stalled(retry){
      const button=document.createElement('button');
@@ -1163,6 +1196,8 @@ function startQuery(v,fromClick){
 }
 
 function unroute81(){
+ portal?.archive119?.cancel();
+ closeNames();
  gateQuery?.clear();
  cancel81++;
  front.getAnimations({subtree:true}).filter(a=>a.id==='arrival81').forEach(a=>a.cancel());
@@ -1183,11 +1218,31 @@ function route81(id,write=true){
  const calm=reduced.matches,serial=++cancel81;clearTimeout(warmTimer);
  routing81=id;chosen=0;gesture=null;front.inert=true;front.setAttribute('aria-busy','true');
  front.setAttribute('data-await81',id);a.setAttribute('aria-current','location');
- if(id==='lookup')window.termsAT?.load();
+
  const v=portal=prepare81(),start=performance.now();stage.style.transform='';
  v.removeAttribute('data-preview119');
  if(id==='map')v.dataset.section101='map';
  const early=id==='lookup'?startQuery(v,write):null;
+ if(early&&window.termsAT){
+   const fields=window.termsAT.load();
+   if(window.Worker&&window.TextDecoder&&idle100.can()&&!(navigator.deviceMemory<=2)){
+     const url=new URL('details-c84d8891bb5166.json',document.baseURI).href;
+     const stop=new AbortController();
+     let cancelled=false;
+     // Start only on an explicit search. Let the index finish first.
+     const bytes=fields.then(async raw=>{
+       if(!raw||stop.signal.aborted||serial!==cancel81||v!==portal)return null;
+       const limit=setTimeout(()=>stop.abort(),32000);
+       try{
+         const r=await fetch(url,{signal:stop.signal,priority:'low'});
+         return r.ok?await r.arrayBuffer():null
+       }catch{return null}
+       finally{clearTimeout(limit)}
+     });
+     v.archive119={url,bytes,signal:stop.signal,get cancelled(){return cancelled},
+       cancel(){cancelled=true;stop.abort()}}
+   }
+ }
  const mapReady=()=>(id==='map'||id==='menu'||id==='lookup')&&v.contentWindow?.enterSection81&&!v.contentDocument?.documentElement.hasAttribute('data-arriving49');
  let applied=0,readyAt=0,offered=false;
  const update=now=>{
@@ -1738,7 +1793,7 @@ function finish(){
  if(chosen===1)try{portal.contentDocument.documentElement.style.removeProperty('--land87')}catch{}
  releaseCamera81();revealed=true;front.hidden=true;
  portal.inert=false;portal.removeAttribute('aria-hidden');
- if(!gateQuery?.focused()&&document.activeElement!==portal)portal.focus({preventScroll:true});
+ if(!$('spiritAT')?.open&&!gateQuery?.focused()&&document.activeElement!==portal)portal.focus({preventScroll:true});
  clearInterval(waiter);clearTimeout(brokenTimer);
 }
 function restore(focus){
@@ -1813,7 +1868,17 @@ function resume(){
  if(selected>=0)enter(selected,false)
 }
 addEventListener('popstate',resume);
-addEventListener('pageshow',e=>{if(e.persisted)resume()});
+const returningToNames=!!history.state?.stAtlas;
+addEventListener('pageshow',e=>{
+ if(e.persisted)resume();
+ else if(!returningToNames)return;
+ // WebKit cancels an in-flight iframe request when a source link opens.
+ // Restart only a still-blank pending search, without adding a history entry.
+ const v=portal;
+ if(routing81==='lookup'&&gateQuery&&v?.isConnected&&v.contentDocument?.URL==='about:blank'){
+   v.contentWindow.location.replace(v.src)
+ }
+});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.repeat&&!e.isComposing&&!e.defaultPrevented&&e.keyCode!==229){
  if(chosen>=0&&(history.state?.threshold80!==undefined||history.state?.section81))history.back();
  else if(chosen<0){front.focus({preventScroll:true});activate(0)}
@@ -1837,4 +1902,9 @@ if(document.hidden)document.addEventListener('visibilitychange',primeEntrySearch
 else primeEntrySearch();
 try{render=compile()}catch{useFlat()}
 resize();resume();
+// A real navigation back from a cited plate might not use the back/forward cache.
+if(history.state?.stAtlas&&routing81==='lookup'){
+ gateQuery?.resume(history.state.stAtlas.view.query||'');
+ loadNames().then(()=>$('spiritAT')?.addEventListener('close',focusQuery,{once:true})).catch(focusQuery)
+}
 })();
