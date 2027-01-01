@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-ba-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-bb-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-ba-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-bb-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -588,20 +588,26 @@ function prepare81(intent){
  v.title=labels[0].firstElementChild.textContent;
  v.inert=true;v.setAttribute('aria-hidden','true');v.setAttribute('data-lens81','');
  asleep100=null;
- if((intent==='lookup'||intent==='menu')&&!history.state?.stAtlas){
+ if(intent==='lookup'||intent==='menu'){
    const launch=()=>{
      if(!v.isConnected||v!==portal||v.hasAttribute('src'))return;
      v.src=links[0].href
    };
    v.launchAZ=launch;
-   // Keep the shell interactive. Bound the head start even if an index fails.
+   // A name search has a complete local shell. Delay the heavy catalogue
+   // until dismissal. Other menu actions can still request it immediately.
    const since=performance.now(),schedule=()=>{
      if(!v.isConnected||v!==portal||v.hasAttribute('src'))return;
-     if($('spiritAT')?.open&&performance.now()-since<2100&&
-        !$('spiritAT').querySelector('.atBio')){setTimeout(schedule,120);return}
+     const d=$('spiritAT');
+     if(d?.open&&intent==='lookup'){
+       d.addEventListener('close',schedule,{once:true});return
+     }
+     if(d?.open&&!d.querySelector('.atBio')&&performance.now()-since<15000){
+       setTimeout(schedule,160);return
+     }
      launch()
    };
-   setTimeout(schedule,intent==='menu'?380:250)
+   setTimeout(schedule,intent==='menu'?380:430)
  }else v.src=links[0].href;
  stage.replaceChildren(v);
  v.dataset.preview119='';
@@ -1025,7 +1031,7 @@ function loadNames(){
  window.hintNamesAV?.(true);
  if(window.openSpiritAT&&document.getElementById('atCss'))return Promise.resolve(window.openSpiritAT);
  const css=document.getElementById('atCss')||asset('link',{id:'atCss',rel:'stylesheet',href:'spirits-at.css?v=av1'});
- const js=window.openSpiritAT||asset('script',{src:'spirits-at.js?v=ba1'});
+ const js=window.openSpiritAT||asset('script',{src:'spirits-at.js?v=bb1'});
  nameModule=Promise.all([css,js]).then(()=>{
    if(!window.openSpiritAT)throw Error('name lookup unavailable');
    return window.openSpiritAT
@@ -1174,7 +1180,7 @@ function startQuery(v,fromClick){
    target.closest('dialog').addEventListener('close',clear,{once:true})
  }
  const api=gateQuery={
-   clear,bind(el){if(!el||closing)return;target=el;sync();pane.dispatchEvent(new Event('readerBound'))},
+   clear,bind(el){if(!el||closing)return;if(target===el){sync();return}target=el;sync();pane.dispatchEvent(new Event('readerBound'))},
    finish(){complete=true;handover()},
    focused:()=>pane.contains(document.activeElement),
    stalled(retry){
@@ -1383,10 +1389,18 @@ function route81(id,write=true){
        clearTimeout(release);
        // The child consumes this exact promise. Don't let its optional bulk
        // archive overtake the selected name. Resuming ordinary search unblocks it.
-       const until=performance.now()+4200;
-       while($('spiritAT')?.open&&!$('spiritAT').querySelector('.atBio')&&
-             performance.now()<until&&!stop.signal.aborted&&serial===cancel81)
-         await new Promise(resolve=>setTimeout(resolve,100));
+       // A cached terms table may finish between the search button and the first keystroke.
+       const gap=480-(performance.now()-start);
+       if(gap>0)await new Promise(resolve=>setTimeout(resolve,gap));
+       while($('spiritAT')?.open&&!stop.signal.aborted&&serial===cancel81){
+         await new Promise(resolve=>{
+           const dialog=$('spiritAT');
+           const resume=()=>{
+             dialog.removeEventListener('close',resume);stop.signal.removeEventListener('abort',resume);resolve()
+           };
+           dialog.addEventListener('close',resume,{once:true});stop.signal.addEventListener('abort',resume,{once:true})
+         })
+       }
        if(!raw||stop.signal.aborted||serial!==cancel81||v!==portal)return null;
        const limit=setTimeout(()=>stop.abort(),32000);
        try{
@@ -1400,15 +1414,19 @@ function route81(id,write=true){
    }
  }
  const mapReady=()=>(id==='map'||id==='menu'||id==='lookup')&&v.contentWindow?.enterSection81&&!v.contentDocument?.documentElement.hasAttribute('data-arriving49');
- let applied=0,readyAt=0,offered=false;
+ let applied=0,readyAt=0,offered=false,paused=0,waitingAt=0;
  const update=now=>{
   if(serial!==cancel81||v!==portal)return;
-  let gap=now-start;
+  if(early&&$('spiritAT')?.open){
+    if(!waitingAt)waitingAt=now
+  }else if(waitingAt){paused+=now-waitingAt;waitingAt=0}
+  let gap=(waitingAt||now)-start-paused;
   if(!applied&&(mapReady()||isLive81(v))&&typeof v.contentWindow?.enterSection81==="function"){
    releaseCamera81();
    const win=v.contentWindow;
    if(typeof win.enterSection81!=='function'){location.replace(a.href);return}
-   v.entryPoint123={x:at123.x,y:at123.y};win.flow123?.remember(at123.x,at123.y);win.enterSection81(id);applied=now
+   v.entryPoint123={x:at123.x,y:at123.y};win.flow123?.remember(at123.x,at123.y);win.enterSection81(id);applied=now;
+   if(early)early.bind(v.contentDocument?.querySelector('#quickX[open] input'))
   }
   if(!readyAt&&applied&&now-applied>(id==='menu'?0:calm?24:94)&&now-start>(calm||id==='menu'?0:157)){
     const d=v.contentDocument;

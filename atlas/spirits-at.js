@@ -43,7 +43,7 @@ function prepare({people:P,refs:F,links:L}){
    if(score<Infinity)hits.push([z,score])}
   return hits.sort((a,b)=>a[1]-b[1]).map(x=>x[0])
  }
- function target(k,lang,theme){const [plate,part]=k.split('@');return 'scatter/index.html?via=spirits&v=leaf0101ba-r1&lang='+lang+'&sky='+(theme==='line'?'line':'night')+'#plate='+plate+(part?'&part='+part:'')}
+ function target(k,lang,theme){const [plate,part]=k.split('@');return 'scatter/index.html?via=spirits&v=leaf0101bb-r1&lang='+lang+'&sky='+(theme==='line'?'line':'night')+'#plate='+plate+(part?'&part='+part:'')}
  return {P,F,L,query,target}
 }
 if(typeof document==='undefined'){module.exports={prepare,norm};return}
@@ -55,7 +55,7 @@ let db,flight,box,lang=0,opener,trail=[],focusId='',pos='',filter='',limit=40,qu
 const t=(a,b)=>lang?b:a,one=s=>box.querySelector(s),ja={'异卷对读':'別巻との対照','次序推定':'順序による推定','图校':'図版照合','原典':'原典本文','摘录':'抄録','待考':'未詳','将班与附文':'将班と注','原注':'原注','将班':'将班','称谓':'呼称','同职对读':'職名の照合','异题参照':'異なる題の対照','题名与说明':'題と解説','题名':'題','关系所见':'文中の関係','奏状':'奏状','召咒':'召呪','官署':'官署','疑读':'暫定の読み'};
 // Shared by the homepage and its same-origin reader. Only data and search
 // tables are shared. Each view keeps its own input, language and back stack.
-const indexURL=url('spirits-at-index.6c2b26a362b7.js');
+const indexURL=url('spirits-at-index.81fba74dd3ad.js');
 let mini,turn=0;
 // Keep the queue beside the shared table so the home and reader cannot start
 // competing batches. Only the current query may nominate another download.
@@ -125,7 +125,7 @@ function sourceAV(){
        const finish=()=>{
          activeIndex=null;clearTimeout(timer);tag.onload=tag.onerror=null;tag.remove();
          const core=window.SpiritMiniAT;
-         if(core?.version!=='51b303bbafd23a98'){reject(Error('Missing index'));return}
+         if(core?.version!=='a1388b38f2e55287'){reject(Error('Missing index'));return}
          try{resolve({core,db:prepare(core)})}catch(error){reject(error)}
        };
        const timer=setTimeout(finish,18000);
@@ -275,7 +275,27 @@ function atSourceList(p){
  return out.length?'<details class="atLit" data-av-key="sources"><summary>'+t('原典与研究','原典と研究')+'</summary>'+out.join('')+'</details>':''
 }
 // Network completion must never replace the search field or draw an older pick.
-function detail(snapshot=null,focus=false){
+const warmedAT=new Set();
+ function preparePlateBB(a){
+   if(!a||isPlate||document.hidden||navigator.onLine===false)return;
+   const net=navigator.connection||{};
+   if(net.saveData||/2g/.test(net.effectiveType||'')||matchMedia('(prefers-reduced-data: reduce)').matches)return;
+   const target=new URL(a.href);target.hash='';
+   if(target.origin!==location.origin||warmedAT.has(target.href))return;
+   warmedAT.add(target.href);
+   // The link and reader scripts have stable versioned URLs across records.
+   // Do not speculate on the full archive on constrained connections.
+   const prefetch=(href,as)=>{
+     if(warmedAT.has(as+href))return;
+     warmedAT.add(as+href);
+     document.head.append(el('link',{rel:'prefetch',as,href,fetchPriority:'low'}))
+   };
+   prefetch(target.href,'document');
+   if(!/3g/.test(net.effectiveType||'')&&net.type!=='cellular'&&!(navigator.deviceMemory<=2)){
+     prefetch(url('scatter/read.js?v=leaf0101bb-r1'),'script')
+   }
+ }
+ function detail(snapshot=null,focus=false){
  const ticket=++turn,view=one('.atPaper'),id=focusId,stamp=opening;
  view.removeAttribute('aria-busy');
  if(!db||!box.open)return;
@@ -286,6 +306,9 @@ function detail(snapshot=null,focus=false){
    view.removeAttribute('aria-busy');
    view.toggleAttribute("data-restoring",!!snapshot);
    paintDetail();
+   if(!snapshot&&(focus||box.hasAttribute('data-picked'))){
+     setTimeout(()=>{if(current())preparePlateBB(one('a[data-plate]'))},180)
+   }
    if(snapshot){
      const s=snapshot;
       const paper=one('.atPaper'),tray=one('.atTray');if(tray)tray.scrollLeft=s.left||0;
@@ -395,6 +418,8 @@ async function openAT(q='',k='',state=null){
   box.addEventListener('keydown',e=>e.stopPropagation());
   let hover;
   const hint=e=>{
+    const a=e.target.closest('a[data-plate]');
+    if(a)preparePlateBB(a);
     const row=e.target.closest('[data-row],[data-id]');
     if(!row)return;
     const id=row.dataset.row||row.dataset.id;
@@ -417,7 +442,9 @@ async function openAT(q='',k='',state=null){
      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
      try{
        const link=new URL(b.href),token=crypto.getRandomValues(new Uint32Array(2)).join('-');
-       link.searchParams.set('fromAT',token);
+       // Keep the document URL cacheable. Only the destination tab
+       // needs the return token and restores it before its reader runs.
+       link.hash+='&fromAT='+token;
        sessionStorage.setItem('atlasLinkAT:'+token,link.origin+link.pathname);
        history.replaceState({...history.state,stAtlas:{view:snap(),trail,token}},'',location.href);
        b.href=link.href
@@ -437,7 +464,22 @@ async function openAT(q='',k='',state=null){
  waitingForPick=false;
  const initialQuery=query;
  build(false,null,true);
- if(!box.open){box.showModal();root.classList.add('spiritActiveAT')}
+
+ if(!box.open){
+   // Both ends must opt out of a snapshot for an asynchronously loaded reader.
+   // Keep native transitions in the rest of the site.
+   const docList=[document];
+   try{if(parent!==window&&parent.document)docList.push(parent.document)}catch{}
+   const styles=docList.map(doc=>{
+     const tag=doc.createElement('style');
+     tag.textContent='@view-transition{navigation:none}';
+     doc.head.append(tag);return tag
+   });
+   const clear=()=>{styles.forEach(style=>style.remove());window.removeEventListener('pagehide',clear)};
+   box.addEventListener('close',clear,{once:true});
+   window.addEventListener('pagehide',clear,{once:true});
+   box.showModal();root.classList.add('spiritActiveAT')
+ }
  const input=one('input');
  if(!phone.matches)input.focus({preventScroll:true});
  else one('[data-cmd=close]')?.focus({preventScroll:true});
