@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-av2-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-ay-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-av2-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-ay-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -1008,7 +1008,7 @@ function loadNames(){
  });
  window.hintNamesAV?.(true);
  const css=document.getElementById('atCss')||asset('link',{id:'atCss',rel:'stylesheet',href:'spirits-at.css?v=av1'});
- const js=window.openSpiritAT||asset('script',{src:'spirits-at.js?v=av1'});
+ const js=window.openSpiritAT||asset('script',{src:'spirits-at.js?v=ay1'});
  nameModule=Promise.all([css,js]).then(()=>{
    if(!window.openSpiritAT)throw Error('name lookup unavailable');
    return window.openSpiritAT
@@ -1201,7 +1201,126 @@ function startQuery(v,fromClick){
  return api
 }
 
+// The catalogue frame can take several seconds to arrive on a cold connection.
+// Use the homepage's name dialog immediately. Forward other actions once, only
+// when the matching control in the reader exists. Do not replace a live input.
+let pendingMenu;
+function startMenuAV(v,write){
+ const ja=lang()==='ja',tx=(a,b)=>ja?b:a;
+ const layer=document.createElement('div');
+ layer.id='entryMenuAV';
+ const button=(key,a,b)=>'<button type="button" data-pass="'+key+'">'+tx(a,b)+'</button>';
+ const primary=[['dao','符书星图','符書の星図'],['asia','亚洲星图','アジアの星図'],['years','年表','年表'],['index','图录','図録'],['wish','循愿选符','願いから選ぶ'],['earth56','世界地图','世界地図'],['lab','部件研究','構成要素の研究']];
+ const extra=[['names','神名与职司','神名と職掌'],['case31','部件图例','構成要素の図例'],['lookup','部件检索','構成要素の検索'],['region45','亚洲对读','アジアの護符を比較'],['report31','图源与授权','画像出典・利用条件'],['drift','星图待机','星図の自動再生']];
+ layer.innerHTML='<nav aria-label="'+tx('目录','メニュー')+'"><header>'+button('home','','')+button('theme','','')+button('close','','')+'</header>'+
+   '<div class="roots">'+primary.map(q=>button(...q)).join('')+'</div>'+
+   '<button type="button" aria-controls="linksAV" aria-expanded="false" data-pass="more">'+tx('专题与文献','特集と資料')+'</button>'+
+   '<div id="linksAV" hidden>'+extra.map(q=>button(...q)).join('')+'</div>'+
+   '<footer>'+button('zh','中文','中文')+button('ja','日本語','日本語')+button('both','中日对读','日中対照')+'</footer></nav>';
+ const nav=layer.firstElementChild,loc=k=>nav.querySelector('[data-pass="'+k+'"]'),links=nav.querySelector('#linksAV');
+ const closeButton=loc('close'),more=loc('more'),names=loc('names');
+ loc('home').setAttribute('aria-label',tx('首页','ホーム'));
+ loc('home').append(topBar.querySelector('.insignia svg').cloneNode(true));
+ const theme=topBar.querySelector('.tint134');
+ if(theme){
+   loc('theme').innerHTML=theme.innerHTML;
+   loc('theme').setAttribute('aria-label',theme.getAttribute('aria-label'))
+ }else loc('theme').hidden=true;
+ closeButton.setAttribute('aria-label',tx('关闭菜单','メニューを閉じる'));
+ closeButton.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+ loc(lang()).setAttribute('aria-pressed','true');
+ const current=()=>pendingMenu===api&&portal===v&&routing81==='menu';
+ const cancel=new AbortController();
+ const clear=()=>{
+   cancel.abort();layer.remove();
+   if(pendingMenu===api)pendingMenu=null
+ };
+ let waiting='',finger=false,opening=false,ready,swapping=false;
+ function handoff(){
+   if(!current()||!ready||opening||finger||swapping||$('spiritAT')?.open)return;
+   const drawer=ready,panel=drawer.querySelector('nav');
+   if(!panel||drawer.hidden){clear();return}
+   const real=k=>drawer.querySelector(({home:'#menuEntry81',theme:'.tint134',close:'.cap46 [data-go=menu]',names:'#extra46 .atEnter',more:'#more46',wish:'#wish61',
+     zh:'[data-lang45=zh]',ja:'[data-lang45=ja]',both:'[data-lang45=both]'})[k]||'[data-go="'+k+'"]');
+   const focused=document.activeElement?.dataset.pass;
+   const action=waiting&&real(waiting);
+   if(drawer.querySelector('#extra46')?.hidden!==links.hidden)real('more')?.click();
+   swapping=true;
+   const reveal=()=>{
+     if(!current())return;
+     if(finger||opening||$('spiritAT')?.open||waiting!==next||links.hidden!==collapsed){swapping=false;handoff();return}
+     panel.scrollTop=nav.scrollTop;
+     const target=action||real(document.activeElement?.dataset.pass||focused||'close');
+     clear();v.inert=false;v.removeAttribute('aria-hidden');
+     target?.focus({preventScroll:true});
+     if(action)action.click()
+   };
+   const collapsed=links.hidden,next=waiting;
+   requestAnimationFrame(reveal)
+ }
+ function bind(drawer){
+   v.inert=true;v.setAttribute('aria-hidden','true');
+   const start=performance.now(),wait=()=>{
+     if(!current())return;
+     if(drawer.querySelector('[data-fold]')&&performance.now()-start<520){requestAnimationFrame(wait);return}
+     ready=drawer;handoff()
+   };
+   requestAnimationFrame(wait)
+ }
+ function stalled(){
+   if(!current()||ready||loc('retry'))return;
+   nav.insertAdjacentHTML('beforeend',button('retry','重新载入图录','図録を再読み込み'));
+   loc('retry').scrollIntoView({block:'nearest'})
+ }
+ nav.addEventListener('scroll',()=>nav.toggleAttribute('data-scrolled',nav.scrollTop>0),{passive:true});
+ const api=pendingMenu={clear,bind,stalled};
+ const leave=()=>{
+   if(!current())return;
+   clear();
+   if(write)history.back();
+   else{history.replaceState(null,'',location.pathname+location.search);restore(true)}
+ };
+ layer.addEventListener('pointerdown',()=>{finger=true});
+ for(const event of ['pointercancel','pointerup'])window.addEventListener(event,()=>{
+   if(finger)setTimeout(()=>{finger=false;handoff()},50)
+ },{capture:true,signal:cancel.signal});
+ layer.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave()}
+   if(e.key==='Tab'){
+     const keys=[...nav.querySelectorAll('button')].filter(b=>b.getClientRects().length);
+     if(e.target===(e.shiftKey?keys[0]:keys.at(-1))){e.preventDefault();(e.shiftKey?keys.at(-1):keys[0]).focus()}
+   }
+ });
+ layer.addEventListener('click',async e=>{
+   const b=e.target.closest('button'),k=b?.dataset.pass;
+   if(e.target===layer||k==='home'||k==='close'){leave();return}
+   if(!k||opening)return;
+   if(k==='retry'){restore(false);route81('menu',false);return}
+   nav.querySelector('[aria-busy]')?.removeAttribute('aria-busy');waiting='';
+   if(k==='more'){
+     links.hidden=!links.hidden;more.setAttribute('aria-expanded',String(!links.hidden));
+     if(!links.hidden&&nav.scrollHeight>nav.clientHeight)nav.scrollTop=more.offsetTop-nav.firstElementChild.offsetHeight-6
+   }else if(k==='names'){
+     opening=true;b.setAttribute('aria-busy','true');
+     try{
+       const show=await loadNames();
+       if(!current())return;
+       b.textContent=tx('神名与职司','神名と職掌');
+       const work=show();
+       $('spiritAT')?.addEventListener('close',()=>{if(current()){names.focus({preventScroll:true});handoff()}},{once:true});
+       await work
+     }catch{
+       if(current())b.textContent=tx('载入失败，重试','再読み込み')
+     }finally{opening=false;b.removeAttribute('aria-busy')}
+   }else{waiting=k;b.setAttribute('aria-busy','true')}
+   handoff()
+ });
+ document.body.append(layer);closeButton.focus({preventScroll:true});
+ return api
+}
+
 function unroute81(){
+ pendingMenu?.clear();
  portal?.archive119?.cancel();
  closeNames();
  gateQuery?.clear();
@@ -1230,6 +1349,7 @@ function route81(id,write=true){
  v.removeAttribute('data-preview119');
  if(id==='map')v.dataset.section101='map';
  const early=id==='lookup'?startQuery(v,write):null;
+ const fastMenu=id==='menu'&&!v.contentWindow?.enterSection81?startMenuAV(v,write):null;
  if(early&&window.termsAT){
    const fields=window.termsAT.load();
    if(window.Worker&&window.TextDecoder&&idle100.can()&&!(navigator.deviceMemory<=2)){
@@ -1312,7 +1432,8 @@ function route81(id,write=true){
      const key=e=>{if(e.key==='Escape'&&!drawer.hidden&&!d.querySelector('#spiritAT[open]')){e.stopImmediatePropagation();e.preventDefault();returnToGate()}};
      d.defaultView.addEventListener('click',back,true);d.defaultView.addEventListener('keydown',key,true);
      const cleanup=new MutationObserver(()=>{if(drawer.hidden){cleanup.disconnect();if(d.defaultView)delete d.defaultView.entryMenu101;d.defaultView?.removeEventListener('click',back,true);d.defaultView?.removeEventListener('keydown',key,true)}});
-     cleanup.observe(drawer,{attributeFilter:['hidden']})
+     cleanup.observe(drawer,{attributeFilter:['hidden']});
+     if(fastMenu===pendingMenu)fastMenu?.bind(drawer)
     }
     if(id==='lookup'){
      const search=d.getElementById('quickX');
@@ -1327,7 +1448,8 @@ function route81(id,write=true){
     }
     return
   }
-  if(gap>19500&&!early){location.replace(a.href);return}
+  if(gap>19500&&pendingMenu&&!offered){offered=true;pendingMenu.stalled()}
+  if(gap>19500&&!early&&!$('spiritAT')?.open&&!pendingMenu){location.replace(a.href);return}
   if(early&&gap>19500&&!readyAt&&!offered){
     offered=true;
     early.stalled(value=>{
@@ -1890,6 +2012,7 @@ addEventListener('pageshow',e=>{
  }
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.repeat&&!e.isComposing&&!e.defaultPrevented&&e.keyCode!==229){
+ if($('spiritAT')?.open)return;
  if(chosen>=0&&(history.state?.threshold80!==undefined||history.state?.section81))history.back();
  else if(chosen<0){front.focus({preventScroll:true});activate(0)}
 }});
