@@ -2,7 +2,7 @@
 // Build the public text index off the animation thread. The same worker serves
 // the outer gate and its Database frame, even after the frame is recreated.
 (()=>{
- const url=new URL('./scatter/lookup.js?v=leaf0101as-r3',location.href).href;
+ const url=new URL('./scatter/lookup.js?v=leaf0101at-r1',location.href).href;
  try{
    const shared=parent.atlasSearch;
    if(shared?.url===url){window.atlasSearch=shared;return}
@@ -8096,7 +8096,7 @@ window.addPlateIndex=function(box,input){
  if(!box)return;
  const a=document.createElement('a');a.className='plateLink';a.setAttribute('data-fixed9','');
  const set=()=>{const w=input?.value?.trim()||'',ja=document.documentElement.dataset.lang9==='ja'||document.documentElement.lang==='ja';
- a.href='./scatter/index.html?via=1&v=leaf0101as-r3&sky='+document.documentElement.dataset.draft55+'&lang='+(ja?'ja':'zh')+(w?'&q='+encodeURIComponent(w):'');
+ a.href='./scatter/index.html?via=1&v=leaf0101at-r1&sky='+document.documentElement.dataset.draft55+'&lang='+(ja?'ja':'zh')+(w?'&q='+encodeURIComponent(w):'');
  a.replaceChildren(ja?'聚形と散形':'聚形与散形');
  const sub=document.createElement('span');
  sub.textContent=w?(ja?'原典を検索':'检索原典'):(ja?'符名・分図・傍注':'符名、分图、附文');a.append(sub);
@@ -8819,6 +8819,7 @@ html[data-soft132]::view-transition-old(globe133),html[data-soft132]::view-trans
    clear();
    const z=e.target.closest('button,a,summary,[role=button]');
    if(!z||window.read9Ready75||!(document.documentElement.lang==='ja'||z.dataset.lang45==='ja')||!window.awaitReading75)return;
+   if(z.closest('#quickX')&&z.matches('[data-q=itemUnit],[data-q=shape],[data-q=reset],[data-q=expand],[data-q=occ],[data-q=open],[data-q=source]'))return;
    if(z.closest('#wish70,#wish61,#gbar,#gstage')||z.matches('#e55modes button,#e55spin,#e55lang,#e55day,#e55plus,#e55minus,#e55reset,#navA [data-go=earth56]')||
      (z.closest('#navA')&&(!z.dataset.lang45||document.getElementById('gpaper')?.hidden)&&!z.matches('[data-go=study],[data-go=lab]'))||
      z.matches('button.entry81,[data-q=close],[data-fn=back],[data-fn=dismiss],[data-e=close],#e55close,#e55return,[data-go=back],[data-go=menu],[data-act=leave]')||z.hasAttribute('target')||z.hasAttribute('download'))return;
@@ -11283,11 +11284,12 @@ const decode119=(()=>{
  const worker119=function(){
    self.onmessage=async e=>{
     try{
-     const response=await fetch(e.data,{credentials:'same-origin'});
+     const split=e.data.endsWith('.json');
+     const response=await fetch(e.data,{credentials:'same-origin',priority:split?'low':'auto'});
      if(!response.ok)throw Error('Unavailable archive');
      const raw=await response.text(),i=raw.indexOf('JSON.parse('),j=raw.lastIndexOf(')');
-     if(i<0||j<=i)throw Error('Missing archive');
-     const data=JSON.parse(JSON.parse(raw.slice(i+11,j)));
+     if(!split&&(i<0||j<=i))throw Error('Missing archive');
+     const data=split?JSON.parse(raw):JSON.parse(JSON.parse(raw.slice(i+11,j)));
      // Return message batches on separate turns so that input is not starved.
      let count=0;
      const resume=()=>new Promise(resolve=>setTimeout(resolve,0));
@@ -11333,7 +11335,7 @@ const decode119=(()=>{
          else Object.assign(chunks[key]??={},v)
        };
        const dest=new URL(url,document.baseURI);
-       if(dest.origin!==location.origin||!/(?:^|\/)(?:annotations|data-read9)-[0-9a-f]+\.js$/.test(dest.pathname))return fail();
+       if(dest.origin!==location.origin||!/(?:^|\/)(?:(?:annotations|data-read9)-[0-9a-f]+\.js|details-[0-9a-f]{14}\.json)$/.test(dest.pathname))return fail();
        worker.postMessage(dest.href)
      })
    }catch{return null}
@@ -11355,7 +11357,55 @@ const decode119=(()=>{
  const a=window.annotations76={ready:false,sync,decode119,onVisit};
  if(sync)document.write('<script src="'+url+'"><\/script>');
  let task=null,waiting=0,msg=null,handle=0,scheduled119=null;
- a.stage119=()=>{if(!task&&!a.ready&&!scheduled119)scheduled119=decode119(url)};
+ // Search works as soon as its own fields have arrived. Leaf and full readers
+ // retain the same objects. A failed shard can always use the intact edition.
+ const terms=new URL('terms-47b5269a7128c4.json',document.baseURI).href;
+ let indexTask;
+ a.shared=()=>{
+   try{return parent!==window&&parent.termsAT?.url===terms?parent.termsAT:null}
+   catch{return null}
+ };
+ a.loadIndex=()=>{
+   if(a.ready||a.indexReady)return Promise.resolve(true);
+   if(sync||!a.background)return Promise.resolve(false);
+   if(indexTask)return indexTask;
+   indexTask=(async()=>{
+     try{
+       const parentTask=a.shared();
+       let raw;
+       if(parentTask)raw=await parentTask.load();
+       else{
+         const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),16000);
+         try{const r=await fetch(terms,{signal:abort.signal});if(r.ok)raw=await r.text()}
+         finally{clearTimeout(timer)}
+       }
+       if(!raw)return false;
+       const data=JSON.parse(raw);
+       if(!data?.locale?.lex||!data.notes||!data.extra||!data.docs||!data.text)return false;
+       if(a.ready)return true;
+       await a.background(data,true);
+       a.indexReady=true;
+       performance.mark('catalogue-index-ready');
+       return true
+     }catch{return false}
+   })();
+   return indexTask
+ };
+ async function fetchArchive(indexed){
+   if(indexed){
+     let data=await decode119('details-c84d8891bb5166.json');
+     if(data==null){
+       // A browser without workers can still read the two smaller responses.
+       try{const r=await fetch('details-c84d8891bb5166.json',{priority:'low'});if(r.ok)data=await r.json()}catch{}
+     }
+     if(data?.folios&&data.docs&&data.text&&data.extra&&data.locale&&data.related)return data
+   }
+   return decode119(url)
+ }
+ a.stage119=()=>{
+   if(!task&&!a.ready&&!scheduled119&&a.background)scheduled119=a.loadIndex().then(fetchArchive)
+ };
+
  const clear=()=>{waiting++;clearTimeout(handle);msg?.remove();msg=null};
  function inform(error){
     const ja=document.documentElement.lang==='ja';
@@ -11376,7 +11426,8 @@ const decode119=(()=>{
    if(task)return task;
    if(window.edition76&&accept())return Promise.resolve(true);
    task=(async()=>{
-     const data=await (scheduled119||decode119(url));scheduled119=null;
+     const indexed=await a.loadIndex();
+     const data=await (scheduled119||fetchArchive(indexed));scheduled119=null;
      if(data===false)return false;
      if(data&&a.background){
        try{
@@ -11410,11 +11461,11 @@ const decode119=(()=>{
      return partial.has(k)
    }).catch(()=>false)
  }
- a.wait=(fn,k)=>{
-   if(a.hasPlate(k))return false;
+ a.wait=(fn,k,query=false)=>{
+   if(a.hasPlate(k)||(query&&a.indexReady))return false;
    clear();const id=waiting;
    handle=setTimeout(()=>{if(id===waiting)inform(false)},145);
-   const earlyRead=early(k);
+   const earlyRead=query?a.loadIndex():early(k);
    // A failed or late leaf must not delay a successful full archive, or vice versa.
    const loaded=a.load();
    const ready=earlyRead?Promise.race([earlyRead,loaded]).then(ok=>ok||Promise.all([earlyRead,loaded]).then(v=>v.some(Boolean))):loaded;
@@ -11486,8 +11537,9 @@ if(!window.folio102.initial&&!window.annotations76.sync&&!document.hidden&&navig
    const warm=()=>{if(!task&&!window.read9Ready75)window.awaitReading75()};
    const ar=window.annotations76;
    ar.onVisit(()=>{
-    if(document.documentElement.lang==='ja'||document.documentElement.dataset.lang9==='ja'||ar.ready)warm();
-    else ar.pending83().then(warm)
+    if(ar.sync||ar.ready)warm();
+    else if(document.documentElement.lang==='ja'||document.documentElement.dataset.lang9==='ja')ar.loadIndex().then(warm);
+    else ar.load().then(warm)
    })
  })),{once:true})
 })();
@@ -13105,7 +13157,17 @@ const warm51=window.atlasWarm51=(()=>{
      Promise.race([library76.pending83(),new Promise(done=>{alarm=setTimeout(done,2200)})])
       .then(()=>{clearTimeout(alarm);run()})
     },500);
-    if(document.readyState==='complete')later();else addEventListener('load',later,{once:true});
+    const after=()=>library76.onVisit(()=>{
+      if(window.frameElement?.hasAttribute('data-live-query')||document.getElementById('quickX')?.open){
+        library76.load().then(()=>{
+          const q=document.getElementById('quickX');
+          if(q?.open)q.addEventListener('close',later,{once:true});
+          else later()
+        })
+      }
+      else later()
+    });
+    if(document.readyState==='complete')after();else addEventListener('load',after,{once:true});
     return
    }
   if(!again&&document.readyState!=='complete'){
@@ -13569,14 +13631,14 @@ function warmWords75(){
  else setTimeout(step,36)
 }
 const library76=window.annotations76;
-function* ingest119(payload,leaf=false,deferred=false){
+function* ingest119(payload,leaf=false,deferred=false,indexOnly=false){
  let clock=performance.now(),batch=0;
  const {docs,text,folios,extra,notes,related}=payload;
- if(!docs||!text||!folios||(!leaf&&Object.keys(docs).length!==Object.keys(unitDocs).length))throw Error('Incomplete annotations');
+ if(!docs||!text||(!indexOnly&&!folios)||(!leaf&&Object.keys(docs).length!==Object.keys(unitDocs).length))throw Error('Incomplete annotations');
  const entries=Object.entries(docs);
  for(const [k,d] of entries){
    const u=unitDocs[k]?.units;
-   if(u?.length!==d.units.length||u.some((e,i)=>e.key!==d.units[i].key||e.group!==d.units[i].group||e.kind!==d.units[i].kind))throw Error('Mismatched plate '+k)
+   if(u?.length!==d.units.length||u.some((e,i)=>e.key!==d.units[i].key||(!indexOnly&&(e.group!==d.units[i].group||e.kind!==d.units[i].kind))))throw Error('Mismatched plate '+k)
    if(deferred&&++batch%48===0&&performance.now()-clock>3){yield;clock=performance.now()}
  }
  for(const [id,d] of entries){
@@ -13584,7 +13646,8 @@ function* ingest119(payload,leaf=false,deferred=false){
    for(let i=0;i<units.length;i++){
      // Keep the same coordinates and clipping-path lookup in the open reader.
      if(units[i].box&&unitByBox.get(units[i].box)===units[i])continue;
-     Object.assign(units[i],d.units[i],window.fuInk106.views[units[i].key]);unitByBox.set(units[i].box,units[i])
+     if(indexOnly)Object.assign(units[i],d.units[i]);
+     else{Object.assign(units[i],d.units[i],window.fuInk106.views[units[i].key]);unitByBox.set(units[i].box,units[i])}
    }
    Object.assign(hot,d,{units})
    if(deferred&&++batch%24===0&&performance.now()-clock>3){yield;clock=performance.now()}
@@ -13595,7 +13658,8 @@ function* ingest119(payload,leaf=false,deferred=false){
      read9.study=payload.locale.study
    }else Object.assign(read9,payload.locale)
  }
- Object.assign(textReview,text);Object.assign(folio,folios);
+ for(const [id,row] of Object.entries(text))Object.assign(textReview[id]??={},row);
+ Object.assign(folio,folios);
  for(const [ix,fields] of extra){
    Object.assign(rec[ix],fields);
    if(deferred&&++batch%256===0&&performance.now()-clock>3){yield;clock=performance.now()}
@@ -13606,8 +13670,8 @@ function* ingest119(payload,leaf=false,deferred=false){
  words75.fill(undefined);cursor75=0;setTimeout(warmWords75,130);
 };
 library76.apply=(payload,leaf=false)=>ingest119(payload,leaf).next();
-library76.background=async payload=>{
- const segments=ingest119(payload,false,true);
+library76.background=async (payload,indexOnly=false)=>{
+ const segments=ingest119(payload,false,true,indexOnly);
  // Do not parse and attach all records in one frame. A hidden tab still completes.
  do{
   if(document.visibilityState==='hidden')await new Promise(res=>setTimeout(res,0));
@@ -13618,6 +13682,7 @@ library76.background=async payload=>{
  }while(!segments.next().done)
 };
 if(library76.sync)library76.load();
+else if(library76.shared()&&!window.folio102.initial)library76.loadIndex();
 
 
 function results(){
@@ -14426,7 +14491,7 @@ function optics46(){
 
 function act(a,k,b,done130=false){
  if(a==='detail'&&!library76.ready)warm51.prime83(rec[+k]);
- if(/^(lookup|network|historyX|years|checkBoxes|tag|lab|ink31|report31|case31|place31|match31|topic31|homeStudy31|path|read|detail|study|brEnter|csv)$/.test(a)&&library76.wait(()=>act(a,k,b,done130)))return;
+ if(/^(lookup|network|historyX|years|checkBoxes|tag|lab|ink31|report31|case31|place31|match31|topic31|homeStudy31|path|read|detail|study|brEnter|csv)$/.test(a)&&library76.wait(()=>act(a,k,b,done130),null,a==='lookup'||a==='network'))return;
  if(done130&&b?.closest('#navA')&&!drawerA.hidden){hideMenuA();menuBtn.focus({preventScroll:true})}
  if(!done130&&window.route130&&canTravel133(a,b)){
    return window.route130(b,a,()=>act(a,k,b,true))
@@ -20185,11 +20250,12 @@ function expose(container){
   }
   cv.getContext('2d').drawImage(im,(ox+w*b[0])*im.width,(oy+h*b[1])*im.height,W,H,0,0,cv.width,cv.height)
  };
+ if(container===quickX||container.closest('#quickX'))im.fetchPriority='low';
  im.src=r.fullOnly?platesX[r.id]:r.z!=null?items[r.z].pl50:photoURL(r.file)
  }
 }
 function findX(){
- if(library76.wait(()=>findX(...arguments)))return;
+ if(library76.wait(()=>findX(...arguments),null,true))return;
 
  if(quickX.open)return;
  let fromScroll11=0;
@@ -20257,6 +20323,8 @@ function findX(){
  quickX.onclick=e=>{
  const b=e.target.closest('[data-q]');if(!b){let r=quickX.getBoundingClientRect();if(e.target===quickX&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))quickX.close();return}
  let a=b.dataset.q,k=b.dataset.v;anchor=b;
+ if((['sources','linked','all'].includes(a)||(a==='open'&&!pic(rec[+k]))||
+     (a==='source'&&!unitDocs[k]))&&library76.wait(()=>{if(quickX.open&&b.isConnected)b.click()}))return;
  if(a==='leaf138')return window.leaves138.open(k,cn45(false,true));if(a==='close')return quickX.close();if(a==='linked'){quickX.close();showHolds('馆页联览');return}if(a==='reset')return reset();
  if(a==='appendix10'){selected='';input.value='原书附图';update();quickX.scrollTop=0;box.querySelector('summary')?.focus({preventScroll:true});return}
  if(a==='expand'){expanded=!expanded;update();box.querySelector('[data-q=expand]').focus({preventScroll:true});return}

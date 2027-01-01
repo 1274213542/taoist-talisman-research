@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-as4-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-at1-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-as4-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-at1-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -1141,12 +1141,13 @@ function route81(id,write=true){
  const calm=reduced.matches,serial=++cancel81;clearTimeout(warmTimer);
  routing81=id;chosen=0;gesture=null;front.inert=true;front.setAttribute('aria-busy','true');
  front.setAttribute('data-await81',id);a.setAttribute('aria-current','location');
+ if(id==='lookup')window.termsAT?.load();
  const v=portal=prepare81(),start=performance.now();stage.style.transform='';
  v.removeAttribute('data-preview119');
  if(id==='map')v.dataset.section101='map';
  const early=id==='lookup'?startQuery(v,write):null;
  const mapReady=()=>(id==='map'||id==='menu'||id==='lookup')&&v.contentWindow?.enterSection81&&!v.contentDocument?.documentElement.hasAttribute('data-arriving49');
- let applied=0,readyAt=0;
+ let applied=0,readyAt=0,offered=false;
  const update=now=>{
   if(serial!==cancel81||v!==portal)return;
   let gap=now-start;
@@ -1220,12 +1221,13 @@ function route81(id,write=true){
     return
   }
   if(gap>19500&&!early){location.replace(a.href);return}
-  if(early&&gap>19500&&!readyAt){
+  if(early&&gap>19500&&!readyAt&&!offered){
+    offered=true;
     early.stalled(value=>{
       if(serial!==cancel81||v!==portal)return;
       restore(false);route81('lookup',false);gateQuery?.resume(value)
     });
-    return
+    // A slow frame can still arrive. Keep the draft and finish the normal handoff.
   }
   requestAnimationFrame(update)
  };
