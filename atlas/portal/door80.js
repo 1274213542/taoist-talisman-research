@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-at1-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-at3-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-at1-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-at3-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -1010,7 +1010,7 @@ function startQuery(v,fromClick){
  pane.querySelector('label').prepend(topBar.querySelector('[data-target=lookup] svg').cloneNode(true));
  box.dataset.progress=ja?'図録を読み込んでいます…':'正在载入图录…';
  document.body.append(pane);
- let target=null,composing=false,closing=false,complete=false,submit='';
+ let target=null,composing=false,closing=false,complete=false,submit='',spirits=null;
  const release=()=>{composing=false;sync();clear()};
  const close=()=>{
    if(closing)return;
@@ -1040,11 +1040,21 @@ function startQuery(v,fromClick){
    target.dispatchEvent(new W.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}))
  }
  function update(){
+   if(spirits!==input.value.trim())spirits=null;
    if(submit!==input.value)submit='';
    if(!complete){
      box.replaceChildren();
      if(input.value.trim()){
        addPlateIndex(box,input);
+       const names=document.createElement('button');
+       names.className='atGate';names.type='button';
+       names.textContent=ja?'神名と職掌':'神名与职司';
+       names.onclick=()=>{
+         spirits=input.value.trim();
+         names.setAttribute('aria-busy','true');
+         names.textContent=ja?'神名を読み込んでいます…':'正在载入神名…'
+       };
+       box.querySelector('.plateLink').after(names);
        const hint=document.createElement('p');
        hint.style.cssText='margin:16px 12px;opacity:.67';
        hint.textContent=box.dataset.progress;
@@ -1056,6 +1066,38 @@ function startQuery(v,fromClick){
  function handover(){
    sync();
    if(!target?.isConnected||!target.closest('dialog[open]'))return clear();
+   if(spirits!==null&&!composing){
+     const win=v.contentWindow,query=spirits,el=target,serial=cancel81;
+     const dialog=el.closest('dialog'),listener=new AbortController();
+     const done=()=>listener.abort();
+     const show=()=>{
+       done();
+       if(v!==portal||serial!==cancel81||!el.isConnected||el.value.trim()!==query||!dialog.open)return;
+       (win.document.querySelector('#quickX .atEnter')||el).focus({preventScroll:true});
+       win.openSpiritAT(query)
+     };
+     clear();
+     if(win.openSpiritAT)show();
+     else {
+       const opt={once:true,signal:listener.signal};
+       el.addEventListener('input',done,opt);
+       dialog.addEventListener('close',done,opt);
+       win.addEventListener('pagehide',done,opt);
+       win.addEventListener('spiritATready',show,opt);
+       const failed=()=>{
+         if(win.openSpiritAT||listener.signal.aborted)return;
+         done();
+         if(!el.isConnected||!dialog.open||serial!==cancel81)return;
+         const msg=win.document.createElement('p');
+         msg.setAttribute('role','status');
+         msg.textContent=ja?'神名索引を読み込めません。ページを再読み込みしてください。':'神名索引载入失败，请刷新页面重试。';
+         const link=dialog.querySelector('.plateLink');
+         if(link)link.after(msg);else dialog.append(msg)
+       };
+       if(win.document.readyState==='complete')failed();else win.addEventListener('load',failed,opt)
+     }
+     return
+   }
    if(submit&&submit===input.value&&!composing){
      submit='';submitToReader('Enter');clear();return
    }

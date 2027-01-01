@@ -1,0 +1,76 @@
+/* Codex · 2027-01-01 JST · scoped to the atlas reader */
+#spiritAT{--ink:#eaf2fc;--sub:#adc0d6;--lit:#a6dfff;--hair:#b0d7ff2e;--fog:#9fcaff0a;--base:#08111fe8;position:fixed;inset:0;margin:auto;box-sizing:border-box;isolation:isolate;overscroll-behavior:contain;width:min(1050px,94vw);height:min(780px,91dvh);padding:0;max-width:none;max-height:none;border:1px solid var(--hair);border-radius:22px;background:radial-gradient(ellipse at 14% -15%,#386e9c29,transparent 62%),var(--base);color:var(--ink);box-shadow:0 25px 75px #02071258;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);font:300 16px/1.65 system-ui,'Hiragino Sans','PingFang SC','Yu Gothic',sans-serif;letter-spacing:.025em;text-align:left;overflow:hidden;z-index:2147483646}
+#spiritAT::backdrop{background:#03091768;backdrop-filter:blur(3px)}
+html[data-draft55=line] #spiritAT{--ink:#192231;--sub:#4b5868;--lit:#20597a;--hair:#1c40502d;--fog:#114e7809;--base:#fbfcfeeb}
+#spiritAT[open]{display:flex;flex-direction:column;animation:riseAT .28s ease-out}
+#spiritAT *{box-sizing:border-box;min-width:0;letter-spacing:inherit}
+#spiritAT :is(h1,h2,h3,p,form,figure){margin:0;padding:0;color:inherit;text-align:left;font:inherit}
+#spiritAT :is(button,a,input){outline-offset:-2px;box-shadow:none;appearance:none;position:static;display:inline-flex;align-items:center;text-decoration:none;border:0;text-align:left;background:none;font:inherit;color:inherit;padding:0;border-radius:0;line-height:1.55;white-space:normal;overflow-wrap:anywhere;transform:none;opacity:1;min-height:43px;cursor:pointer;touch-action:manipulation}
+#spiritAT :is(button,a):hover{color:var(--lit);background:var(--fog)}
+#spiritAT :focus-visible{outline:1px solid var(--lit)}
+#spiritAT .atTop{display:flex;align-items:center;padding:8px 20px;gap:14px;border-bottom:1px solid var(--hair);flex:none}
+#spiritAT .atTop h1{font-size:16px;flex:1;letter-spacing:.13em}
+#spiritAT .atTop button{justify-content:center;min-width:44px;font-size:14px;color:var(--sub)}
+#spiritAT .atTop button:last-child{font:200 26px system-ui}
+#spiritAT .atBody{display:grid;grid-template-columns:minmax(240px,32%) 1fr;flex:1;min-height:0}
+#spiritAT .atLeft{border-right:1px solid var(--hair);display:flex;flex-direction:column;min-height:0}
+#spiritAT .atForm{margin:18px 18px 8px;display:flex;border:1px solid var(--hair);border-radius:32px;align-items:center;padding:0 14px;gap:10px;color:var(--sub)}
+#spiritAT .atForm input{color:var(--ink);cursor:text;width:100%;outline:0;line-height:1.25;font-size:16px}
+#spiritAT .atForm:focus-within{border-color:var(--sub)}
+#spiritAT .atForm input::placeholder{color:var(--sub)}
+#spiritAT .atList,#spiritAT .atPaper{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--hair) transparent}
+#spiritAT .atList{padding:5px 13px 22px}
+#spiritAT .atList button{padding:11px 14px;width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 12px;border-radius:12px}
+#spiritAT .atList button small{grid-column:1/-1}
+#spiritAT :is(small,.muted){font:300 13px/1.6 system-ui,'PingFang SC',sans-serif;color:var(--sub);overflow-wrap:anywhere}
+#spiritAT .atList [aria-current=true]{background:#759dc521;color:var(--lit)}
+#spiritAT .atList p{font-size:14px;padding:14px}
+#spiritAT .atPaper{padding:clamp(18px,3vw,42px);overflow-wrap:anywhere;line-break:strict}
+#spiritAT .atPaper>div{animation:riseAT .3s ease-out}
+#spiritAT .atPaper h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 18px;font-size:clamp(26px,4vw,40px);font-weight:250;letter-spacing:.05em;margin:.1em 0 .24em;line-height:1.28}
+#spiritAT .atPaper h2 span{font-size:16px;color:var(--lit)}
+#spiritAT .atPaper h3{font-size:14px;color:var(--sub);margin:20px 0 6px;letter-spacing:.07em}
+#spiritAT .atPaper .atLine{display:flex;flex-wrap:wrap;align-items:center;gap:3px 13px}
+#spiritAT .atPaper .atLine button{color:var(--lit);gap:9px;padding:3px}
+#spiritAT .atPaper summary{font-size:14px;color:var(--sub);cursor:pointer;margin-top:7px}
+#spiritAT .atPaper .atTray{display:flex;gap:9px;overflow-x:auto;scrollbar-width:thin;padding-bottom:5px;scroll-snap-type:x proximity}
+#spiritAT .atTray button{min-width:86px;max-width:145px;flex:none;scroll-snap-align:start;flex-direction:column;justify-content:center;align-items:flex-start;border-radius:11px;border:1px solid var(--hair);padding:7px 11px;gap:4px;font-size:14px}
+#spiritAT .atTray button[aria-pressed=true]{border-color:var(--lit);color:var(--lit);background:var(--fog)}
+#spiritAT .atTray img{width:48px;height:34px;object-fit:contain;background:#f5f5f5;border-radius:4px}
+#spiritAT figure.atSheet{display:flex;gap:12px;margin:12px 0}
+#spiritAT figure.atSheet div{flex:1}
+#spiritAT figure.atSheet img{background:#f8f8f8;object-fit:contain;width:100%;height:clamp(145px,24dvh,238px);border-radius:9px;display:block;padding:10px;filter:none}
+#spiritAT .atRef{font-size:16px;line-height:1.8;padding:8px 0}
+#spiritAT .atPaper .atLinks{display:flex;gap:4px 20px;align-items:center;flex-wrap:wrap}
+#spiritAT .atLinks a{font-size:14px;color:var(--lit)}
+#spiritAT .atLinks a:first-child{border:1px solid var(--hair);padding:6px 17px;border-radius:28px}
+#spiritAT .atSource{margin:20px 0 3px;padding-top:12px;border-top:1px solid var(--hair)}
+#spiritAT .atSource a{color:var(--lit);margin-left:8px}
+#spiritAT [hidden]{display:none!important}
+#spiritAT .atTop .atBack{display:none}
+#app .atReturn{font:300 14px/1.5 system-ui,sans-serif;margin:8px 0;padding:9px 16px;border-radius:30px;border:1px solid color-mix(in srgb,currentColor 27%,transparent);color:inherit;background:none;cursor:pointer}
+#navA #extra46 .atEnter{display:flex;align-items:center;min-height:42px}
+@keyframes riseAT{from{opacity:.48;translate:0 5px}to{opacity:1;translate:0 0}}
+@media(max-width:710px){
+ #spiritAT{width:100vw;height:100dvh;border:0;border-radius:0;padding:max(env(safe-area-inset-top),5px) 0 env(safe-area-inset-bottom)}
+ #spiritAT .atBody{grid-template-columns:100%;grid-template-rows:100%}
+ #spiritAT .atLeft{border:0}
+ #spiritAT .atPaper{padding:18px 20px 36px}
+ #spiritAT .atTop{padding:4px 10px;gap:9px}
+ #spiritAT .atTop h1{font-size:15px;letter-spacing:.04em}
+ #spiritAT[data-picked] .atLeft,#spiritAT:not([data-picked]) .atPaper{display:none}
+ #spiritAT[data-picked] .atTop .atBack{display:inline-flex}
+ #spiritAT figure.atSheet img{height:clamp(130px,21dvh,188px)}
+}
+@media(max-height:480px){#spiritAT{height:100dvh;width:100vw;border-radius:0}#spiritAT .atTop{padding-block:0}}
+@media(prefers-reduced-motion:reduce){#spiritAT[open],#spiritAT .atPaper>div{animation:none}}
+html.spiritActiveAT{overflow:hidden}
+#spiritAT .atBack,#spiritAT .atTop button{min-height:40px;min-width:40px}
+#quickX button.atSearch,#scatterRoute button.atSearch{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:44px;text-align:left;padding:8px 12px;color:inherit;background:transparent;font:inherit;font-size:14px;letter-spacing:.035em;border:0;border-bottom:1px solid currentColor;border-color:color-mix(in srgb,currentColor 12%,transparent)}
+#quickX button.atSearch:focus-visible,#scatterRoute button.atSearch:focus-visible{outline:1px solid currentColor;outline-offset:-2px}
+#spiritAT .atList>p{padding:16px}
+@media(max-width:710px){#spiritAT input{font-size:16px}#spiritAT .atTop h1{white-space:nowrap}}
+
+@media(min-width:711px){#spiritAT[data-history] .atTop .atBack{display:inline-flex}}
+#spiritAT .atTop h1{overflow-wrap:anywhere}
+#spiritAT .atPaper .muted{overflow-wrap:anywhere}
