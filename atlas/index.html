@@ -64,11 +64,30 @@ html body #earth55App #e55stage .e55lat {font-variant-numeric:tabular-nums!impor
  deep();addEventListener('hashchange',deep)
 })();
 </script>
+<link rel="preload" href="portal/door80.js?v=137-az-w138b" as="script" fetchpriority="high">
+<script>
+// A small, static name index. Do not send queries or delay the entry animation.
+(()=>{
+ const files=[['spirits-at-index.4149185369fe.js','script']];
+ let started=false;
+ window.hintNamesAV=(active=false)=>{
+   if(started){if(active)started.fetchPriority='high';return true}
+   const net=navigator.connection||{};
+   if(!active&&(!/^https?:$/.test(location.protocol)||document.hidden||navigator.onLine===false||
+     net.saveData||/2g/.test(net.effectiveType||'')||matchMedia('(prefers-reduced-data: reduce)').matches))return false;
+   const [href,as]=files[0];
+   started=Object.assign(document.createElement('link'),{rel:'preload',as,href,fetchPriority:active?'high':'auto'});
+   document.head.append(started);
+   return true
+ };
+ if(!window.redirectingAtlas&&!location.hash)window.hintNamesAV()
+})();
+</script>
 <script id="atlas-search-init">
 // Build the public text index off the animation thread. The same worker serves
 // the outer gate and its Database frame, even after the frame is recreated.
 (()=>{if(window.redirectingAtlas)return;
- const url=new URL('./scatter/lookup.js?v=leaf0101ay-r1',location.href).href;
+ const url=new URL('./scatter/lookup.js?v=leaf0101az-r1',location.href).href;
  try{
    const shared=parent.atlasSearch;
    if(shared?.url===url){window.atlasSearch=shared;return}
@@ -130,7 +149,7 @@ html body #earth55App #e55stage .e55lat {font-variant-numeric:tabular-nums!impor
  addEventListener('online',prime)
 })();
 </script>
-<link rel="preload" href="portal/door80.js?v=137-ay-w138b" as="script" fetchpriority="high">
+
 <script>
 // The two doors share only public catalogue terms, never a visitor's query.
 (()=>{
@@ -204,25 +223,7 @@ html body #earth55App #e55stage .e55lat {font-variant-numeric:tabular-nums!impor
 })();
 </script>
 
-<script>
-// A small, static name index. Do not send queries or delay the entry animation.
-(()=>{
- const files=[['spirits-at-index.b97437d04f7c.js','script'],['spirits-at.js?v=ay1','script'],['spirits-at.css?v=av1','style']];
- let started=false;
- window.hintNamesAV=(active=false)=>{
-   if(started)return true;
-   const net=navigator.connection||{};
-   if(!active&&(!/^https?:$/.test(location.protocol)||document.hidden||navigator.onLine===false||
-     net.saveData||/2g/.test(net.effectiveType||'')||matchMedia('(prefers-reduced-data: reduce)').matches))return false;
-   started=true;
-   for(const [href,as] of files)document.head.append(Object.assign(document.createElement('link'),{
-     rel:'preload',as,href,fetchPriority:active?'high':'low'
-   }));
-   return true
- };
- if(!location.hash)window.hintNamesAV()
-})();
-</script>
+
 <meta name="author" content="Codex">
 <link rel="icon" href="data:,"><title>符图志 · 许愿</title>
 
@@ -1017,7 +1018,695 @@ html[data-draft55=line] body:has(#entryMenuAV) #spiritAT[open]{--base:#fbfcfe}
 </header>
 
 </main>
-<script src="portal/door80.js?v=137-ay-w138b"></script>
+<style id="atCss">/* Codex · 2027-01-01 JST · scoped to the atlas reader */
+#spiritAT{--ink:#eaf2fc;--sub:#adc0d6;--lit:#a6dfff;--hair:#b0d7ff2e;--fog:#9fcaff0a;--base:#08111fe8;position:fixed;inset:0;margin:auto;box-sizing:border-box;isolation:isolate;overscroll-behavior:contain;width:min(1050px,94vw);height:min(780px,91dvh);padding:0;max-width:none;max-height:none;border:1px solid var(--hair);border-radius:22px;background:radial-gradient(ellipse at 14% -15%,#386e9c29,transparent 62%),var(--base);color:var(--ink);box-shadow:0 25px 75px #02071258;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);font:300 16px/1.65 system-ui,'Hiragino Sans','PingFang SC','Yu Gothic',sans-serif;letter-spacing:.025em;text-align:left;overflow:hidden;z-index:2147483646}
+#spiritAT::backdrop{background:#03091768;backdrop-filter:blur(3px)}
+html[data-draft55=line] #spiritAT{--ink:#192231;--sub:#4b5868;--lit:#20597a;--hair:#1c40502d;--fog:#114e7809;--base:#fbfcfeeb}
+#spiritAT[open]{display:flex;flex-direction:column;animation:riseAT .28s ease-out}
+#spiritAT *{box-sizing:border-box;min-width:0;letter-spacing:inherit}
+#spiritAT :is(h1,h2,h3,p,form,figure){margin:0;padding:0;color:inherit;text-align:left;font:inherit}
+#spiritAT :is(button,a,input){outline-offset:-2px;box-shadow:none;appearance:none;position:static;display:inline-flex;align-items:center;text-decoration:none;border:0;text-align:left;background:none;font:inherit;color:inherit;padding:0;border-radius:0;line-height:1.55;white-space:normal;overflow-wrap:anywhere;transform:none;opacity:1;min-height:43px;cursor:pointer;touch-action:manipulation}
+#spiritAT :is(button,a):hover{color:var(--lit);background:var(--fog)}
+#spiritAT :focus-visible{outline:1px solid var(--lit)}
+#spiritAT .atTop{display:flex;align-items:center;padding:8px 20px;gap:14px;border-bottom:1px solid var(--hair);flex:none}
+#spiritAT .atTop h1{font-size:16px;flex:1;letter-spacing:.13em}
+#spiritAT .atTop button{justify-content:center;min-width:44px;font-size:14px;color:var(--sub)}
+#spiritAT .atTop button:last-child{font:200 26px system-ui}
+#spiritAT .atBody{display:grid;grid-template-columns:minmax(240px,32%) 1fr;flex:1;min-height:0}
+#spiritAT .atLeft{border-right:1px solid var(--hair);display:flex;flex-direction:column;min-height:0}
+#spiritAT .atForm{margin:18px 18px 8px;display:flex;border:1px solid var(--hair);border-radius:32px;align-items:center;padding:0 14px;gap:10px;color:var(--sub)}
+#spiritAT .atForm input{color:var(--ink);cursor:text;width:100%;outline:0;line-height:1.25;font-size:16px}
+#spiritAT .atForm:focus-within{border-color:var(--sub)}
+#spiritAT .atForm input::placeholder{color:var(--sub)}
+#spiritAT .atList,#spiritAT .atPaper{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--hair) transparent}
+#spiritAT .atList{padding:5px 13px 22px}
+#spiritAT .atList button{padding:11px 14px;width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 12px;border-radius:12px}
+#spiritAT .atList button small{grid-column:1/-1}
+#spiritAT :is(small,.muted){font:300 13px/1.6 system-ui,'PingFang SC',sans-serif;color:var(--sub);overflow-wrap:anywhere}
+#spiritAT .atList [aria-current=true]{background:#759dc521;color:var(--lit)}
+#spiritAT .atList p{font-size:14px;padding:14px}
+#spiritAT .atPaper{padding:clamp(18px,3vw,42px);overflow-wrap:anywhere;line-break:strict}
+#spiritAT .atPaper>div{animation:riseAT .3s ease-out}
+#spiritAT .atPaper h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 18px;font-size:clamp(26px,4vw,40px);font-weight:250;letter-spacing:.05em;margin:.1em 0 .24em;line-height:1.28}
+#spiritAT .atPaper h2 span{font-size:16px;color:var(--lit)}
+#spiritAT .atPaper h3{font-size:14px;color:var(--sub);margin:20px 0 6px;letter-spacing:.07em}
+#spiritAT .atPaper .atLine{display:flex;flex-wrap:wrap;align-items:center;gap:3px 13px}
+#spiritAT .atPaper .atLine button{color:var(--lit);gap:9px;padding:3px}
+#spiritAT .atPaper summary{font-size:14px;color:var(--sub);cursor:pointer;margin-top:7px}
+#spiritAT .atPaper .atTray{display:flex;gap:9px;overflow-x:auto;scrollbar-width:thin;padding-bottom:5px;scroll-snap-type:x proximity}
+#spiritAT .atTray button{min-width:86px;max-width:145px;flex:none;scroll-snap-align:start;flex-direction:column;justify-content:center;align-items:flex-start;border-radius:11px;border:1px solid var(--hair);padding:7px 11px;gap:4px;font-size:14px}
+#spiritAT .atTray button[aria-pressed=true]{border-color:var(--lit);color:var(--lit);background:var(--fog)}
+#spiritAT .atTray img{width:48px;height:34px;object-fit:contain;background:#f5f5f5;border-radius:4px}
+#spiritAT figure.atSheet{display:flex;gap:12px;margin:12px 0}
+#spiritAT figure.atSheet div{flex:1}
+#spiritAT figure.atSheet img{background:#f8f8f8;object-fit:contain;width:100%;height:clamp(145px,24dvh,238px);border-radius:9px;display:block;padding:10px;filter:none}
+#spiritAT .atRef{font-size:16px;line-height:1.8;padding:8px 0}
+#spiritAT .atPaper .atLinks{display:flex;gap:4px 20px;align-items:center;flex-wrap:wrap}
+#spiritAT .atLinks a{font-size:14px;color:var(--lit)}
+#spiritAT .atLinks a:first-child{border:1px solid var(--hair);padding:6px 17px;border-radius:28px}
+#spiritAT .atSource{margin:20px 0 3px;padding-top:12px;border-top:1px solid var(--hair)}
+#spiritAT .atSource a{color:var(--lit);margin-left:8px}
+#spiritAT [hidden]{display:none!important}
+#spiritAT .atTop .atBack{display:none}
+#app .atReturn{font:300 14px/1.5 system-ui,sans-serif;margin:8px 0;padding:9px 16px;border-radius:30px;border:1px solid color-mix(in srgb,currentColor 27%,transparent);color:inherit;background:none;cursor:pointer}
+#navA #extra46 .atEnter{display:flex;align-items:center;min-height:42px}
+@keyframes riseAT{from{opacity:.48;translate:0 5px}to{opacity:1;translate:0 0}}
+@media(max-width:710px){
+ #spiritAT{width:100vw;height:100dvh;border:0;border-radius:0;padding:max(env(safe-area-inset-top),5px) 0 env(safe-area-inset-bottom)}
+ #spiritAT .atBody{grid-template-columns:100%;grid-template-rows:100%}
+ #spiritAT .atLeft{border:0}
+ #spiritAT .atPaper{padding:18px 20px 36px}
+ #spiritAT .atTop{padding:4px 10px;gap:9px}
+ #spiritAT .atTop h1{font-size:15px;letter-spacing:.04em}
+ #spiritAT[data-picked] .atLeft,#spiritAT:not([data-picked]) .atPaper{display:none}
+ #spiritAT[data-picked] .atTop .atBack{display:inline-flex}
+ #spiritAT figure.atSheet img{height:clamp(130px,21dvh,188px)}
+}
+@media(max-height:480px){#spiritAT{height:100dvh;width:100vw;border-radius:0}#spiritAT .atTop{padding-block:0}}
+@media(prefers-reduced-motion:reduce){#spiritAT[open],#spiritAT .atPaper>div{animation:none}}
+html.spiritActiveAT{overflow:hidden}
+#spiritAT .atBack,#spiritAT .atTop button{min-height:40px;min-width:40px}
+#quickX button.atSearch,#scatterRoute button.atSearch{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:44px;text-align:left;padding:8px 12px;color:inherit;background:transparent;font:inherit;font-size:14px;letter-spacing:.035em;border:0;border-bottom:1px solid currentColor;border-color:color-mix(in srgb,currentColor 12%,transparent)}
+#quickX button.atSearch:focus-visible,#scatterRoute button.atSearch:focus-visible{outline:1px solid currentColor;outline-offset:-2px}
+#spiritAT .atList>p{padding:16px}
+@media(max-width:710px){#spiritAT input{font-size:16px}#spiritAT .atTop h1{white-space:nowrap}}
+
+@media(min-width:711px){#spiritAT[data-history] .atTop .atBack{display:inline-flex}}
+#spiritAT .atTop h1{overflow-wrap:anywhere}
+#spiritAT .atPaper .muted{overflow-wrap:anywhere}
+
+#spiritAT .atBio{margin:0 0 1.1rem;padding:0 0 .7rem;border-bottom:1px solid var(--hair);overflow-wrap:anywhere}
+#spiritAT .atBio p{font-size:1rem;line-height:1.85;color:var(--ink);text-wrap:pretty}
+#spiritAT .atBio a{font-size:.82rem;line-height:1.6;color:var(--lit);white-space:normal;overflow-wrap:anywhere;min-height:44px;max-width:100%;padding:5px 0}
+#spiritAT .atSource,#spiritAT .atPaper h2,#spiritAT .atLine button{overflow-wrap:anywhere;white-space:normal;max-width:100%}
+#spiritAT .atPaper :is(p,h2){line-break:strict}
+
+/* Codex AV 2027-01-01 • scoped typography and controls */
+#spiritAT .atTop{gap:8px;min-height:62px;padding:8px 18px;align-items:center;background:linear-gradient(180deg,var(--fog),transparent)}
+#spiritAT .atTop #atTitle{display:flex;align-items:center;line-height:1.35;font-size:15px;font-weight:350;letter-spacing:.06em;white-space:nowrap;margin:0 auto 0 0;min-width:max-content;flex:1}
+#spiritAT .atTop button[data-cmd]{position:static;inset:auto;transform:none;margin:0;white-space:nowrap;min-width:44px;width:44px;height:44px;padding:0;align-items:center;justify-content:center;border:0;border-radius:50%;color:var(--ink);font:350 14px/1.25 system-ui,sans-serif;letter-spacing:.02em;transition:background .2s,color .2s}
+#spiritAT .atTop button[data-cmd=lang]{width:auto;min-width:68px;border-radius:24px;padding-inline:4px}
+#spiritAT .atTop button[data-cmd=lang] span{display:flex;align-items:center;gap:7px;border:1px solid var(--hair);background:var(--fog);color:var(--ink);font:350 13px/1.3 system-ui,sans-serif;white-space:nowrap;letter-spacing:.02em;padding:0 13px;height:33px;border-radius:99px}
+#spiritAT .atTop button svg{display:block;flex:none;color:inherit}
+#spiritAT .atTop button:hover{background:var(--fog);color:var(--lit)}
+#spiritAT .atForm input{height:44px;padding:0}
+#spiritAT .atList button{min-height:48px;transition:background .25s}
+#spiritAT .atList button span{line-height:1.5;overflow-wrap:anywhere;font-size:16px}
+#spiritAT .atPaper{padding-block:28px 44px;scroll-padding:14px;overflow-anchor:none}
+#spiritAT .atPaper>div{max-width:38em;margin:auto;letter-spacing:.018em}
+#spiritAT .atPaper h2{font:300 clamp(28px,3.1vw,38px)/1.35 system-ui,'Hiragino Sans','PingFang SC',sans-serif;letter-spacing:.055em;gap:2px 14px;outline:0;margin:0 0 14px}
+#spiritAT .atPaper h2 span{font-size:14px;color:var(--sub);letter-spacing:.06em}
+#spiritAT .atPaper :is(.atBio,.atScene,.atChapters,.atLit) p{font-size:16px;line-height:1.95;font-weight:350;color:var(--ink);margin:0;letter-spacing:.025em;text-wrap:pretty}
+#spiritAT .atPaper .atBio{display:block;padding:0;border:0;background:none;margin:0}
+#spiritAT .atPaper .atBio p.muted,#spiritAT .atPaper .atScene p,#spiritAT .atChapters p,#spiritAT .atLit p{font-size:15px;line-height:1.87}
+#spiritAT .atPaper .atBio p.muted{color:var(--sub);margin-top:10px}
+#spiritAT .atPaper h3{margin:26px 0 10px;font-size:14px;font-weight:400;color:var(--lit);letter-spacing:.06em}
+#spiritAT .atPaper h4{margin:0;color:var(--ink);font:400 17px/1.65 system-ui,sans-serif;letter-spacing:.025em}
+#spiritAT .atPrint{margin:22px 0;padding-block:0 6px;border-block:1px solid var(--hair)}
+#spiritAT .atPrint h3{margin:14px 0 6px}
+#spiritAT .atTray{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(232px,100%),1fr));gap:5px;overflow:visible;scroll-snap-type:none}
+#spiritAT .atTray button[data-spot]{width:100%;max-width:none;padding:10px 12px;background:transparent;border:1px solid transparent;gap:4px;border-radius:12px;align-items:start;line-height:1.5;font-size:14px;color:var(--sub)}
+#spiritAT .atTray button[data-spot][aria-pressed=true]{border-color:var(--hair);color:var(--lit);background:var(--fog)}
+#spiritAT .atTray .atQuote{font-size:14px;line-height:1.6;white-space:normal}
+#spiritAT .atPaper mark{color:var(--lit);background:color-mix(in srgb,var(--lit) 11%,transparent);border-radius:.2em;padding:.05em .15em;font-weight:500}
+#spiritAT .atPaper blockquote{margin:9px 0;padding:9px 0;color:var(--ink);background:transparent;font:400 19px/1.8 'Songti SC','Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.065em}
+#spiritAT .atPaper .atRef{padding:6px 0;line-height:1.5}
+#spiritAT .atInscription{margin-top:10px}
+#spiritAT figure.atSheet{display:grid;grid-template-columns:1.5fr 1fr;align-items:start;gap:10px}
+#spiritAT figure.atSheet>div:only-child{grid-column:1/-1}
+#spiritAT figure.atSheet img{height:clamp(185px,31dvh,323px);background:#faf9f7;object-fit:contain;display:block;padding:8px;border-radius:5px;width:100%}
+#spiritAT .atSheet small{display:block;margin-top:5px}
+#spiritAT .atPaper summary{color:var(--lit);padding:11px 0;min-height:44px;margin:0;line-height:1.55}
+#spiritAT .atPaper .atFull ol{margin:0;padding:0;list-style:none}
+#spiritAT .atFull li{display:grid;grid-template-columns:38px 1fr;gap:6px;padding:10px;font-size:15px;line-height:1.75;letter-spacing:.04em}
+#spiritAT .atFull li small{font-variant-numeric:tabular-nums}
+#spiritAT .atFull li.atMention{color:var(--lit)}
+#spiritAT .atFull li[aria-current]{border-radius:9px;background:color-mix(in srgb,var(--lit) 9%,transparent)}
+#spiritAT .atPaper .atLinks{gap:0 18px;padding:2px 0 12px}
+#spiritAT .atPaper .atLinks a,#spiritAT a.atOut{font-size:13px;line-height:1.55;gap:5px;min-height:44px;color:var(--sub);letter-spacing:.02em}
+#spiritAT .atPaper .atLinks a:first-child{font-size:14px;color:var(--lit);padding:5px 14px}
+#spiritAT .atPaper .atOut svg{flex:none}
+#spiritAT .atChapters article{margin:0 0 14px}
+#spiritAT .atChapters blockquote{font-size:17px;margin:4px 0 6px;padding:0}
+#spiritAT .atPaper .atLine{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:6px}
+#spiritAT .atPaper .atLine button{align-items:flex-start;text-align:left;flex-direction:column;border:0;background:var(--fog);border-radius:11px;padding:11px 13px;gap:4px;line-height:1.5;min-height:44px}
+#spiritAT .atPaper .atLine button:hover,#spiritAT .atTray button[data-spot]:hover{background:color-mix(in srgb,var(--lit) 11%,transparent)}
+#spiritAT .atPaper .atLine button span{font-size:16px;color:var(--lit)}
+#spiritAT .atPaper .atLine small{line-height:1.6;letter-spacing:.01em}
+#spiritAT .atLit{border-top:1px solid var(--hair);margin:22px 0}
+#spiritAT .atTop .atBack{display:none}
+#spiritAT[data-history] .atTop .atBack{display:inline-flex}
+@media(max-width:710px){
+ #spiritAT .atTop{min-height:53px;padding:4px 9px 4px 17px;gap:4px}
+ #spiritAT[data-picked] .atTop{padding-left:5px}
+ #spiritAT[data-picked] .atTop .atBack{display:inline-flex}
+ #spiritAT .atPaper{padding:23px clamp(17px,5vw,23px) max(env(safe-area-inset-bottom),36px)}
+ #spiritAT .atTop #atTitle{letter-spacing:.02em;font-size:14px}
+ #spiritAT .atTop button[data-cmd=lang] span{font-size:13px;padding-inline:11px;gap:6px}
+ #spiritAT .atPaper h2{font-size:28px;gap:5px 13px}
+ #spiritAT figure.atSheet img{height:clamp(158px,26dvh,247px)}
+}
+@media(max-height:490px){#spiritAT .atTop{min-height:46px;padding-block:1px}#spiritAT .atPaper{padding-block:15px 38px}}
+@media(prefers-reduced-motion:reduce){#spiritAT .atPaper>div,#spiritAT[open]{animation:none}}
+/* Keep the title fixed when a back step becomes available. */
+#spiritAT .atTop .atBack{display:inline-flex;visibility:hidden}
+#spiritAT[data-history] .atTop .atBack{visibility:visible}
+#spiritAT::backdrop{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#spiritAT .atPaper[aria-busy=true] p{font-size:15px;color:var(--sub)}
+@media(max-width:710px){
+ #spiritAT .atTop{padding-left:5px}
+ #spiritAT[data-picked] .atTop .atBack{visibility:visible}
+ /* WebKit may composite a full-screen dialog without its backdrop filter. */
+ html[data-page98=scatter] #spiritAT,html:has(#quickX[open],#entryLookup) #spiritAT{--base:#08111fff}
+ html[data-draft55=line]:is([data-page98=scatter],:has(#quickX[open],#entryLookup)) #spiritAT{--base:#fbfcfe}
+}
+
+@keyframes returnAT{from{opacity:.48}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){#spiritAT .atPaper[data-restoring]>div{animation-name:returnAT}}
+</style>
+<script data-home-az>
+/* Codex · 2027-01-01 JST. Public extension. Only title, fragment and textual evidence IDs. */
+(()=>{'use strict';
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cv=new Map(('阎閻 强強 传傳 从從 将將 罡罡 庄莊 骆駱 凶兇 闿闓 岳嶽 寻尋 禄祿 炎炎 华華 岁歲 兽獸 关關 韩韓 应應 闻聞 颜顔 持持 钟鐘 剑劍 许許 师師 赵趙 邓鄧 双雙 齐齊 祯禎 胜勝 惊驚 诛誅 择擇 备備 乱亂 辉輝 谨謹 请請 蒋蔣 术術 队隊 缚縛 许許 张張 远遠 帅帥 电電 马馬 飞飛 黄黃 达達 冲衝 赵趙 鬱鬱 郁鬱 宁寧 诸諸 号號 总總 灵靈 师師 东東 岳嶽 显顯 监監 鸟鳥 应應 将將 风風 势勢 阳陽 阴陰 体體 气氣 天天 华華 刘劉 孙孫 验驗 杨楊 陈陳 关關 炉爐 将將 广廣 使使 录錄 龙龍 临臨 韩韓 蛮蠻 杀殺 坛壇 郑鄭 斩斬 枢樞 结結 纲綱 绝絕 疗療 召召 云雲 隐隱 陈陳 开開 门門 真眞 彦彥 掌掌 诏詔 书書 众衆 罚罰 带帶 统統 并並 鍾鐘 军軍 黒黑 温溫 衔銜 医醫 谢謝 齐齊 声聲 将將 兽獸 骑騎 圣聖 义義 韦韋 获獲 仪儀 宝寶 钧鈞 辅輔 辨辨 斋齋 斎齋 図圖 图圖 剣劍 霊靈 黄黃 属屬 国國 笔筆 鬼鬼 简簡 经經 执執 归歸 御御 护護 资資 鎮鎮 镇鎮 道道').split(' ').map(x=>[x[0],x[1]]));
+const norm=s=>[...String(s||'').normalize('NFKC').replaceAll('宋干','宋幹').replace(/[沖冲]/g,'衝').replace(/[\s·／、，。〈〉《》]/g,'')].map(x=>cv.get(x)||x).join('').toLowerCase();
+// Prefer an explicit plate, then a unique title or the most specific inscription.
+function matchedRef(p,F,terms){
+ if(!p||!terms.length||p.k.length<2)return '';
+ const refs=p.k.map(k=>{const m=F[k];return {k,title:norm(m.h),lines:[m.q,m.line,m.la].map(norm)}});
+ const specific=terms.filter(s=>s.length>1);
+ const titles=refs.filter(r=>specific.some(s=>r.title.includes(s)));
+ const pool=titles.length?titles:refs;
+ const full=pool.find(r=>r.lines.includes(terms.join('')));
+ if(full)return full.k;
+ const weight=r=>specific.reduce((sum,s)=>sum+(r.lines.some(w=>w.includes(s))?s.length:0),0);
+ return pool.sort((a,b)=>weight(b)-weight(a))[0]?.k||''
+}
+function prepare({people:P,refs:F,links:L}){
+ const inv=new Map(),words=new Map();
+ for(const [z,p] of Object.entries(P)){
+   for(const id of p.k){if(!inv.has(id))inv.set(id,new Set());inv.get(id).add(z)}
+   words.set(z,[norm(p.n),norm([p.r,p.a,p.r+p.n,p.n+p.r,z.startsWith('month-')?'月將姓名':''].join('|')),norm([...p.w,...(p.f||[]),...p.k.map(k=>F[k].h)].join('|'))]);
+ }
+ const preferred=['east-1','east-2','thunder-3','thunder-4','au-tp','au-tp-1','white-snake','zhuyan','group-9ab84b00205a0','at-c2220150cf530','at-3546f2e27997a','shen-31','xt-2'];
+ const all=[...new Set([...preferred.filter(k=>P[k]),...Object.keys(P)])];
+ function query(value,at=''){
+  const parts=value.trim().split(/\s+/).map(norm).filter(Boolean),pool=at?[...(inv.get(at)||[])]:all.slice();
+  // The last three monthly generals have different orders in the two sources.
+  if(at||parts.length){
+   const ids=pool.filter(z=>z.startsWith('month-'));
+   const key=at||matchedRef(P[ids[0]],F,parts);
+   if(key&&ids.length===12&&ids.every(z=>P[z].k.includes(key))){
+     const line=norm(F[key].q),rank=z=>line.indexOf(norm(P[z].n));
+     if(ids.every(z=>rank(z)>=0)){
+       ids.sort((a,b)=>rank(a)-rank(b));
+       let i=0;for(let j=0;j<pool.length;j++)if(pool[j].startsWith('month-'))pool[j]=ids[i++]
+     }
+   }
+  }
+  if(!parts.length)return pool;
+  const hits=[];
+  for(const z of pool){const q=words.get(z);let score=0;for(const s of parts){const pos=q.findIndex(w=>w.includes(s));if(pos<0){score=Infinity;break}score+=s===q[0]?0:pos+1}
+   if(score<Infinity)hits.push([z,score])}
+  return hits.sort((a,b)=>a[1]-b[1]).map(x=>x[0])
+ }
+ function target(k,lang,theme){const [plate,part]=k.split('@');return 'scatter/index.html?via=spirits&v=leaf0101az-r1&lang='+lang+'&sky='+(theme==='line'?'line':'night')+'#plate='+plate+(part?'&part='+part:'')}
+ return {P,F,L,query,target}
+}
+if(typeof document==='undefined'){module.exports={prepare,norm};return}
+const script=document.currentScript,asset=new URL('.',script.src||document.baseURI),root=document.documentElement,
+ stand=script.hasAttribute('data-at-demo'),isPlate=script.hasAttribute('data-at-plate'),phone=matchMedia('(max-width:710px)'),
+ el=(t,a)=>Object.assign(document.createElement(t),a),url=f=>new URL(f,asset).href,
+ getLang=()=>String(root.dataset.lang9||root.lang||new URLSearchParams(location.search).get('lang')||'').startsWith('ja')?1:0;
+let db,flight,box,lang=0,opener,trail=[],focusId='',pos='',filter='',limit=40,query='',scroll=0;
+const t=(a,b)=>lang?b:a,one=s=>box.querySelector(s),ja={'异卷对读':'別巻との対照','次序推定':'順序による推定','图校':'図版照合','原典':'原典本文','摘录':'抄録','待考':'未詳','将班与附文':'将班と注','原注':'原注','将班':'将班','称谓':'呼称','同职对读':'職名の照合','异题参照':'異なる題の対照','题名与说明':'題と解説','题名':'題','关系所见':'文中の関係','奏状':'奏状','召咒':'召呪','官署':'官署','疑读':'暫定の読み'};
+// Shared by the homepage and its same-origin reader. Only data and search
+// tables are shared. Each view keeps its own input, language and back stack.
+const indexURL=url('spirits-at-index.4149185369fe.js');
+let mini,turn=0;
+// Keep the queue beside the shared table so the home and reader cannot start
+// competing batches. Only the current query may nominate another download.
+function createHintsAZ(load){
+ let seq=0,delay,follow,loading=0;
+ function safe(){
+   const n=navigator.connection||{};
+   return !document.hidden&&navigator.onLine!==false&&!n.saveData&&
+     !/2g/.test(n.effectiveType||'')&&!matchMedia('(prefers-reduced-data: reduce)').matches&&/^https?:$/.test(location.protocol)
+ }
+ function reset(){seq++;clearTimeout(delay);clearTimeout(follow)}
+ function query(text,filter='',immediate=false){
+   reset();
+   const value=text?.trim()||'',key=seq;
+   if(!safe()||(!filter&&[...value].length<2))return;
+   const run=async()=>{
+     if(key!==seq||!safe())return;
+     try{
+       const {core,db:table}=await load('auto');
+       if(key!==seq||!safe())return;
+       const ids=table.query(value,filter);
+       if(!ids.length)return;
+       const seen=new Set(),todo=[];
+       // Bound fan-out by distinct files, not by the number of matches.
+       for(const id of ids.slice(0,6)){
+         const file=core.fileFor(id);
+         if(!file||seen.has(file))continue;
+         seen.add(file);todo.push(id);
+         if(todo.length===3)break
+       }
+       const n=navigator.connection||{};
+       if(/3g/.test(n.effectiveType||'')||n.type==='cellular'||navigator.deviceMemory<=2)todo.length=Math.min(1,todo.length);
+       const next=()=>{
+         if(key!==seq||!safe()||!todo.length)return;
+         if(loading>=2){follow=setTimeout(next,125);return}
+         const first=todo[0]===ids[0],id=todo.shift();
+         if(!core.ready(id)){
+           loading++;
+           core.ensure(id,first?'high':'low',true).catch(()=>{}).finally(()=>loading--)
+         }
+         if(todo.length)follow=setTimeout(next,first?260:450)
+       };
+       next()
+     }catch{} // A failed hint must not poison a later deliberate open.
+   };
+   if(immediate||[...value].length>=4)run();else delay=setTimeout(run,85)
+ }
+ function intent(id){
+   if(!safe()||!id)return;
+   load().then(({core})=>core.ensure(id,'high',true)).catch(()=>{})
+ }
+ return {query,reset,intent}
+}
+function sourceAV(){
+ try{
+   const parentBook=parent!==window&&parent.atSourceAV;
+   if(parentBook&&parentBook.href===indexURL)return parentBook
+ }catch{}
+ if(window.atSourceAV?.href===indexURL)return window.atSourceAV;
+ let pending,activeIndex;
+ function load(priority='high'){
+   if(priority==='high'&&activeIndex)activeIndex.fetchPriority='high';
+   if(!pending){
+     const request=new Promise((resolve,reject)=>{
+       const tag=el('script',{src:indexURL,async:true,fetchPriority:priority});
+       activeIndex=tag;
+       const finish=()=>{
+         activeIndex=null;clearTimeout(timer);tag.onload=tag.onerror=null;tag.remove();
+         const core=window.SpiritMiniAT;
+         if(core?.version!=='b68bd350c95e50b2'){reject(Error('Missing index'));return}
+         try{resolve({core,db:prepare(core)})}catch(error){reject(error)}
+       };
+       const timer=setTimeout(finish,18000);
+       tag.onload=tag.onerror=finish;
+       document.head.append(tag)
+     });
+     pending=request.catch(error=>{pending=null;throw error})
+   }
+   return pending
+ }
+ return window.atSourceAV={href:indexURL,load,hints:createHintsAZ(load)}
+}
+function data(priority){
+ if(db)return Promise.resolve(db);
+ if(!flight)flight=sourceAV().load(priority).then(result=>{
+    mini=result.core;db=result.db;return db
+ }).catch(error=>{flight=null;throw error});
+ return flight
+}
+function warmNames(){
+ const net=navigator.connection||{};
+ if(document.hidden||net.saveData||navigator.onLine===false||/2g/.test(net.effectiveType||'')||
+    matchMedia('(prefers-reduced-data: reduce)').matches||!/^https?:$/.test(location.protocol))return;
+ data('low').catch(()=>{})
+}
+function atAnchor(){
+ const paper=one('.atPaper');if(!paper||!focusId)return null;
+ const y=paper.getBoundingClientRect().top;
+ const list=[...paper.querySelectorAll('h2,.atBio,.atScene,.atPrint>h3,[data-spot],.atRef,figure,.atFull>summary,.atFull li,.atLinks,article,.atLine,.atLit')];
+ const i=list.findIndex(a=>a.getBoundingClientRect().bottom>y+2&&a.getBoundingClientRect().height>0);
+ return i<0?null:[i,list[i].getBoundingClientRect().top-y]
+}
+const snap=()=>({focusId,pos,filter,query,lang,limit,scroll:one('.atList')?.scrollTop||0,y:one('.atPaper')?.scrollTop||0,left:one('.atTray')?.scrollLeft||0,picked:box.hasAttribute('data-picked'),expanded:Array.from(box.querySelectorAll('details[open]'),d=>d.dataset.avKey),anchor:atAnchor()});
+function resume(s){
+ ({focusId,pos,filter,query,lang,limit,scroll}=s);build(s.picked,s);
+}
+// Explicit cross-references win. Otherwise open the inscription that matched the search.
+function pickRef(p,key){
+ if(key&&p.k.includes(key))return key;
+ const terms=query.trim().split(/\s+/).map(norm).filter(Boolean);
+ return matchedRef(p,db.F,terms)||p.k[0]||''
+}
+function activate(z,k,record=true){
+ if(!db.P[z])return;
+ if(record){trail.push(snap());if(trail.length>30)trail.shift()}
+ box.toggleAttribute('data-history',!!trail.length);focusId=z;pos=pickRef(db.P[z],k);box.setAttribute('data-picked','');
+ box.querySelectorAll('[data-row]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.row===z)));
+ detail(null,true);one('.atPaper').scrollTop=0;one('h2')?.focus({preventScroll:true})
+}
+function back(){if(trail.length){resume(trail.pop());(box.hasAttribute('data-picked')?one('h2'):one('[aria-current=true]')||one('input'))?.focus({preventScroll:true})}
+ else if(phone.matches&&box.hasAttribute('data-picked')&&one('input')){box.removeAttribute('data-picked');one('.atList').scrollTop=scroll;one('input').focus({preventScroll:true})}else finish()}
+function finish(){sourceAV().hints?.reset();if(box.open)box.close();root.classList.remove('spiritActiveAT');opener?.focus?.({preventScroll:true});if(stand)document.getElementById('enterAT')?.focus()}
+function caption(p){const v=p.v;return (lang?ja[v]||v:v)}
+function items(){
+ const a=one('.atList'),pool=db.query(query,filter);
+ a.innerHTML=(filter?'<button data-cmd="clear">'+t('检索全部神名','すべての神名を検索')+'</button>':'')+pool.slice(0,limit).map(z=>{
+ const p=db.P[z],source=db.F[pickRef(p,filter)];return '<button data-row="'+z+'" aria-current="'+(z===focusId)+'"><span>'+h(p.n)+'</span><small>'+h([atRole(p),source?.h||p.w[lang],source&&source.v+t('册 ','冊 ')+source.p+t('页','頁')].filter(Boolean).join(' · '))+'</small></button>'
+ }).join('')+(pool.length>limit?'<button data-cmd="more">'+t('继续浏览','続きを表示')+'</button>':'')+(pool.length?'':'<p>'+t('未找到相符的称谓。','該当する呼称がありません。')+'</p>');
+ return pool
+}
+function build(pick=false,snapshot=null,defer=false){
+ box.lang=t('zh','ja');box.toggleAttribute('data-picked',pick);box.toggleAttribute('data-history',!!trail.length);
+ box.innerHTML='<div class="atTop"><button class="atBack" data-cmd="back" aria-label="'+t('返回','戻る')+'"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M14 5 7 12l7 7"/></svg></button><h1 id="atTitle">'+t('神名与职司','神名と職掌')+'</h1><button type="button" data-cmd="lang" aria-label="'+t('切换到日语','中国語に切り替える')+'"><span lang="'+t('ja','zh')+'"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>'+t('日本語','中文')+'</span></button><button data-cmd="close" aria-label="'+t('关闭','閉じる')+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5"/></svg></button></div><div class="atBody"><div class="atLeft"><form class="atForm" role="search"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12L18 18"/></svg><input type="search" autocomplete="off" enterkeyhint="search" aria-label="'+t('神名、职司或符名','神名・職掌・符名')+'" placeholder="'+t('神名、职司或符名','神名・職掌・符名')+'"></form><div class="atList"></div></div><div class="atPaper"></div></div>';
+ const input=one('input');input.value=query;
+ const choose=()=>{if(!db){waitingForPick=true;return}const hits=db.query(query,filter);if(hits.length)activate(hits[0],filter)};
+ input.oninput=e=>{
+   if(e.isComposing)return;
+   query=input.value;limit=40;focusId=pos='';scroll=0;trail=[];waitingForPick=false;
+   box.removeAttribute('data-history');
+   if(db)refresh(null,true);else sourceAV().hints?.query(query,filter)
+ };
+ input.oncompositionstart=()=>sourceAV().hints?.reset();input.oncompositionend=()=>input.oninput({});one('form').onsubmit=e=>{e.preventDefault();choose()};
+ if(!defer&&db)refresh(snapshot);
+ else{
+   one('.atList').setAttribute('aria-busy','true');
+   one('.atList').innerHTML='<p role="status">'+t('正在载入索引…','索引を読み込んでいます…')+'</p>'
+ }
+}
+let waitingForPick=false;
+function refresh(snapshot=null,typing=false){
+ one('.atList').removeAttribute('aria-busy');
+ const hits=items();
+ if(!box.hasAttribute('data-picked'))sourceAV().hints?.query(query,filter,!typing);
+ if(!focusId)focusId=hits[0]||'';
+ if(focusId)one('[data-row="'+focusId+'"]')?.setAttribute('aria-current','true');
+ one('.atList').scrollTop=scroll;
+ one('.atPaper').scrollTop=0;
+ detail(snapshot,!!(box.hasAttribute('data-picked')&&phone.matches))
+}
+function relation(from,to,word,wordJa){
+ const lower=from===focusId;
+ const roles={
+ '部领三十六将':['所领 · 三十六将','主帅','配下の三十六将','主帥'],
+ '北帝下将':['本法所领','本法所隶','本法の配下','本法の上位神'],
+ '受制于宗元帝':['受命者','奉其命','命を受ける','命を下す'],
+ '本条发敕':['受命者','发令者','命を受ける','命を下す'],
+ '主帅与副帅':['副帅','主帅','副帥','主帥'],
+ '使者传敕，玄坛奉命':['奉命者','发敕者','命を受ける','勅命を下す'],
+ '本法的主法与主帅':['主帅','主法','主帥','主法'],
+ '副将栏所列':['副将','主帅','副将','主将'],
+ '同方亚将':['亚将','同方使者','亜将','同方位の使者'],
+ '部领其兵马':['领此将兵马','统兵使者','この将の兵を率いる','兵を率いる使者'],
+ '正副并列':['副元帅','元帅','副元帥','元帥'],
+ '门下二将':['门下将领','所隶','門下の将','仕える元帥'],
+ '拟请委遣':['奏请遣此神','受请委遣的官署','派遣を請う神','派遣を請われる官署'],
+ '胃神領衆聖':['所领','统领','率いる対象','率いる神']
+ };
+ if(roles[word])return roles[word][(lang?2:0)+(lower?0:1)];
+
+ return t(word,wordJa)
+}
+// Codex · AV · 2027-01-01 JST. A visual or textual witness stays inside the entry.
+const picturesFor=k=>[];
+function outRef(label,link){
+ if(!/^https:\/\//.test(link))return '';
+ return '<a class="atOut" rel="noopener noreferrer" target="_blank" href="'+h(link)+'">'+h(label)+' <svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor"><path d="M3 11 11 3M4 3h7v7"/></svg></a>'
+}
+function mention(p,txt){
+ const chars=Array.from(txt||'');let name=norm(p.n);
+ if(!name||!txt)return h(txt);
+ const indices=[];let val='';
+ chars.forEach((c,n)=>{const a=norm(c);if(a&&c!=='／'){val+=a;for(const ch of a)indices.push(n)}});
+ const i=val.indexOf(name);
+ if(i<0)return h(txt);
+ const begin=indices[i],end=indices[i+[...name].length-1]+1;
+ return h(chars.slice(0,begin).join(''))+'<mark>'+h(chars.slice(begin,end).join(''))+'</mark>'+h(chars.slice(end).join(''))
+}
+function atRole(p){
+ const r=p.r||'';
+ return (!r||p.n===r||p.n.endsWith(r)||/符$|^将班$|^跨列$|^題名$|^勑召$|^原注$|^分图/.test(r))?'':r
+}
+function placeLabel(p,k){
+ const m=db.F[k]; return m?'《'+m.b+'》'+m.j+' · '+m.v+t('册 ','冊 ')+m.p+t('页','頁'):''
+}
+function atChoice(p,k){
+ const m=db.F[k],n=k.split('@')[1],brief=m.line||m.q||m.la||m.h;
+ return '<button data-spot="'+k+'" aria-pressed="'+(k===pos)+'"><span>'+h(m.h)+'</span><small>'+h(m.j)+(n?' · '+t('分图 ','分図 ')+n:' · '+t('整道符','符の全体'))+'</small>'+(n?'<span class="atQuote">'+mention(p,brief)+'</span>':'')+'</button>'
+}
+function atSourceList(p){
+ const seen=new Set(),out=[];
+ function add(label,link,note){
+  const id=link+' '+(note||'');if(!link||seen.has(id))return;seen.add(id);
+  const a=outRef(label,link);if(a)out.push('<div>'+(note?'<p>'+h(note)+'</p>':'')+a+'</div>')
+ }
+ if(p.bio)add(p.bio[2],p.bio[3]);
+ add(p.s,p.u);for(const s of p.studies||[])add(s[0],s[1],s[2+lang]);
+ return out.length?'<details class="atLit" data-av-key="sources"><summary>'+t('原典与研究','原典と研究')+'</summary>'+out.join('')+'</details>':''
+}
+// Network completion must never replace the search field or draw an older pick.
+function detail(snapshot=null,focus=false){
+ const ticket=++turn,view=one('.atPaper'),id=focusId,stamp=opening;
+ view.removeAttribute('aria-busy');
+ if(!db||!box.open)return;
+ if(phone.matches&&!box.hasAttribute('data-picked')){view.replaceChildren();return}
+ const current=()=>ticket===turn&&stamp===opening&&box.open&&view===one('.atPaper')&&id===focusId;
+ const render=()=>{
+   if(!current())return;
+   view.removeAttribute('aria-busy');
+   view.toggleAttribute("data-restoring",!!snapshot);
+   paintDetail();
+   if(snapshot){
+     const s=snapshot;
+      const paper=one('.atPaper'),tray=one('.atTray');if(tray)tray.scrollLeft=s.left||0;
+ for(const a of box.querySelectorAll('details[data-av-key]'))a.open=(s.expanded||[]).includes(a.dataset.avKey);
+ paper.scrollTop=s.y||0;
+ if(s.anchor&&s.y>0){const a=paper.querySelectorAll('h2,.atBio,.atScene,.atPrint>h3,[data-spot],.atRef,figure,.atFull>summary,.atFull li,.atLinks,article,.atLine,.atLit')[s.anchor[0]];
+ if(a&&a.getBoundingClientRect().height>0)paper.scrollTop+=a.getBoundingClientRect().top-paper.getBoundingClientRect().top-s.anchor[1]}
+
+
+   }
+   if(focus&&document.activeElement!==one('input'))one('h2')?.focus({preventScroll:true})
+ };
+ if(!id||mini.ready(id)){render();return}
+ if(!db.P[id].k.includes(pos))pos=pickRef(db.P[id],filter);
+ view.setAttribute('aria-busy','true');
+ const name=el('p',{className:'muted',role:'status',textContent:db.P[id].n+' · '+t('正在载入资料…','資料を読み込んでいます…')});
+ view.replaceChildren(name);
+ const fetchDetail=()=>{
+   if(!current())return;
+   mini.ensure(id,'high',!(focus||snapshot||box.hasAttribute('data-picked'))).then(render,()=>{
+     if(!current())return;
+     view.removeAttribute('aria-busy');
+     name.textContent=t('资料没能载入。','資料を読み込めませんでした。');
+     const retry=el('button',{type:'button',textContent:t('重试','再試行')});
+     retry.onclick=()=>detail(snapshot,true);view.append(retry)
+   })
+ };
+ // Keep a deliberate pick immediate. Let the search hints coalesce previews.
+ if(focus||snapshot||box.hasAttribute('data-picked'))fetchDetail();else setTimeout(fetchDetail,125)
+}
+function syncWidth(){
+ if(!db||!box?.open||box.hasAttribute('data-picked'))return;
+ detail()
+}
+if(phone.addEventListener)phone.addEventListener('change',syncWidth);else phone.addListener(syncWidth);
+function paintDetail(){
+ const {P,F,L}=db,p=P[focusId],main=one('.atPaper');
+ if(!p){main.innerHTML='<p class=muted>'+t('没有找到对应条目。试试神名、职司或符名。','該当項目がありません。神名・職掌・符名で検索できます。')+'</p>';return}
+ if(!p.k.includes(pos))pos=pickRef(p,filter);
+ const rel=L.filter(x=>x[0]===focusId||x[1]===focusId),seen=new Set();
+ function person(z,tag,k=''){
+  if(!P[z]||seen.has(z))return '';seen.add(z);
+  return '<button data-id="'+z+'" data-ref="'+h(k||'')+'"><span>'+h(P[z].n)+'</span><small>'+h(tag)+'</small></button>'
+ }
+ const ties=rel.map(([a,b,cn,jp,k])=>{
+  let z=a===focusId?b:a,txt=relation(a,b,cn,jp);
+  if(z.startsWith('au-tp-')&&P[z].r&&P[z].r!=='三十六將')txt=P[z].r;
+  if(cn==='卷二百二十六的主将与副将')txt=a===focusId?t('副将 · 卷二百二十六','副将・巻二百二十六'):t('主将 · 卷二百二十六','主将・巻二百二十六');
+  return person(z,txt,k)
+ }).join('');
+ const role=atRole(p),scene=p.scene,lead=p.bio?.[lang]||'';
+ const reading=(p.readings||[]).map(v=>'<article><h4>'+h(v[lang])+'</h4>'+(v[2]?'<blockquote lang="zh-Hant">'+mention(p,v[2])+'</blockquote>':'')+'<p>'+h(v[3+lang])+'</p>'+outRef(t('查原文','原文を開く'),v[5])+'</article>').join('');
+ const related=p.k.length?'<section class="atPrint"><h3>'+t('出现的符与原文','符と本文')+'</h3>'+(p.k.length>1?'<div class="atTray">'+p.k.map(k=>atChoice(p,k)).join('')+'</div>':'')+'<div class="atSpot" aria-live="polite"></div></section>':'';
+ const note=p.caveat?'<p class="muted">'+h(p.caveat[lang])+'</p>':'';
+ main.innerHTML='<div><h2 tabindex="-1">'+h(p.n)+(role?'<span>'+h(role)+'</span>':'')+'</h2><section class="atBio"><p>'+h(lead)+'</p>'+note+'</section>'+
+ (scene?'<section class="atScene"><h3>'+h(scene[lang])+'</h3><p>'+h(scene[lang+2])+'</p></section>':'')+related+
+ (reading?'<section class="atChapters"><h3>'+t('原书中的记载','原典に見る姿')+'</h3>'+reading+'</section>':'')+
+ (ties?'<section><h3>'+t('相关神明与职司','ゆかりの神々と役割')+'</h3><div class="atLine">'+ties+'</div></section>':'')+
+ atSourceList(p)+'</div>';
+ if(p.k.length)spot(pos)
+}
+
+
+// Record page numbers as a range unless the specific fragment has been checked.
+const monthlyPages={'S30-023-a39520@8':41,'S30-025-528649@5':50,'S10-616-7df92e@5':12};
+function printedPages(k,m){
+ if(!m.u||!/^https:\/\//.test(m.u))return '';
+ const page=monthlyPages[k],pages=page?[page]:m.pp||[];
+ const hint=page?t('明刊影像','明刊本の画像'):t('明刊相关页','明刊本の関連頁');
+ const base=m.u.split('#')[0];
+ return pages.map(n=>'<a target="_blank" rel="noopener noreferrer" href="'+h(base+'#page='+n)+'">'+hint+' '+Number(n)+' ↗</a>').join('')
+}
+function spot(k){
+ const p=db.P[focusId],m=db.F[k],part=k.split('@')[1],img=picturesFor(k),
+ link=url(db.target(k,t('zh','ja'),root.dataset.draft55)),old=one('.atSpot'),was=old?.querySelector?.('.atFull')?.open;
+ pos=k;
+ box.querySelectorAll('[data-spot]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.spot===k)));
+ const fig=img.map((u,i)=>u?'<div><img alt="'+h(i?m.la:m.h)+'" src="'+h(u)+'"><small>'+h(i?t('分图 ','分図 ')+part:m.h)+'</small></div>':'').join('');
+ const full=m.full||[],showName=part&&norm(m.la).includes(norm(p.n))&&!norm(m.q).includes(norm(p.n));
+ const at=part?'<span>'+t('分图 ','分図 ')+h(part)+'</span>':'';
+ const certainty=p.c||p.v==='次序推定'||focusId==='shen-37'||focusId==='shen-32';
+ const head='<h4>'+mention(p,m.h)+'</h4><small>'+h(placeLabel(p,k))+(part?' · ':'')+at+'</small>';
+ let line=part&&m.q?'<blockquote lang="zh-Hant">'+mention(p,m.q)+'</blockquote>':'';
+ const explain=focusId==='white-snake'?t('圈内题名','円内の名'):t('分图标注','分図の注記');
+ if(showName||part&&!m.q&&m.la)line='<div class="atInscription"><small>'+explain+'</small> '+mention(p,m.la)+'</div>'+line;
+ if(part&&m.line&&norm(m.line)!==norm(m.q))line+='<p class="atJoin"><small>'+t('与相邻文字连读','前後を含む本文')+'</small>　'+mention(p,m.line)+'</p>';
+ if(certainty)line+='<small class="atScope">'+t('卷中职名与符题的对应为推定。','巻中の呼称と符の対応は推定。')+'</small>';
+ const selected=new Set(p.k.filter(x=>x.startsWith(k.split('@')[0]+'@')).map(x=>x.split('@')[1]));
+ const entries=full.map(([n,q,lab,pg])=>{
+  const hot=part===String(n),paired=selected.has(String(n)),qv=q?mention(p,q):'<small>'+t('无附文','注なし')+'</small>';
+  return '<li'+(hot?' aria-current="true"':'')+(paired?' class="atMention"':'')+'><small>'+h(n)+(pg&&pg!==m.p?'<br>'+h(pg)+t('页','頁'):'')+'</small><div lang="zh-Hant">'+(hot&&showName?'<div>'+mention(p,m.la)+'</div>':'')+qv+'</div></li>'
+ }).join('');
+ const all=entries?'<details class="atFull" data-av-key="full"'+(was?' open':'')+'><summary>'+t('展开本符全部附文','符の注をすべて読む')+'</summary><ol>'+entries+'</ol></details>':'';
+ const primary=part?t('在聚散图录中打开分图 ','聚散図録で分図を開く ')+h(part):t('在聚散图录中打开整符','聚散図録で符全体を開く');
+ const ref='<a data-plate="'+k+'" href="'+h(link)+'">'+primary+'</a>';
+ old.innerHTML='<div class="atRef">'+head+'</div>'+(fig?'<figure class="atSheet">'+fig+'</figure>':'')+line+all+'<div class="atLinks">'+ref+printedPages(k,m)+'</div>'
+}
+
+
+let opening=0;
+async function openAT(q='',k='',state=null){
+ const ticket=++opening;
+ if(!box){
+  box=el('dialog',{id:'spiritAT'});box.setAttribute('aria-labelledby','atTitle');box.setAttribute('data-fixed9','');document.body.append(box);
+  box.addEventListener('cancel',e=>{e.preventDefault();back()});
+  window.addEventListener('keydown',e=>{if(box.open&&e.key==='Escape'&&!e.isComposing&&e.keyCode!==229){e.stopImmediatePropagation();e.preventDefault();back()}},true);
+  box.addEventListener('keydown',e=>e.stopPropagation());
+  let hover;
+  const hint=e=>{
+    const row=e.target.closest('[data-row],[data-id]');
+    if(!row)return;
+    const id=row.dataset.row||row.dataset.id;
+    clearTimeout(hover);
+    if(e.type==='pointerdown'||(e.type==='focusin'&&row.matches(':focus-visible')))sourceAV().hints?.intent(id);
+    else if(e.pointerType==='mouse')hover=setTimeout(()=>{
+      if(box.open&&row.isConnected&&row.matches(':hover'))sourceAV().hints?.intent(id)
+    },100)
+  };
+  for(const type of ['pointerover','focusin','pointerdown'])box.addEventListener(type,hint);
+  box.addEventListener('click',e=>{
+   e.stopPropagation();
+   if(e.target===box){const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)finish();return}
+   const b=e.target.closest('a,button');if(!b)return;
+   const {id,cmd,row,ref,spot:key,plate}=b.dataset;
+   if(row||id)return activate(row||id,ref||filter);
+   if(key){spot(key);const a=one('.atSpot'),paper=one('.atPaper'),y=a.getBoundingClientRect().top-paper.getBoundingClientRect().top;
+ if(y>paper.clientHeight*.56)paper.scrollTo({top:paper.scrollTop+y-Math.min(84,paper.clientHeight*.25),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
+   if(plate){
+     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+     try{
+       const link=new URL(b.href),token=crypto.getRandomValues(new Uint32Array(2)).join('-');
+       link.searchParams.set('fromAT',token);
+       sessionStorage.setItem('atlasLinkAT:'+token,link.origin+link.pathname);
+       history.replaceState({...history.state,stAtlas:{view:snap(),trail,token}},'',location.href);
+       b.href=link.href
+     }catch{}
+     return
+   }
+   if(cmd==='lang'){const s=snap();s.lang=1-lang;trail.forEach(x=>x.lang=s.lang);resume(s);one('[data-cmd=lang]').focus()}
+   if(cmd==='clear'){filter='';query='';focusId=pos='';limit=40;scroll=0;trail=[];build();one('input').focus()}
+   if(cmd==='more'){const n=limit;limit+=40;items();box.querySelectorAll('[data-row]')[n]?.focus({preventScroll:true})}
+   if(cmd==='back')back();
+   if(cmd==='close')finish()
+  })
+ }
+ opener=document.activeElement;lang=getLang();trail=[];filter=k;query=q;limit=40;scroll=0;focusId=pos='';
+ const style=el('link',{rel:'stylesheet',href:url('spirits-at.css?v=av1')});
+ if(!document.getElementById('atCss')){style.id='atCss';document.head.append(style)}
+ waitingForPick=false;
+ const initialQuery=query;
+ build(false,null,true);
+ if(!box.open){box.showModal();root.classList.add('spiritActiveAT')}
+ const input=one('input');
+ if(!phone.matches)input.focus({preventScroll:true});
+ else one('[data-cmd=close]')?.focus({preventScroll:true});
+ async function ready(){
+   try{await data()}catch{
+     if(ticket!==opening||!box.open)return;
+     const list=one('.atList');
+     list.removeAttribute('aria-busy');
+     const retry=el('button',{type:'button',textContent:t('索引未能载入，点击重试','索引を再読み込み')});
+     retry.onclick=()=>{retry.disabled=true;ready()};
+     list.replaceChildren(retry);
+     return
+   }
+   if(ticket!==opening||!box.open)return;
+   const untouched=one('input').value===initialQuery&&filter===k;
+   if(untouched&&state?.view&&(!state.view.focusId||db.P[state.view.focusId])){trail=state.trail||[];resume(state.view);return}
+   const hits=db.query(query,filter),direct=stand?(script.dataset.atPerson||new URLSearchParams(location.search).get('person')):'';
+   if(untouched&&direct&&Object.hasOwn(db.P,direct)&&!q&&!k){focusId=direct;pos=db.P[direct].k[0]||''}
+   if(waitingForPick&&hits.length){waitingForPick=false;refresh();activate(hits[0],filter);return}
+   const pick=!!focusId||!!(untouched&&(q||k)&&hits.length===1);
+   box.toggleAttribute('data-picked',pick);
+   refresh()
+ }
+ return ready()
+}
+function create(label,cls,action){
+ const b=el('button',{type:'button',className:cls,textContent:label});b.setAttribute('data-fixed9','');
+ b.onclick=e=>{e.stopImmediatePropagation();e.preventDefault();action()};return b
+}
+function restore(){
+ const state=history.state?.stAtlas;
+ if(state){
+   try{sessionStorage.removeItem('atlasLinkAT:'+state.token)}catch{}
+   history.replaceState({...history.state,stAtlas:null},'',location.href);if(!box?.open)openAT('','',state);else{trail=state.trail;resume(state.view)}return true}
+}
+const title=()=>getLang()?'神名と職掌':'神名与职司';
+if(stand){
+ const btn=document.getElementById('enterAT');btn.onclick=()=>openAT();if(!restore())openAT(new URLSearchParams(location.search).get('q')||'')
+}else{
+ const last=window.addPlateIndex;
+ function attachSearch(container,input){
+  if(!container||container.closest('#entryLookup'))return;
+  if(window===parent&&input?.value&&input===document.activeElement&&!box?.open)openAT.suggest(input.value);
+  const b=create(title(),'atEnter atSearch',()=>openAT(input?.value?.trim()||''));b.addEventListener('pointerdown',e=>e.stopPropagation());
+  container.querySelector(':scope > .atEnter')?.remove();
+  const a=container.querySelector(':scope > .plateLink');if(a)a.after(b);else container.prepend(b)
+ }
+ if(last)window.addPlateIndex=function(container,input){
+  const result=last.apply(this,arguments);
+  attachSearch(container,input);
+  return result
+ };
+ // A slow deferred script can arrive after the reader has already drawn its matches.
+ for(const a of document.querySelectorAll('#quickX .plateLink,#scatterRoute .plateLink')){
+  attachSearch(a.parentElement,a.closest('#quickX')?.querySelector('input')||document.getElementById('gq'))
+ }
+ function place(){
+  const x=document.querySelector('#extra46');if(!x)return;
+  let b=x.querySelector('.atEnter');if(!b){b=create(title(),'atEnter',()=>openAT());x.prepend(b)}
+  if(b.textContent!==title())b.textContent=title()
+ }
+ place();window.addEventListener('load',place,{once:true});
+ const extra=document.getElementById('extra46');
+ if(extra)new MutationObserver(place).observe(extra,{childList:true});
+ window.openSpiritAT=openAT;
+ openAT.suggest=(q,now=false)=>sourceAV().hints?.query(q,'',now);
+ // Delegation also covers the field created by the catalogue after handoff.
+ document.addEventListener('input',e=>{
+   if(e.isTrusted&&!e.isComposing&&e.target.matches?.('#quickX input,#gq'))openAT.suggest(e.target.value)
+ },true);
+ openAT.warm=warmNames;
+ window.dispatchEvent(new Event('spiritATready'));
+ new MutationObserver(place).observe(root,{attributes:true,attributeFilter:['lang','data-lang9']});openAT.resumeEntry=restore
+}
+if(!isPlate&&!stand&&!window.frameElement&&!document.getElementById('gate')){
+ if(window.requestIdleCallback)requestIdleCallback(warmNames,{timeout:800});else setTimeout(warmNames,100)
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)restore()});
+})();
+
+</script>
+<script src="portal/door80.js?v=137-az-w138b"></script>
 <script>(()=>{
  const doc=document,root=doc.documentElement,light=()=>root.dataset.draft55==='line';
  const svg='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g class="day134"><circle cx="12" cy="12" r="4.7"/><path d="M12 1.8v2M12 20.2v2M1.8 12h2m16.4 0h2M4.8 4.8l1.5 1.5m11.4 11.4 1.5 1.5M4.8 19.2l1.5-1.5M17.7 6.3l1.5-1.5"/></g><path class="night134" d="M20.7 14A9.3 9.3 0 0 1 10 3.3 9.1 9.1 0 1 0 20.7 14Z"/></svg>';

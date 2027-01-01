@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-ay-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-az-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-ay-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-az-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -577,7 +577,7 @@ function drop81(){
  if(flight81&&flight81!==portal)flight81.remove();
  flight81=null;sceneAt81=0;stage.style.transform=''
 }
-function prepare81(){
+function prepare81(intent){
  clearTimeout(park81);
  if(flight81?.isConnected&&flight81.src===links[0].href){
    try{delete flight81.contentWindow.parked119}catch{}
@@ -587,7 +587,23 @@ function prepare81(){
  const v=flight81=document.createElement('iframe');
  v.title=labels[0].firstElementChild.textContent;
  v.inert=true;v.setAttribute('aria-hidden','true');v.setAttribute('data-lens81','');
- asleep100=null;v.src=links[0].href;stage.replaceChildren(v);
+ asleep100=null;
+ if((intent==='lookup'||intent==='menu')&&!history.state?.stAtlas){
+   const launch=()=>{
+     if(!v.isConnected||v!==portal||v.hasAttribute('src'))return;
+     v.src=links[0].href
+   };
+   v.launchAZ=launch;
+   // Keep the shell interactive. Bound the head start even if an index fails.
+   const since=performance.now(),schedule=()=>{
+     if(!v.isConnected||v!==portal||v.hasAttribute('src'))return;
+     if($('spiritAT')?.open&&performance.now()-since<2100&&
+        !$('spiritAT').querySelector('.atBio')){setTimeout(schedule,120);return}
+     launch()
+   };
+   setTimeout(schedule,intent==='menu'?380:250)
+ }else v.src=links[0].href;
+ stage.replaceChildren(v);
  v.dataset.preview119='';
  const discard=()=>{if(v===flight81&&v!==portal&&chosen<0&&!routing81)drop81()};
  v.addEventListener('error',discard,{once:true});
@@ -858,7 +874,7 @@ function stage100(pressed=false){
 function home100(){
  // Prime one real context on a known fast unmetered connection. A move to
  // Make a Wish wins even if the atlas is still loading.
- idle100.later(240,()=>{
+ idle100.later(740,()=>{
    if(chosen<0&&aim===0&&!gesture&&!asleep100&&!flight81&&!routing81&&idle100.fast()&&!reduced.matches)
      prepare81()
  });
@@ -1007,8 +1023,9 @@ function loadNames(){
    el.onload=ok;el.onerror=()=>{el.remove();fail()};document.head.append(el)
  });
  window.hintNamesAV?.(true);
+ if(window.openSpiritAT&&document.getElementById('atCss'))return Promise.resolve(window.openSpiritAT);
  const css=document.getElementById('atCss')||asset('link',{id:'atCss',rel:'stylesheet',href:'spirits-at.css?v=av1'});
- const js=window.openSpiritAT||asset('script',{src:'spirits-at.js?v=ay1'});
+ const js=window.openSpiritAT||asset('script',{src:'spirits-at.js?v=az1'});
  nameModule=Promise.all([css,js]).then(()=>{
    if(!window.openSpiritAT)throw Error('name lookup unavailable');
    return window.openSpiritAT
@@ -1081,6 +1098,7 @@ function startQuery(v,fromClick){
  }
  function update(){
    stopNames?.();
+   window.openSpiritAT?.suggest?.(input.value);
    if(submit!==input.value)submit='';
    if(!complete){
      box.replaceChildren();
@@ -1171,7 +1189,7 @@ function startQuery(v,fromClick){
  };
  home.onclick=previous.onclick=close;
  input.addEventListener('input',()=>{if(!composing)update()});
- input.addEventListener('compositionstart',()=>{composing=true});
+ input.addEventListener('compositionstart',()=>{composing=true;window.openSpiritAT?.suggest?.('')});
  input.addEventListener('compositionend',()=>{composing=false;update()});
  pane.onkeydown=e=>{
    if(e.isComposing||composing||e.keyCode===229){e.stopPropagation();return}
@@ -1307,12 +1325,14 @@ function startMenuAV(v,write){
        if(!current())return;
        b.textContent=tx('神名与职司','神名と職掌');
        const work=show();
+       // Closing the dialog before a slow index finishes must unlock this menu.
+       if($('spiritAT')?.open){opening=false;b.removeAttribute('aria-busy')}
        $('spiritAT')?.addEventListener('close',()=>{if(current()){names.focus({preventScroll:true});handoff()}},{once:true});
        await work
      }catch{
        if(current())b.textContent=tx('载入失败，重试','再読み込み')
      }finally{opening=false;b.removeAttribute('aria-busy')}
-   }else{waiting=k;b.setAttribute('aria-busy','true')}
+   }else{waiting=k;b.setAttribute('aria-busy','true');v.launchAZ?.()}
    handoff()
  });
  document.body.append(layer);closeButton.focus({preventScroll:true});
@@ -1345,7 +1365,7 @@ function route81(id,write=true){
  front.setAttribute('data-await81',id);a.setAttribute('aria-current','location');
 
  if(id==='menu'||id==='lookup')primeNamesAV();
- const v=portal=prepare81(),start=performance.now();stage.style.transform='';
+ const v=portal=prepare81(id),start=performance.now();stage.style.transform='';
  v.removeAttribute('data-preview119');
  if(id==='map')v.dataset.section101='map';
  const early=id==='lookup'?startQuery(v,write):null;
@@ -1361,6 +1381,12 @@ function route81(id,write=true){
      const grace=new Promise(ok=>{release=setTimeout(()=>ok(true),1800)});
      const bytes=Promise.race([fields,grace]).then(async raw=>{
        clearTimeout(release);
+       // The child consumes this exact promise. Don't let its optional bulk
+       // archive overtake the selected name. Resuming ordinary search unblocks it.
+       const until=performance.now()+4200;
+       while($('spiritAT')?.open&&!$('spiritAT').querySelector('.atBio')&&
+             performance.now()<until&&!stop.signal.aborted&&serial===cancel81)
+         await new Promise(resolve=>setTimeout(resolve,100));
        if(!raw||stop.signal.aborted||serial!==cancel81||v!==portal)return null;
        const limit=setTimeout(()=>stop.abort(),32000);
        try{
@@ -2007,7 +2033,7 @@ addEventListener('pageshow',e=>{
  // WebKit cancels an in-flight iframe request when a source link opens.
  // Restart only a still-blank pending search, without adding a history entry.
  const v=portal;
- if(routing81==='lookup'&&gateQuery&&v?.isConnected&&v.contentDocument?.URL==='about:blank'){
+ if(routing81==='lookup'&&gateQuery&&v?.isConnected&&v.hasAttribute('src')&&v.contentDocument?.URL==='about:blank'){
    v.contentWindow.location.replace(v.src)
  }
 });
@@ -2032,12 +2058,14 @@ function primeEntrySearch(){
  }
 }
 if(document.hidden)document.addEventListener('visibilitychange',primeEntrySearch,{once:true});
-else primeEntrySearch();
+else setTimeout(primeEntrySearch,740);
 try{render=compile()}catch{useFlat()}
 resize();resume();
 // A real navigation back from a cited plate might not use the back/forward cache.
-if(history.state?.stAtlas&&routing81==='lookup'){
- gateQuery?.resume(history.state.stAtlas.view.query||'');
+const nameReturn=history.state?.stAtlas;
+window.openSpiritAT?.resumeEntry?.();
+if(nameReturn&&routing81==='lookup'){
+ gateQuery?.resume(nameReturn.view.query||'');
  loadNames().then(()=>$('spiritAT')?.addEventListener('close',focusQuery,{once:true})).catch(focusQuery)
 }
 })();
