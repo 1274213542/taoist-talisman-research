@@ -2,7 +2,7 @@
 // Build the public text index off the animation thread. The same worker serves
 // the outer gate and its Database frame, even after the frame is recreated.
 (()=>{
- const url=new URL('./scatter/lookup.js?v=leaf0101as-r2',location.href).href;
+ const url=new URL('./scatter/lookup.js?v=leaf0101as-r3',location.href).href;
  try{
    const shared=parent.atlasSearch;
    if(shared?.url===url){window.atlasSearch=shared;return}
@@ -8096,7 +8096,7 @@ window.addPlateIndex=function(box,input){
  if(!box)return;
  const a=document.createElement('a');a.className='plateLink';a.setAttribute('data-fixed9','');
  const set=()=>{const w=input?.value?.trim()||'',ja=document.documentElement.dataset.lang9==='ja'||document.documentElement.lang==='ja';
- a.href='./scatter/index.html?via=1&v=leaf0101as-r2&sky='+document.documentElement.dataset.draft55+'&lang='+(ja?'ja':'zh')+(w?'&q='+encodeURIComponent(w):'');
+ a.href='./scatter/index.html?via=1&v=leaf0101as-r3&sky='+document.documentElement.dataset.draft55+'&lang='+(ja?'ja':'zh')+(w?'&q='+encodeURIComponent(w):'');
  a.replaceChildren(ja?'聚形と散形':'聚形与散形');
  const sub=document.createElement('span');
  sub.textContent=w?(ja?'原典を検索':'检索原典'):(ja?'符名・分図・傍注':'符名、分图、附文');a.append(sub);
