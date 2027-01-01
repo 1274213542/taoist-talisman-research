@@ -38,7 +38,9 @@ const searchReadings=(r,i)=>{
  if(['S31-714-8e7038','S31-714-2aad31'].includes(r.id))return '飛天捉疾|飛天捷疾';
  return '';
 };
-const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...Object.entries(r.reclassified||{}).flatMap(([n,x])=>[r.id+"@"+n,...x.slice(2)]),...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap((u,i)=>[u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[partKey(r,i)],r.id+"@"+partKey(r,i)])].join('|'));
+// Search former readings on the original note only. They are never component names.
+const oldNoteText=(r,n)=>r.id==='S30-037-eead7f'&&String(n)==='7'?'正文「尸狗伏矣」|本文「尸狗伏矣」':'';
+const rowKey=r=>norm([shelf(r),r.j,r.id,r.t,r.alias,r.bundle,...Object.entries(r.reclassified||{}).flatMap(([n,x])=>[r.id+"@"+n,...x.slice(2),oldNoteText(r,n)]),...(r.cite||[]).slice(0,2),r.p,...(r.side||[]).flatMap(x=>[x[0],x[2]]),...(r.fr||[]).map(x=>x[1]),...(r.pgs||[]),...r.u.flatMap((u,i)=>[u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[partKey(r,i)],r.id+"@"+partKey(r,i)])].join('|'));
 for(let r of rows)r.key=rowKey(r);
 // One entry per physical diagram. A shared diagram may occur under more than one heading.
 const platesByCut=new Map();
@@ -58,7 +60,7 @@ function numberedResult(r,key,terms){
  const head=norm([id,shelf(r),r.j,r.t,r.alias,r.p].join('|'));
  const note=r.reclassified?.[n], i=r.u.findIndex((u,j)=>partKey(r,j)===n);
  if(!note&&i<0)return false;
- const u=r.u[i],value=norm((note?note.slice(1,4):[u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[n]]).join('|'));
+ const u=r.u[i],value=norm((note?[...note.slice(1,4),oldNoteText(r,n)]:[u[1],u[2],u[3],phrase(r,u),searchReadings(r,i),r.catalogPhrase?.[n]]).join('|'));
  return terms.every(w=>w===key||(!partToken(w)&&(head.includes(w)||value.includes(w))));
 }
 const groupKey=medical.map(x=>norm(x[0]+'|'+x[1]+'|'+x[2]+'|'+x[3]));
@@ -141,7 +143,9 @@ function catalog(){
      if(at>=0&&terms.every(w=>w===single||head.includes(w))&&!r.u.some((u,j)=>j!==at&&norm(u[2])===single))i=at;
    }
  }
- const noteNumber=Object.keys(r.reclassified||{}).find(n=>requestedKey===norm(r.id+'@'+n));
+ const noteNumber=Object.keys(r.reclassified||{}).find(n=>requestedKey===norm(r.id+'@'+n) ||
+   (!requestedKey && r.id==='S30-037-eead7f' && n==='7' && /尸狗伏[矣矢]|伏[矢矣]/u.test(norm(q)) &&
+    numberedResult(r,norm(r.id+'@'+n),q.trim().split(/\s+/).map(norm))));
  if(requestedKey&&!noteNumber)i=r.u.findIndex((u,j)=>norm(r.id+'@'+partKey(r,j))===requestedKey);
  const split=i<0&&!noteNumber&&q?splitHits(r,q):[];
  if(split.length)i=split[0];
@@ -235,7 +239,7 @@ const readings={
  'S10-404-406d2c':['本卷分列六图。王契真本把前四图的左右两部分分列，合计十图。可据附文对读，连圈方向有别。','本巻では六図。王契真本では最初の四図が左右に分かれ、計十図となる。傍注によって対照できるが、輪の向きは異なる。'],
  'S31-150-69befc':['本卷分列十图。《靈寶玉鑑》卷三十八将前八处分为四图，另两图各自单列。','本巻では十図。『靈寶玉鑑』巻三十八では八か所を四図にまとめ、残りの二図を別々に示す。'],
  'S10-616-7df92e':['上栏末两图另有附文。中栏十三图中，首图框内一横中断，未见将框分成四格的中竖。','上段末の二図にはそれぞれ注がある。中段十三図の最初の枠内では横画が途切れ、四つに区切る縦画は見えない。'],
- 'S30-037-eead7f':['第36页「尸狗伏矣」属正文。栏末半圆与第37页合图相接。两处另列，分图共六处。','36頁の「尸狗伏矣」は本文で、段末の半円は37頁の全体図に続く。この二か所を別に記録し、分図を六点とした。'],
+ 'S30-037-eead7f':['第36页「尸狗伏矢」属正文。栏末半圆与第37页合图相接。两处另列，分图共六处。','36頁の「尸狗伏矢」は本文で、段末の半円は37頁の全体図に続く。この二か所を別に記録し、分図を六点とした。'],
  'S30-102-b86623':['跨页的「勅」合读。另书的「煉」下注「此字吞服」，分开记录后，聚形可比九组。','頁をまたぐ「勅」は一字として読む。「此字吞服」と注のある「煉」を別に記録すると、聚形符と対照できるのは九組となる。'],
  'S30-387-c11133':['上栏末的两片分别接中栏开头的两片。「昊天玉皇」与「上帝敕」分处两栏。','上段末の二片は中段冒頭の二片にそれぞれ続く。「昊天玉皇」と「上帝敕」は段をまたいでいる。'],
  'S29-571-77d40e':['四笔在分图中纵列，在合图中横列。第二与第四笔附文相同，暂不指定左右位置。','分図では縦に、全体図では横に四画が並ぶ。二番目と四番目の注が同じため、左右の対応は保留した。'],
