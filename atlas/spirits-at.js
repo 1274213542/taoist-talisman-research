@@ -43,7 +43,7 @@ function prepare({people:P,refs:F,links:L}){
    if(score<Infinity)hits.push([z,score])}
   return hits.sort((a,b)=>a[1]-b[1]).map(x=>x[0])
  }
- function target(k,lang,theme){const [plate,part]=k.split('@');return 'scatter/index.html?via=spirits&v=leaf0101au-r1&lang='+lang+'&sky='+(theme==='line'?'line':'night')+'#plate='+plate+(part?'&part='+part:'')}
+ function target(k,lang,theme){const [plate,part]=k.split('@');return 'scatter/index.html?via=spirits&v=leaf0101av-r1&lang='+lang+'&sky='+(theme==='line'?'line':'night')+'#plate='+plate+(part?'&part='+part:'')}
  return {P,F,L,query,target}
 }
 if(typeof document==='undefined'){module.exports={prepare,norm};return}
@@ -53,19 +53,60 @@ const script=document.currentScript,asset=new URL('.',script.src),root=document.
  getLang=()=>String(root.dataset.lang9||root.lang||new URLSearchParams(location.search).get('lang')||'').startsWith('ja')?1:0;
 let db,flight,box,lang=0,opener,trail=[],focusId='',pos='',filter='',limit=40,query='',scroll=0;
 const t=(a,b)=>lang?b:a,one=s=>box.querySelector(s),ja={'异卷对读':'別巻との対照','次序推定':'順序による推定','图校':'図版照合','原典':'原典本文','摘录':'抄録','待考':'未詳','将班与附文':'将班と注','原注':'原注','将班':'将班','称谓':'呼称','同职对读':'職名の照合','异题参照':'異なる題の対照','题名与说明':'題と解説','题名':'題','关系所见':'文中の関係','奏状':'奏状','召咒':'召呪','官署':'官署','疑读':'暫定の読み'};
-function data(){
- if(db)return Promise.resolve(db);
- if(!flight)flight=new Promise((ok,err)=>{
- const ready=()=>{if(!window.SpiritIndexAT)return err();try{db=prepare(window.SpiritIndexAT);ok(db)}catch(e){err(e)}};
- if(window.SpiritIndexAT)return ready();
- const tag=el('script',{src:url('spirits-at-data.js?v=au1'),onload:ready,onerror:err});document.head.append(tag)
- }).catch(e=>{flight=null;throw e});return flight
+// Shared by the homepage and its same-origin reader. Only data and search
+// tables are shared. Each view keeps its own input, language and back stack.
+const indexURL=url('spirits-at-index.9c0df98e542e.js');
+let mini,turn=0;
+function sourceAV(){
+ try{
+   const parentBook=parent!==window&&parent.atSourceAV;
+   if(parentBook&&parentBook.href===indexURL)return parentBook
+ }catch{}
+ if(window.atSourceAV?.href===indexURL)return window.atSourceAV;
+ let pending;
+ function load(priority='high'){
+   if(!pending){
+     const request=new Promise((resolve,reject)=>{
+       const tag=el('script',{src:indexURL,async:true,fetchPriority:priority});
+       const finish=()=>{
+         clearTimeout(timer);tag.onload=tag.onerror=null;tag.remove();
+         const core=window.SpiritMiniAT;
+         if(core?.version!=='ac5803ec5c00473e'){reject(Error('Missing index'));return}
+         try{resolve({core,db:prepare(core)})}catch(error){reject(error)}
+       };
+       const timer=setTimeout(finish,18000);
+       tag.onload=tag.onerror=finish;
+       document.head.append(tag)
+     });
+     pending=request.catch(error=>{pending=null;throw error})
+   }
+   return pending
+ }
+ return window.atSourceAV={href:indexURL,load}
 }
-const snap=()=>({focusId,pos,filter,query,lang,limit,scroll:one('.atList')?.scrollTop||0,y:one('.atPaper')?.scrollTop||0,left:one('.atTray')?.scrollLeft||0,picked:box.hasAttribute('data-picked'),opened:one('details')?.open});
+function data(priority){
+ if(db)return Promise.resolve(db);
+ if(!flight)flight=sourceAV().load(priority).then(result=>{
+    mini=result.core;db=result.db;return db
+ }).catch(error=>{flight=null;throw error});
+ return flight
+}
+function warmNames(){
+ const net=navigator.connection||{};
+ if(document.hidden||net.saveData||navigator.onLine===false||/2g/.test(net.effectiveType||'')||
+    matchMedia('(prefers-reduced-data: reduce)').matches||!/^https?:$/.test(location.protocol))return;
+ data('low').catch(()=>{})
+}
+function atAnchor(){
+ const paper=one('.atPaper');if(!paper||!focusId)return null;
+ const y=paper.getBoundingClientRect().top;
+ const list=[...paper.querySelectorAll('h2,.atBio,.atScene,.atPrint>h3,[data-spot],.atRef,figure,.atFull>summary,.atFull li,.atLinks,article,.atLine,.atLit')];
+ const i=list.findIndex(a=>a.getBoundingClientRect().bottom>y+2&&a.getBoundingClientRect().height>0);
+ return i<0?null:[i,list[i].getBoundingClientRect().top-y]
+}
+const snap=()=>({focusId,pos,filter,query,lang,limit,scroll:one('.atList')?.scrollTop||0,y:one('.atPaper')?.scrollTop||0,left:one('.atTray')?.scrollLeft||0,picked:box.hasAttribute('data-picked'),expanded:Array.from(box.querySelectorAll('details[open]'),d=>d.dataset.avKey),anchor:atAnchor()});
 function resume(s){
- ({focusId,pos,filter,query,lang,limit,scroll}=s);build(s.picked);
- const paper=one('.atPaper'),tray=one('.atTray');if(tray)tray.scrollLeft=s.left||0;
- if(s.opened&&one('details'))one('details').open=true;paper.scrollTop=s.y||0;
+ ({focusId,pos,filter,query,lang,limit,scroll}=s);build(s.picked,s);
 }
 // Explicit cross-references win. Otherwise open the inscription that matched the search.
 function pickRef(p,key){
@@ -78,7 +119,7 @@ function activate(z,k,record=true){
  if(record){trail.push(snap());if(trail.length>30)trail.shift()}
  box.toggleAttribute('data-history',!!trail.length);focusId=z;pos=pickRef(db.P[z],k);box.setAttribute('data-picked','');
  box.querySelectorAll('[data-row]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.row===z)));
- detail();one('.atPaper').scrollTop=0;one('h2')?.focus({preventScroll:true})
+ detail(null,true);one('.atPaper').scrollTop=0;one('h2')?.focus({preventScroll:true})
 }
 function back(){if(trail.length){resume(trail.pop());(box.hasAttribute('data-picked')?one('h2'):one('[aria-current=true]')||one('input'))?.focus({preventScroll:true})}
  else if(phone.matches&&box.hasAttribute('data-picked')&&one('input')){box.removeAttribute('data-picked');one('.atList').scrollTop=scroll;one('input').focus({preventScroll:true})}else finish()}
@@ -87,20 +128,36 @@ function caption(p){const v=p.v;return (lang?ja[v]||v:v)}
 function items(){
  const a=one('.atList'),pool=db.query(query,filter);
  a.innerHTML=(filter?'<button data-cmd="clear">'+t('检索全部神名','すべての神名を検索')+'</button>':'')+pool.slice(0,limit).map(z=>{
- const p=db.P[z],source=db.F[pickRef(p,filter)];return '<button data-row="'+z+'" aria-current="'+(z===focusId)+'"><span>'+h(p.n)+'</span><small>'+h([p.r,p.w[lang],source&&source.v+t('册 ','冊 ')+source.p+t('页','頁')].filter(Boolean).join(' · '))+'</small></button>'
+ const p=db.P[z],source=db.F[pickRef(p,filter)];return '<button data-row="'+z+'" aria-current="'+(z===focusId)+'"><span>'+h(p.n)+'</span><small>'+h([atRole(p),source?.h||p.w[lang],source&&source.v+t('册 ','冊 ')+source.p+t('页','頁')].filter(Boolean).join(' · '))+'</small></button>'
  }).join('')+(pool.length>limit?'<button data-cmd="more">'+t('继续浏览','続きを表示')+'</button>':'')+(pool.length?'':'<p>'+t('未找到相符的称谓。','該当する呼称がありません。')+'</p>');
  return pool
 }
-function build(pick=false){
+function build(pick=false,snapshot=null,defer=false){
  box.lang=t('zh','ja');box.toggleAttribute('data-picked',pick);box.toggleAttribute('data-history',!!trail.length);
- box.innerHTML='<div class="atTop"><button class="atBack" data-cmd="back">'+t('返回','戻る')+'</button><h1 id="atTitle">'+t('神名与职司','神名と職掌')+'</h1><button data-cmd="lang">'+t('日本語','中文')+'</button><button data-cmd="close" aria-label="'+t('关闭','閉じる')+'">×</button></div><div class="atBody"><div class="atLeft"><form class="atForm" role="search"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12L18 18"/></svg><input type="search" autocomplete="off" enterkeyhint="search" aria-label="'+t('神名、职司或符名','神名・職掌・符名')+'" placeholder="'+t('神名、职司或符名','神名・職掌・符名')+'"></form><div class="atList"></div></div><div class="atPaper"></div></div>';
+ box.innerHTML='<div class="atTop"><button class="atBack" data-cmd="back" aria-label="'+t('返回','戻る')+'"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M14 5 7 12l7 7"/></svg></button><h1 id="atTitle">'+t('神名与职司','神名と職掌')+'</h1><button type="button" data-cmd="lang" aria-label="'+t('切换到日语','中国語に切り替える')+'"><span lang="'+t('ja','zh')+'"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>'+t('日本語','中文')+'</span></button><button data-cmd="close" aria-label="'+t('关闭','閉じる')+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5"/></svg></button></div><div class="atBody"><div class="atLeft"><form class="atForm" role="search"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12L18 18"/></svg><input type="search" autocomplete="off" enterkeyhint="search" aria-label="'+t('神名、职司或符名','神名・職掌・符名')+'" placeholder="'+t('神名、职司或符名','神名・職掌・符名')+'"></form><div class="atList"></div></div><div class="atPaper"></div></div>';
  const input=one('input');input.value=query;
- const choose=()=>{const hits=db.query(query,filter);if(hits.length)activate(hits[0],filter)};
- input.oninput=e=>{if(!e.isComposing){query=input.value;limit=40;focusId='';pos='';trail=[];box.removeAttribute('data-history');one('.atList').scrollTop=0;const hits=items();focusId=hits[0]||'';detail();one('.atPaper').scrollTop=0;one('[data-row]')?.setAttribute('aria-current','true')}};
+ const choose=()=>{if(!db){waitingForPick=true;return}const hits=db.query(query,filter);if(hits.length)activate(hits[0],filter)};
+ input.oninput=e=>{
+   if(e.isComposing)return;
+   query=input.value;limit=40;focusId=pos='';scroll=0;trail=[];waitingForPick=false;
+   box.removeAttribute('data-history');
+   if(db)refresh()
+ };
  input.oncompositionend=()=>input.oninput({});one('form').onsubmit=e=>{e.preventDefault();choose()};
+ if(!defer&&db)refresh(snapshot);
+ else{
+   one('.atList').setAttribute('aria-busy','true');
+   one('.atList').innerHTML='<p role="status">'+t('正在载入索引…','索引を読み込んでいます…')+'</p>'
+ }
+}
+let waitingForPick=false;
+function refresh(snapshot=null){
+ one('.atList').removeAttribute('aria-busy');
  const hits=items();if(!focusId)focusId=hits[0]||'';
  if(focusId)one('[data-row="'+focusId+'"]')?.setAttribute('aria-current','true');
- one('.atList').scrollTop=scroll;detail()
+ one('.atList').scrollTop=scroll;
+ one('.atPaper').scrollTop=0;
+ detail(snapshot,!!(box.hasAttribute('data-picked')&&phone.matches))
 }
 function relation(from,to,word,wordJa){
  const lower=from===focusId;
@@ -112,7 +169,7 @@ function relation(from,to,word,wordJa){
  '主帅与副帅':['副帅','主帅','副帥','主帥'],
  '使者传敕，玄坛奉命':['奉命者','发敕者','命を受ける','勅命を下す'],
  '本法的主法与主帅':['主帅','主法','主帥','主法'],
- '副将栏所列':['列于副将栏','本法主帅','副将欄に記載','本法の主帥'],
+ '副将栏所列':['副将','主帅','副将','主将'],
  '同方亚将':['亚将','同方使者','亜将','同方位の使者'],
  '部领其兵马':['领此将兵马','统兵使者','この将の兵を率いる','兵を率いる使者'],
  '正副并列':['副元帅','元帅','副元帥','元帥'],
@@ -121,30 +178,121 @@ function relation(from,to,word,wordJa){
  '胃神領衆聖':['所领','统领','率いる対象','率いる神']
  };
  if(roles[word])return roles[word][(lang?2:0)+(lower?0:1)];
- if(/[勑敕律令]/.test(word)&&!word.includes('三省'))return lower?t('奉令者','命を受ける'):t('奉其令','命を下す');
+
  return t(word,wordJa)
 }
-function background(p){
- const r=p.bio;if(!r||!/^https:\/\//.test(r[3]))return '';
- const text=r[lang]!==p.t[lang]?'<p>'+h(r[lang])+'</p>':'';
- return '<section class="atBio">'+text+'<a target="_blank" rel="noopener noreferrer" href="'+h(r[3])+'">'+h(r[2])+' ↗</a></section>'
+// Codex · AV · 2027-01-01 JST. A visual or textual witness stays inside the entry.
+const picturesFor=k=>[];
+function outRef(label,link){
+ if(!/^https:\/\//.test(link))return '';
+ return '<a class="atOut" rel="noopener noreferrer" target="_blank" href="'+h(link)+'">'+h(label)+' <svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor"><path d="M3 11 11 3M4 3h7v7"/></svg></a>'
 }
-function detail(){
+function mention(p,txt){
+ const chars=Array.from(txt||'');let name=norm(p.n);
+ if(!name||!txt)return h(txt);
+ const indices=[];let val='';
+ chars.forEach((c,n)=>{const a=norm(c);if(a&&c!=='／'){val+=a;for(const ch of a)indices.push(n)}});
+ const i=val.indexOf(name);
+ if(i<0)return h(txt);
+ const begin=indices[i],end=indices[i+[...name].length-1]+1;
+ return h(chars.slice(0,begin).join(''))+'<mark>'+h(chars.slice(begin,end).join(''))+'</mark>'+h(chars.slice(end).join(''))
+}
+function atRole(p){
+ const r=p.r||'';
+ return (!r||p.n===r||p.n.endsWith(r)||/符$|^将班$|^跨列$|^題名$|^勑召$|^原注$|^分图/.test(r))?'':r
+}
+function placeLabel(p,k){
+ const m=db.F[k]; return m?'《'+m.b+'》'+m.j+' · '+m.v+t('册 ','冊 ')+m.p+t('页','頁'):''
+}
+function atChoice(p,k){
+ const m=db.F[k],n=k.split('@')[1],brief=m.line||m.q||m.la||m.h;
+ return '<button data-spot="'+k+'" aria-pressed="'+(k===pos)+'"><span>'+h(m.h)+'</span><small>'+h(m.j)+(n?' · '+t('分图 ','分図 ')+n:' · '+t('整道符','符の全体'))+'</small>'+(n?'<span class="atQuote">'+mention(p,brief)+'</span>':'')+'</button>'
+}
+function atSourceList(p){
+ const seen=new Set(),out=[];
+ function add(label,link,note){
+  const id=link+' '+(note||'');if(!link||seen.has(id))return;seen.add(id);
+  const a=outRef(label,link);if(a)out.push('<div>'+(note?'<p>'+h(note)+'</p>':'')+a+'</div>')
+ }
+ if(p.bio)add(p.bio[2],p.bio[3]);
+ add(p.s,p.u);for(const s of p.studies||[])add(s[0],s[1],s[2+lang]);
+ return out.length?'<details class="atLit" data-av-key="sources"><summary>'+t('原典与研究','原典と研究')+'</summary>'+out.join('')+'</details>':''
+}
+// Network completion must never replace the search field or draw an older pick.
+function detail(snapshot=null,focus=false){
+ const ticket=++turn,view=one('.atPaper'),id=focusId,stamp=opening;
+ view.removeAttribute('aria-busy');
+ if(!db||!box.open)return;
+ if(phone.matches&&!box.hasAttribute('data-picked')){view.replaceChildren();return}
+ const current=()=>ticket===turn&&stamp===opening&&box.open&&view===one('.atPaper')&&id===focusId;
+ const render=()=>{
+   if(!current())return;
+   view.removeAttribute('aria-busy');
+   view.toggleAttribute("data-restoring",!!snapshot);
+   paintDetail();
+   if(snapshot){
+     const s=snapshot;
+      const paper=one('.atPaper'),tray=one('.atTray');if(tray)tray.scrollLeft=s.left||0;
+ for(const a of box.querySelectorAll('details[data-av-key]'))a.open=(s.expanded||[]).includes(a.dataset.avKey);
+ paper.scrollTop=s.y||0;
+ if(s.anchor&&s.y>0){const a=paper.querySelectorAll('h2,.atBio,.atScene,.atPrint>h3,[data-spot],.atRef,figure,.atFull>summary,.atFull li,.atLinks,article,.atLine,.atLit')[s.anchor[0]];
+ if(a&&a.getBoundingClientRect().height>0)paper.scrollTop+=a.getBoundingClientRect().top-paper.getBoundingClientRect().top-s.anchor[1]}
+
+
+   }
+   if(focus&&document.activeElement!==one('input'))one('h2')?.focus({preventScroll:true})
+ };
+ if(!id||mini.ready(id)){render();return}
+ if(!db.P[id].k.includes(pos))pos=pickRef(db.P[id],filter);
+ view.setAttribute('aria-busy','true');
+ const name=el('p',{className:'muted',role:'status',textContent:db.P[id].n+' · '+t('正在载入资料…','資料を読み込んでいます…')});
+ view.replaceChildren(name);
+ const fetchDetail=()=>{
+   if(!current())return;
+   mini.ensure(id).then(render,()=>{
+     if(!current())return;
+     view.removeAttribute('aria-busy');
+     name.textContent=t('资料没能载入。','資料を読み込めませんでした。');
+     const retry=el('button',{type:'button',textContent:t('重试','再試行')});
+     retry.onclick=()=>detail(snapshot,true);view.append(retry)
+   })
+ };
+ // No speculative detail on phones. Coalesce desktop previews while typing.
+ if(focus||snapshot||box.hasAttribute('data-picked'))fetchDetail();else setTimeout(fetchDetail,85)
+}
+function syncWidth(){
+ if(!db||!box?.open||box.hasAttribute('data-picked'))return;
+ detail()
+}
+if(phone.addEventListener)phone.addEventListener('change',syncWidth);else phone.addListener(syncWidth);
+function paintDetail(){
  const {P,F,L}=db,p=P[focusId],main=one('.atPaper');
- if(!p){main.innerHTML='<p class=muted>'+t('可输入神名、职司或符名继续检索。','神名・職掌・符名で検索できます。')+'</p>';return}
+ if(!p){main.innerHTML='<p class=muted>'+t('没有找到对应条目。试试神名、职司或符名。','該当項目がありません。神名・職掌・符名で検索できます。')+'</p>';return}
  if(!p.k.includes(pos))pos=pickRef(p,filter);
- const rel=L.filter(x=>x[0]===focusId||x[1]===focusId),
- pictures={},seen=new Set();
- function person(z,tag,k=''){if(!P[z])return '';return '<button data-id="'+z+'" data-ref="'+k+'">'+h(P[z].n)+' <small>'+h(tag)+'</small></button>'}
- const ties=rel.map(([a,b,cn,jp,k])=>{let z=a===focusId?b:a;let txt=relation(a,b,cn,jp);if(z.startsWith('au-tp-')&&P[z].r)txt=P[z].r;let id=z+txt;if(seen.has(id))return '';seen.add(id);
- return person(z,txt,k)}).join('');
- const other=(p.see||[]).map(z=>person(z,P[z]?.w[lang])).join('');
- const choices=p.k.map(k=>{const m=F[k],im=pictures[k]?.[1]||pictures[k]?.[0];return '<button data-spot="'+k+'" aria-pressed="'+(k===pos)+'">'+(im?'<img loading="lazy" alt="" src="'+h(im)+'">':'')+'<span>'+h(m.la||m.h)+'</span><small>'+h(m.p)+' '+t('页','頁')+(k.includes('@')?' · '+t('分图','分図')+k.split('@')[1]:'')+'</small></button>'}).join('');
- const heading=p.c?t('异题参照','異なる題の対照'):focusId.startsWith('group-')?t('关系所据','関係の出典'):t('相关符与分图','関連する符と分図');
- main.innerHTML='<div><small>'+h(p.w[lang])+'　·　'+h(caption(p))+'</small><h2 tabindex="-1">'+h(p.n)+'<span>'+h(p.r)+'</span></h2>'+background(p)+'<p>'+h((p.f||p.t)[lang])+'</p>'+(p.f?'<details><summary>'+t('校记','校記')+'</summary>'+h(p.t[lang])+'</details>':'')+(ties?'<h3>'+t('文内关系','本文中の関係')+'</h3><div class="atLine">'+ties+'</div>':'')+(p.k.length?'<h3>'+heading+'</h3>'+(p.k.length>1?'<div class="atTray">'+choices+'</div>':'')+'<div class="atSpot" aria-live="polite"></div>':'<h3>'+t('尚无可单独对应的分图','対応する分図は未詳')+'</h3>')+(other?'<h3>'+t('参照 · 分条考察','参照 · 別項')+'</h3><div class="atLine">'+other+'</div>':'')+'<div class="atSource muted">'+h(p.s)+(p.u&&p.u!==p.bio?.[3]&&/^https:\/\//.test(p.u)?' <a target="_blank" rel="noopener noreferrer" href="'+h(p.u)+'">'+(p.scope==='书'?t('查本书目录','書目・目次'):p.scope==='卷'?t('查同卷刊本','同巻の刊本'):t('查原文','原典本文'))+' ↗</a>':'')+'</div>'+(p.studies||[]).map(s=>'<div class="atSource muted">'+h(s[2+lang])+' <a target="_blank" rel="noopener noreferrer" href="'+h(s[1])+'">'+h(s[0])+' ↗</a></div>').join('')+'</div>';
- if(p.k.length)spot(pos);
- const a=one('.atTray'),b=one('[data-spot][aria-pressed=true]');if(a&&b)a.scrollLeft=b.offsetLeft-a.offsetLeft-6
+ const rel=L.filter(x=>x[0]===focusId||x[1]===focusId),seen=new Set();
+ function person(z,tag,k=''){
+  if(!P[z]||seen.has(z))return '';seen.add(z);
+  return '<button data-id="'+z+'" data-ref="'+h(k||'')+'"><span>'+h(P[z].n)+'</span><small>'+h(tag)+'</small></button>'
+ }
+ const ties=rel.map(([a,b,cn,jp,k])=>{
+  let z=a===focusId?b:a,txt=relation(a,b,cn,jp);
+  if(z.startsWith('au-tp-')&&P[z].r&&P[z].r!=='三十六將')txt=P[z].r;
+  if(cn==='卷二百二十六的主将与副将')txt=a===focusId?t('副将 · 卷二百二十六','副将・巻二百二十六'):t('主将 · 卷二百二十六','主将・巻二百二十六');
+  return person(z,txt,k)
+ }).join('');
+ const role=atRole(p),scene=p.scene,lead=p.bio?.[lang]||'';
+ const reading=(p.readings||[]).map(v=>'<article><h4>'+h(v[lang])+'</h4>'+(v[2]?'<blockquote lang="zh-Hant">'+mention(p,v[2])+'</blockquote>':'')+'<p>'+h(v[3+lang])+'</p>'+outRef(t('查原文','原文を開く'),v[5])+'</article>').join('');
+ const related=p.k.length?'<section class="atPrint"><h3>'+t('出现的符与原文','符と本文')+'</h3>'+(p.k.length>1?'<div class="atTray">'+p.k.map(k=>atChoice(p,k)).join('')+'</div>':'')+'<div class="atSpot" aria-live="polite"></div></section>':'';
+ const note=p.caveat?'<p class="muted">'+h(p.caveat[lang])+'</p>':'';
+ main.innerHTML='<div><h2 tabindex="-1">'+h(p.n)+(role?'<span>'+h(role)+'</span>':'')+'</h2><section class="atBio"><p>'+h(lead)+'</p>'+note+'</section>'+
+ (scene?'<section class="atScene"><h3>'+h(scene[lang])+'</h3><p>'+h(scene[lang+2])+'</p></section>':'')+related+
+ (reading?'<section class="atChapters"><h3>'+t('原书中的记载','原典に見る姿')+'</h3>'+reading+'</section>':'')+
+ (ties?'<section><h3>'+t('相关神明与职司','ゆかりの神々と役割')+'</h3><div class="atLine">'+ties+'</div></section>':'')+
+ atSourceList(p)+'</div>';
+ if(p.k.length)spot(pos)
 }
+
+
 // Record page numbers as a range unless the specific fragment has been checked.
 const monthlyPages={'S30-023-a39520@8':41,'S30-025-528649@5':50,'S10-616-7df92e@5':12};
 function printedPages(k,m){
@@ -155,13 +303,31 @@ function printedPages(k,m){
  return pages.map(n=>'<a target="_blank" rel="noopener noreferrer" href="'+h(base+'#page='+n)+'">'+hint+' '+Number(n)+' ↗</a>').join('')
 }
 function spot(k){
- const m=db.F[k],parts=k.includes('@'),img=[],link=url(db.target(k,t('zh','ja'),root.dataset.draft55));
+ const p=db.P[focusId],m=db.F[k],part=k.split('@')[1],img=picturesFor(k),
+ link=url(db.target(k,t('zh','ja'),root.dataset.draft55)),old=one('.atSpot'),was=old?.querySelector?.('.atFull')?.open;
  pos=k;
  box.querySelectorAll('[data-spot]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.spot===k)));
- const msg=m.proof==='unplaced'?t('聚形位置未定','聚形での位置は未詳'):m.proof==='estimate'?t('聚形位置推定','聚形での位置は推定'):t('分图记录','分図の記録');
- const fig=img.map((u,i)=>u?'<div><img alt="'+h(i?m.la:m.h)+'" src="'+h(u)+'"><small>'+h(i?t('分图','分図')+' · '+m.la:m.h)+'</small></div>':'').join('');
- one('.atSpot').innerHTML='<div class="atRef">'+h(m.h)+'<br><small>'+h(m.b+' '+m.j+' · '+m.v+t('册 ','冊 ')+m.p+t('页','頁'))+(parts?'　'+msg:'')+'</small></div>'+(fig?'<figure class="atSheet">'+fig+'</figure>':'')+(parts?'<p class="atRef">'+(m.q?'「'+h(m.q)+'」':h(m.la))+'</p>'+(m.line&&m.line!==m.q?'<p class="muted">'+t('连读','続けて読むと')+'　'+h(m.line)+'</p>':''):'')+'<div class="atLinks"><a data-plate="'+k+'" href="'+h(link)+'">'+(parts?t('细读分图','分図を読む'):t('细读符图','符を読む'))+'</a>'+(m.near?'<a data-plate="'+m.near+'" href="'+h(url(db.target(m.near,t('zh','ja'),root.dataset.draft55)))+'">'+t('同符另见','同じ符の別図')+' · '+h(db.F[m.near].la)+'</a>':'')+printedPages(k,m)+'</div>'
+ const fig=img.map((u,i)=>u?'<div><img alt="'+h(i?m.la:m.h)+'" src="'+h(u)+'"><small>'+h(i?t('分图 ','分図 ')+part:m.h)+'</small></div>':'').join('');
+ const full=m.full||[],showName=part&&norm(m.la).includes(norm(p.n))&&!norm(m.q).includes(norm(p.n));
+ const at=part?'<span>'+t('分图 ','分図 ')+h(part)+'</span>':'';
+ const certainty=p.c||p.v==='次序推定'||focusId==='shen-37'||focusId==='shen-32';
+ const head='<h4>'+mention(p,m.h)+'</h4><small>'+h(placeLabel(p,k))+(part?' · ':'')+at+'</small>';
+ let line=part&&m.q?'<blockquote lang="zh-Hant">'+mention(p,m.q)+'</blockquote>':'';
+ const explain=focusId==='white-snake'?t('圈内题名','円内の名'):t('分图标注','分図の注記');
+ if(showName||part&&!m.q&&m.la)line='<div class="atInscription"><small>'+explain+'</small> '+mention(p,m.la)+'</div>'+line;
+ if(part&&m.line&&norm(m.line)!==norm(m.q))line+='<p class="atJoin"><small>'+t('与相邻文字连读','前後を含む本文')+'</small>　'+mention(p,m.line)+'</p>';
+ if(certainty)line+='<small class="atScope">'+t('卷中职名与符题的对应为推定。','巻中の呼称と符の対応は推定。')+'</small>';
+ const selected=new Set(p.k.filter(x=>x.startsWith(k.split('@')[0]+'@')).map(x=>x.split('@')[1]));
+ const entries=full.map(([n,q,lab,pg])=>{
+  const hot=part===String(n),paired=selected.has(String(n)),qv=q?mention(p,q):'<small>'+t('无附文','注なし')+'</small>';
+  return '<li'+(hot?' aria-current="true"':'')+(paired?' class="atMention"':'')+'><small>'+h(n)+(pg&&pg!==m.p?'<br>'+h(pg)+t('页','頁'):'')+'</small><div lang="zh-Hant">'+(hot&&showName?'<div>'+mention(p,m.la)+'</div>':'')+qv+'</div></li>'
+ }).join('');
+ const all=entries?'<details class="atFull" data-av-key="full"'+(was?' open':'')+'><summary>'+t('展开本符全部附文','符の注をすべて読む')+'</summary><ol>'+entries+'</ol></details>':'';
+ const primary=part?t('在聚散图录中打开分图 ','聚散図録で分図を開く ')+h(part):t('在聚散图录中打开整符','聚散図録で符全体を開く');
+ const ref='<a data-plate="'+k+'" href="'+h(link)+'">'+primary+'</a>';
+ old.innerHTML='<div class="atRef">'+head+'</div>'+(fig?'<figure class="atSheet">'+fig+'</figure>':'')+line+all+'<div class="atLinks">'+ref+printedPages(k,m)+'</div>'
 }
+
 
 let opening=0;
 async function openAT(q='',k='',state=null){
@@ -177,7 +343,8 @@ async function openAT(q='',k='',state=null){
    const b=e.target.closest('a,button');if(!b)return;
    const {id,cmd,row,ref,spot:key,plate}=b.dataset;
    if(row||id)return activate(row||id,ref||filter);
-   if(key){spot(key);return}
+   if(key){spot(key);const a=one('.atSpot'),paper=one('.atPaper'),y=a.getBoundingClientRect().top-paper.getBoundingClientRect().top;
+ if(y>paper.clientHeight*.56)paper.scrollTo({top:paper.scrollTop+y-Math.min(84,paper.clientHeight*.25),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
    if(plate){
      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
      try{
@@ -197,17 +364,36 @@ async function openAT(q='',k='',state=null){
   })
  }
  opener=document.activeElement;lang=getLang();trail=[];filter=k;query=q;limit=40;scroll=0;focusId=pos='';
- const style=el('link',{rel:'stylesheet',href:url('spirits-at.css?v=au1')});
+ const style=el('link',{rel:'stylesheet',href:url('spirits-at.css?v=av1')});
  if(!document.getElementById('atCss')){style.id='atCss';document.head.append(style)}
- box.innerHTML='<div class="atTop"><h1 id="atTitle">'+t('神名与职司','神名と職掌')+'</h1><button data-cmd="close" aria-label="'+t('关闭','閉じる')+'">×</button></div>';
+ waitingForPick=false;
+ const initialQuery=query;
+ build(false,null,true);
  if(!box.open){box.showModal();root.classList.add('spiritActiveAT')}
- try{await data()}catch{if(ticket!==opening||!box.open)return;one('h1').textContent=t('神名索引尚未载入，请关闭重试','神名索引を読み込めません。閉じて再度お試しください');return}
- if(ticket!==opening||!box.open)return;
- if(state?.view&&(!state.view.focusId||db.P[state.view.focusId])){trail=state.trail||[];resume(state.view);return}
- const hits=db.query(q,k);const direct=stand?(script.dataset.atPerson||new URLSearchParams(location.search).get('person')):'';
- if(direct&&Object.hasOwn(db.P,direct)&&!q&&!k){focusId=direct;pos=db.P[direct].k[0]||''}
- build(!!focusId||!!((q||k)&&hits.length===1));
- if(!phone.matches)one('input').focus({preventScroll:true});else if(box.hasAttribute('data-picked'))one('h2')?.focus({preventScroll:true});else one('[data-cmd=close]')?.focus({preventScroll:true})
+ const input=one('input');
+ if(!phone.matches)input.focus({preventScroll:true});
+ else one('[data-cmd=close]')?.focus({preventScroll:true});
+ async function ready(){
+   try{await data()}catch{
+     if(ticket!==opening||!box.open)return;
+     const list=one('.atList');
+     list.removeAttribute('aria-busy');
+     const retry=el('button',{type:'button',textContent:t('索引未能载入，点击重试','索引を再読み込み')});
+     retry.onclick=()=>{retry.disabled=true;ready()};
+     list.replaceChildren(retry);
+     return
+   }
+   if(ticket!==opening||!box.open)return;
+   const untouched=one('input').value===initialQuery&&filter===k;
+   if(untouched&&state?.view&&(!state.view.focusId||db.P[state.view.focusId])){trail=state.trail||[];resume(state.view);return}
+   const hits=db.query(query,filter),direct=stand?(script.dataset.atPerson||new URLSearchParams(location.search).get('person')):'';
+   if(untouched&&direct&&Object.hasOwn(db.P,direct)&&!q&&!k){focusId=direct;pos=db.P[direct].k[0]||''}
+   if(waitingForPick&&hits.length){waitingForPick=false;refresh();activate(hits[0],filter);return}
+   const pick=!!focusId||!!(untouched&&(q||k)&&hits.length===1);
+   box.toggleAttribute('data-picked',pick);
+   refresh()
+ }
+ return ready()
 }
 function create(label,cls,action){
  const b=el('button',{type:'button',className:cls,textContent:label});b.setAttribute('data-fixed9','');
@@ -245,7 +431,7 @@ if(stand){
 }else{
  const last=window.addPlateIndex;
  function attachSearch(container,input){
-  if(!container)return;
+  if(!container||container.closest('#entryLookup'))return;
   const b=create(title(),'atEnter atSearch',()=>openAT(input?.value?.trim()||''));b.addEventListener('pointerdown',e=>e.stopPropagation());
   container.querySelector(':scope > .atEnter')?.remove();
   const a=container.querySelector(':scope > .plateLink');if(a)a.after(b);else container.prepend(b)
@@ -268,8 +454,12 @@ if(stand){
  const extra=document.getElementById('extra46');
  if(extra)new MutationObserver(place).observe(extra,{childList:true});
  window.openSpiritAT=openAT;
+ openAT.warm=warmNames;
  window.dispatchEvent(new Event('spiritATready'));
  new MutationObserver(place).observe(root,{attributes:true,attributeFilter:['lang','data-lang9']});restore()
+}
+if(!isPlate&&!stand&&!window.frameElement&&!document.getElementById('gate')){
+ if(window.requestIdleCallback)requestIdleCallback(warmNames,{timeout:800});else setTimeout(warmNames,100)
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)restore()});
 })();
