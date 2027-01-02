@@ -17,7 +17,7 @@ function matchedRef(p,F,terms){
 }
 function plateTargetBD(key,language,theme){
  const [plate,part]=key.split('@');
- return 'scatter/index.html?via=spirits&v=leaf0102bd&lang='+language+'&sky='+(theme==='line'?'line':'night')+'#plate='+plate+(part?'&part='+part:'')
+ return 'scatter/index.html?via=spirits&v=leaf0102bd2&lang='+language+'&sky='+(theme==='line'?'line':'night')+'#plate='+plate+(part?'&part='+part:'')
 }
 function sourceKeyBD(p,refs,value,key){
  if(!p?.k.length)return '';
@@ -64,7 +64,7 @@ let db,flight,box,lang=0,opener,trail=[],focusId='',pos='',filter='',limit=40,qu
 const t=(a,b)=>lang?b:a,one=s=>box.querySelector(s),ja={'异卷对读':'別巻との対照','次序推定':'順序による推定','图校':'図版照合','原典':'原典本文','摘录':'抄録','待考':'未詳','将班与附文':'将班と注','原注':'原注','将班':'将班','称谓':'呼称','同职对读':'職名の照合','异题参照':'異なる題の対照','题名与说明':'題と解説','题名':'題','关系所见':'文中の関係','奏状':'奏状','召咒':'召呪','官署':'官署','疑读':'暫定の読み'};
 // Shared by the homepage and its same-origin reader. Only data and search
 // tables are shared. Each view keeps its own input, language and back stack.
-const indexURL=url('spirits-at-index.bbbaee57be03.js');
+const indexURL=url('spirits-at-index.a8c2e642a6c3.js');
 let mini,turn=0;
 // Keep the queue beside the shared table so the home and reader cannot start
 // competing batches. Only the current query may nominate another download.
@@ -159,7 +159,7 @@ function sourceAV(){
        const finish=()=>{
          activeIndex=null;clearTimeout(timer);tag.onload=tag.onerror=null;tag.remove();
          const core=window.SpiritMiniAT;
-         if(core?.version!=='560c299439e07ffe'){reject(Error('Missing index'));return}
+         if(core?.version!=='1eb5f9634bfa8597'){reject(Error('Missing index'));return}
          try{resolve({core,db:prepare(core)})}catch(error){reject(error)}
        };
        const timer=setTimeout(finish,18000);
@@ -313,7 +313,7 @@ function atSourceList(p){
 }
 // Network completion must never replace the search field or draw an older pick.
 // Start the selected source only. Ordinary navigation never depends on a speculative request.
-const plateGroupsBD=[["S03-1000-1d6fa9","7b251514ccde267f"],["S03-1037-62c2a4","ba740e68979010ae"],["S03-795-b22428","2d1cba60047624ed"],["S03-820-b6b1c7","dfc53b0004cf698a"],["S03-986-daa4d9","f3ab1b7a31a18f0b"],["S04-026-7fbad7","37f486ef11e757c8"],["S04-060-85c3eb","935c747e9ec498ed"],["S04-095-e169a9","e6d65f95d6505186"],["S08-306-971c86","ba04e26771d841ce"],["S08-396-110f5d","f7265a370632120b"],["S08-470-377cac","cc01b5beda76dfcb"],["S10-214-64b815","cf357ffde0e3fbe7"],["S10-616-7df92e","894204a3361a9a7e"],["S10-622-7175ef","2a7e6e1a063e077a"],["S10-635-8147d0","1e5116cf6c70d54e"],["S10-648-511cbc","5da8929aba10878b"],["S10-730-1f16cf","431fd9712a3416d4"],["S26-1010-15c247","f4fdebcd13075b5a"],["S26-760-eeed02","2b9d1beb3aa9dc14"],["S26-816-ae7bfd","5797f84308d1bc6c"],["S26-824-b887cb","9fdb842fc2917366"],["S26-832-b0c06b","ba8dc20dbc99e3f3"],["S26-856-f8b7cc","1293e0ba937f7e2d"],["S26-934-bf9f4a","0ce508baa805420f"],["S28-607-777ab1","c18c2fb250ced705"],["S28-641-304af3","3c6440c1cd3559a8"],["S29-142-9ec2a2","eab8a9ae08d885a0"],["S29-308-e69074","04e251dd55928b8c"],["S29-310-496cc9","580a361ff5e4e307"],["S29-441-9a9583","471a37bc9ac4b2ac"],["S29-528-899373","5ebf4f9417bc7fd1"],["S29-530-148b71","7bbb565c33a37d3e"],["S29-571-77d40e","c6e66c27dbce916a"],["S29-573-899cc9","7abeb9e0f68e28ed"],["S29-811-05ba85","c82c67adc7b43867"],["S29-818-72196c","9fe3d77e4690cde1"],["S29-820-865717","a0bf85b2f5eef720"],["S30-024-51d5f2","ff67c3ef6436a60e"],["S30-028-c7692d","8547a357125d163c"],["S30-032-0c8944","ab41eab80d00db56"],["S30-034-6d8df8","59e8f15cd4733ef4"],["S30-037-8dff06","f8b0ae4f66444dc3"],["S30-243-a49e91","851dc6ea5741cbf5"],["S30-391-3c7483","4920b7cbe156a9de"],["S30-461-32773a","c28ae3a50893246d"],["S30-748-542577","b02859fde3bf490e"],["S30-784-9d042c","92ab5a5bdd76fbd9"],["S31-032-849355","f49b9e85049e5ab8"],["S31-115-7ab79b","76fad321f4405b66"],["S31-153-f2314c","a83b526a2a41a806"],["S31-161-aabbe3","910b41def5cc1694"],["S31-188-ac786e","1bb6044dca48e183"],["S31-195-0f9f96","21f526a3cfbb664b"],["S31-714-8e7038","a2d063e7f072e4a1"],["S32-061-a0cc0e","c3de9cb14a6778bd"],["S32-063-161e84","650ea7bb501eea18"],["S32-066-034db3","4b810bdbd6318334"],["S32-068-575d9a","d2fd10ec30f3508b"],["S32-069-1b9b53","f77c9be42a1c5695"],["S32-080-9fdf88","a88b193073609c33"]];
+const plateGroupsBD=[["S03-1000-1d6fa9","7b251514ccde267f"],["S03-1037-62c2a4","ba740e68979010ae"],["S03-795-b22428","2d1cba60047624ed"],["S03-820-b6b1c7","dfc53b0004cf698a"],["S03-986-daa4d9","f3ab1b7a31a18f0b"],["S04-026-7fbad7","37f486ef11e757c8"],["S04-060-85c3eb","935c747e9ec498ed"],["S04-095-e169a9","e6d65f95d6505186"],["S08-306-971c86","ba04e26771d841ce"],["S08-396-110f5d","f7265a370632120b"],["S08-470-377cac","cc01b5beda76dfcb"],["S10-214-64b815","cf357ffde0e3fbe7"],["S10-616-7df92e","894204a3361a9a7e"],["S10-622-7175ef","2a7e6e1a063e077a"],["S10-635-8147d0","1e5116cf6c70d54e"],["S10-648-511cbc","5da8929aba10878b"],["S10-730-1f16cf","431fd9712a3416d4"],["S26-1010-15c247","f4fdebcd13075b5a"],["S26-760-eeed02","2b9d1beb3aa9dc14"],["S26-816-ae7bfd","5797f84308d1bc6c"],["S26-824-b887cb","9fdb842fc2917366"],["S26-832-b0c06b","ba8dc20dbc99e3f3"],["S26-856-f8b7cc","1293e0ba937f7e2d"],["S26-934-bf9f4a","0ce508baa805420f"],["S28-607-777ab1","c18c2fb250ced705"],["S28-641-304af3","3c6440c1cd3559a8"],["S29-142-9ec2a2","eab8a9ae08d885a0"],["S29-308-e69074","dd450dd1ab805806"],["S29-310-496cc9","580a361ff5e4e307"],["S29-441-9a9583","54913e0ed71bce07"],["S29-528-899373","5ebf4f9417bc7fd1"],["S29-530-148b71","7bbb565c33a37d3e"],["S29-571-77d40e","c6e66c27dbce916a"],["S29-573-899cc9","7abeb9e0f68e28ed"],["S29-811-05ba85","c82c67adc7b43867"],["S29-818-72196c","6ae412974746c186"],["S29-820-865717","a0bf85b2f5eef720"],["S30-024-51d5f2","ff67c3ef6436a60e"],["S30-028-c7692d","8547a357125d163c"],["S30-032-0c8944","ab41eab80d00db56"],["S30-034-6d8df8","59e8f15cd4733ef4"],["S30-037-8dff06","f8b0ae4f66444dc3"],["S30-243-a49e91","851dc6ea5741cbf5"],["S30-391-3c7483","4920b7cbe156a9de"],["S30-461-32773a","c28ae3a50893246d"],["S30-748-542577","b02859fde3bf490e"],["S30-784-9d042c","92ab5a5bdd76fbd9"],["S31-032-849355","f49b9e85049e5ab8"],["S31-115-7ab79b","76fad321f4405b66"],["S31-153-f2314c","a83b526a2a41a806"],["S31-161-aabbe3","910b41def5cc1694"],["S31-188-ac786e","1bb6044dca48e183"],["S31-195-0f9f96","21f526a3cfbb664b"],["S31-714-8e7038","a2d063e7f072e4a1"],["S32-061-a0cc0e","c3de9cb14a6778bd"],["S32-063-161e84","650ea7bb501eea18"],["S32-066-034db3","4b810bdbd6318334"],["S32-068-575d9a","d2fd10ec30f3508b"],["S32-069-1b9b53","f77c9be42a1c5695"],["S32-080-9fdf88","a88b193073609c33"]];
 function warmGroupBD(part){
  const language=(box?.open?lang:getLang())?'ja':'zh';
  const page=url(plateTargetBD('',language,root.dataset.draft55));
