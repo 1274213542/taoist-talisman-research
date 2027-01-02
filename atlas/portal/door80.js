@@ -26,7 +26,7 @@ function localise(){
  for(const e of document.querySelectorAll('#nav80 [data-zh]')){
   const val=jp?e.dataset.ja:e.dataset.zh;
   if(e.querySelector('svg'))e.setAttribute('aria-label',val);else e.textContent=val;
-  if(e.dataset.target)e.href='universe.html?v=137-bc2-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
+  if(e.dataset.target)e.href='universe.html?v=137-bd-w138b&wishRoute72='+e.dataset.target+'&lang72='+language+'&lang='+language+tone;
   else if(e.tagName==='A')e.href='universe.html?lang='+language+tone;
   else e.lang=jp?'zh':'ja'
  }
@@ -37,7 +37,7 @@ function localise(){
  labels[1].firstElementChild.textContent=jp?'願いを託す':'许愿';
  front.querySelector('nav').setAttribute('aria-label',jp?'入口を選ぶ':'选择入口');
  document.title=jp?'符図誌 · 願いを託す':'符图志 · 许愿';
- for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-bc2-w138b')+tone;
+ for(let i=0;i<2;i++)links[i].href=origin[i]+'?lang='+language+'&v='+(i?'138b':'137-bd-w138b')+tone;
 }
 localise();
 // Sparse glyphs move through the same focal plane. The projection follows the
@@ -1031,7 +1031,7 @@ function loadNames(){
  window.hintNamesAV?.(true);
  if(window.openSpiritAT&&document.getElementById('atCss'))return Promise.resolve(window.openSpiritAT);
  const css=document.getElementById('atCss')||asset('link',{id:'atCss',rel:'stylesheet',href:'spirits-at.css?v=av1'});
- const js=window.openSpiritAT||asset('script',{src:'spirits-at.js?v=bc2'});
+ const js=window.openSpiritAT||asset('script',{src:'spirits-at.js?v=bd'});
  nameModule=Promise.all([css,js]).then(()=>{
    if(!window.openSpiritAT)throw Error('name lookup unavailable');
    return window.openSpiritAT
@@ -1067,6 +1067,7 @@ function startQuery(v,fromClick){
  const pane=document.createElement('section');
  pane.id='entryLookup';pane.setAttribute('role','search');pane.setAttribute('aria-label',name);
  pane.innerHTML=`<header><button aria-label="${ja?'ホーム':'首页'}"></button><button aria-label="${back}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.8 5-7 7 7 7" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.55"/></svg></button><span>${name}</span></header><label><input type="search" enterkeyhint="search" autocomplete="off" aria-label="${name}" placeholder="${ja?'符名・構成要素・書名など':'符名、部件、书名或馆藏号'}"></label><div aria-live="polite"></div>`;
+ window.openSpiritAT?.primeReader?.();
  const input=pane.querySelector('input'),box=pane.lastElementChild;
  const [home,previous]=pane.querySelectorAll('button');
  home.append(topBar.querySelector('.insignia svg').cloneNode(true));
