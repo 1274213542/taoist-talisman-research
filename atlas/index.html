@@ -1599,10 +1599,11 @@ function beginSourceBD(part,href){
    }
    if(relay())return;
    if(store&&!shared.plateRegistrationBD){
-     // Give an installation already in flight a short chance to take ownership.
+     // Transfer both resources together during a cold WebKit registration.
+     // The fallback timer bounds only the speculative hand-off.
      // Rendering, the person request and explicit navigations never wait on it.
      let t;
-     Promise.race([store,new Promise(done=>{t=setTimeout(done,150)})]).then(()=>{
+     Promise.race([store,new Promise(done=>{t=setTimeout(done,1500)})]).then(()=>{
        clearTimeout(t);
        if(cache.get(href)===now&&!relay())fetchNow()
      });
